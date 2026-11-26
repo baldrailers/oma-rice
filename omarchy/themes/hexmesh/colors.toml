@@ -1,0 +1,42 @@
+# Hexmesh -- signature #9fef00 lime on Hexmesh "node black", with the
+# aquamarine / nugget-yellow / malwarish-red support cast.
+# Surfaces and ANSI slots (all but cyan, below) follow an existing hacker-terminal palette; hues cross-checked
+# against that palette's design tokens.
+# The cyan slot carries the signature lime, as in Lightgrid, so the shell prompt and
+# git branch (starship styles them cyan) light up in the theme colour.
+# Aquamarine stays in the border gradient.
+mode = "dark"
+
+accent = "#9fef00"
+selection = "#354154"
+muted = "#526177"
+
+background = "#111927"
+dark_background = "#0f1723"
+darker_background = "#0b121f"
+lighter_background = "#1a2332"
+
+foreground = "#a4b1cd"
+dark_foreground = "#313f55"
+light_foreground = "#c5d1eb"
+bright_foreground = "#ffffff"
+
+red = "#ff3e3e"
+yellow = "#ffaf00"
+orange = "#ff7a1f"
+green = "#9fef00"
+cyan = "#9fef00"
+blue = "#5cb2ff"
+magenta = "#c16cfa"
+brown = "#876812"
+
+bright_red = "#ff8484"
+bright_yellow = "#ffcc5c"
+bright_green = "#c5f467"
+bright_cyan = "#c5f467"
+bright_blue = "#75beff"
+bright_magenta = "#cf8dfb"
+
+# Hexmesh's brand gradient: signature lime running into aquamarine.
+hyprland_active_border = "rgb(9fef00) rgb(2ee7b6) 45deg"
+hyprland_inactive_border = "rgba(313f5599)"

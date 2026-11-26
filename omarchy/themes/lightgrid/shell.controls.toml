@@ -1,0 +1,27 @@
+# Control chrome traces in cyan rather than plain foreground.
+normal-color        = "#c8e7f5"
+normal-fill-alpha   = 0.04
+normal-border       = "#00d9ff"
+normal-border-width = 1
+normal-border-alpha = 0.35
+
+hover-cursor-color        = "#eafcff"
+hover-cursor-fill-alpha   = 0.10
+hover-cursor-border       = "#7df9ff"
+hover-cursor-border-width = 1
+hover-cursor-border-alpha = 0.55
+
+focus-color        = "#eafcff"
+focus-fill-alpha   = 0.10
+focus-border       = "#7df9ff"
+focus-border-width = 1
+focus-border-alpha = 0.55
+
+selected-color        = "#00d9ff"
+selected-fill-alpha   = 0.18
+selected-border       = "#00d9ff"
+selected-border-width = 0
+selected-border-alpha = 1.0
+
+pressed-fill-alpha   = 0.24
+selection-fill-alpha = 0.35

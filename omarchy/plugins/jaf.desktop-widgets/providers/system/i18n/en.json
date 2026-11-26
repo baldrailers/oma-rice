@@ -1,0 +1,1 @@
+{ "cpu": "CPU", "gpu": "GPU", "ram": "RAM", "temp": "Temp", "cpuTemp": "CPU°", "gpuTemp": "GPU°", "disk": "Disk", "battery": "Battery" }

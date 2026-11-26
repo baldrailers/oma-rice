@@ -1,0 +1,18 @@
+# Bar surface. NOTE: a shell.<section>.toml override REPLACES the whole
+# generated section, so every key the template sets has to be repeated here or
+# it silently falls back to a built-in default.
+
+background       = "#111927"
+background-alpha = 1.0
+
+# Text and icons share one token: Color.bar.text feeds Bar.barForeground, which
+# every widget uses for both its glyphs and its labels.
+text             = "#9fef00"
+
+# Modules calling attention to themselves (recording, alerts, updates).
+# Hexmesh nugget yellow: distinct from the lime text, unlike the default red-ish.
+active           = "#ffaf00"
+
+scale-with-font  = true
+size-horizontal  = 26
+size-vertical    = 28

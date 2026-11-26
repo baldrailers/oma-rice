@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "jaf.power-brightness",
+  "name": "Power brightness",
+  "version": "1.0.0",
+  "author": "jaf",
+  "description": "Sets the laptop screen brightness when the charger is plugged in or pulled",
+  "kinds": [
+    "service"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "service": "Service.qml"
+  }
+}

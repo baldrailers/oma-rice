@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# Put your own text on the Omarchy screensaver, keeping its effects.
+#
+# The screensaver animates ~/.config/omarchy/branding/screensaver.txt with
+# ttfx's random effects, so any text there gets the same show. This renders the
+# text in a bold font and converts it to block art with Omarchy's own
+# transcoder (`omarchy transcode ascii --mode block`) -- the same lettering
+# style as the Omarchy logo -- then writes it there.
+#
+#   jaf-screensaver-text                  # interactive: text, font, preview
+#   jaf-screensaver-text "HELLO"          # straight to it, theme font
+#   jaf-screensaver-text "TWO|LINES" --font Oxanium --width 90
+#   jaf-screensaver-text --reset          # back to the Omarchy logo
+#
+# A "|" in the text starts a new line. Options: --font FAMILY, --width COLUMNS
+# (default scales with the text, 40-130), --no-preview.
+
+set -euo pipefail
+
+TARGET="$HOME/.config/omarchy/branding/screensaver.txt"
+text="" font="" width="" preview=1
+
+while (($#)); do
+  case "$1" in
+    --reset) exec omarchy-branding-screensaver reset ;;
+    --font) font="${2:?--font needs a family}"; shift ;;
+    --width) width="${2:?--width needs a number}"; shift ;;
+    --no-preview) preview=0 ;;
+    -h | --help) sed -n '2,19p' "$0" | sed 's/^# \?//'; exit 0 ;;
+    *) text="$1" ;;
+  esac
+  shift
+done
+
+# The current theme's UI font (set by hooks/theme-set.d/ui-font), as default.
+theme_font=$(gsettings get org.gnome.desktop.interface font-name 2>/dev/null | tr -d "'" | sed -E 's/ [0-9.]+$//')
+theme_font=${theme_font:-Adwaita Sans}
+
+interactive=0
+if [[ -z $text ]]; then
+  interactive=1
+  text=$(gum input --width 60 --placeholder "Screensaver text (| for a new line)" --header "Screensaver text") || exit 0
+  [[ -n $text ]] || exit 0
+  if [[ -z $font ]]; then
+    font=$(gum choose --header "Font" "$theme_font (theme)" "Orbitron" "Oxanium" "Chakra Petch" "Comic Neue" "Patrick Hand" "Adwaita Sans") || exit 0
+    font=${font% (theme)}
+  fi
+fi
+font=${font:-$theme_font}
+
+# Resolve the family to a file, preferring its boldest face.
+font_file=""
+for style in Black ExtraBold Bold SemiBold ""; do
+  candidate=$(fc-match -f '%{file}' "$font${style:+:style=$style}" 2>/dev/null || true)
+  if [[ -n $candidate ]] && fc-query -f '%{family}\n' "$candidate" 2>/dev/null | grep -qiF "$font"; then
+    font_file=$candidate
+    break
+  fi
+done
+if [[ -z $font_file ]]; then
+  echo "Font not found: $font (fc-list : family shows what is installed)" >&2
+  exit 1
+fi
+
+# Width scales with the longest line, 40-130 columns: roughly the Omarchy
+# logo's size for a short word, and wide enough that thin strokes survive.
+if [[ -z $width ]]; then
+  longest=$(tr '|' '\n' <<<"$text" | awk '{ n = length($0); if (n > m) m = n } END { print m }')
+  width=$((longest * 14))
+  ((width < 40)) && width=40
+  ((width > 130)) && width=130
+fi
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+# Render black on white, then crop to the ink. Variable fonts (Orbitron,
+# Oxanium) render at their regular weight, so a heavy outline thickens every
+# face toward the logo's chunky blocks; lines are pulled together since display
+# fonts carry tall line gaps, and letters spaced so the outline does not fuse them.
+magick -background white -fill black -stroke black -strokewidth 18 \
+  -font "$font_file" -pointsize 240 -gravity center -interline-spacing -60 -kerning 28 \
+  label:"$(tr '|' '\n' <<<"$text")" \
+  -trim +repage -bordercolor white -border 12 "$work/text.png"
+omarchy transcode ascii "$work/text.png" "$work/screensaver.txt" --mode block --width "$width" >/dev/null
+
+if ((interactive)); then
+  echo
+  cat "$work/screensaver.txt"
+  echo
+  gum confirm "Use this for the screensaver?" || exit 0
+fi
+
+mkdir -p "$(dirname "$TARGET")"
+cp "$work/screensaver.txt" "$TARGET"
+echo "Screensaver text set ($font, $width columns). Restore the logo with: jaf-screensaver-text --reset"
+
+if ((preview)); then
+  omarchy-launch-screensaver force >/dev/null 2>&1 &
+fi

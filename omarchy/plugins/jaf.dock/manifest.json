@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "jaf.dock",
+  "name": "Dock (jaf)",
+  "version": "1.0.0",
+  "author": "Omarchy",
+  "description": "Omarchy dock clone: icons from the active icon theme, optional mono/accent tint",
+  "kinds": [
+    "service"
+  ],
+  "entryPoints": {
+    "service": "Dock.qml"
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.dock"
+  }
+}

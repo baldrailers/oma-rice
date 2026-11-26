@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "windows": {
+    "glow": false,
+    "glowRange": 18,
+    "glowStrength": 0.55,
+    "spin": true,
+    "spinSeconds": 6,
+    "spinOnBattery": true,
+    "dim": 0.12,
+    "tabHeight": 16,
+    "gridHideBorder": true
+  },
+  "bar": {
+    "position": "top"
+  }
+}

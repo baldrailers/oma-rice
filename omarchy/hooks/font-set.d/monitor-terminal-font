@@ -1,0 +1,4 @@
+#!/bin/bash
+# omarchy font set rewrites foot.ini's font line; refresh the per-monitor
+# terminal size file so it carries the new family (bin/jaf-monitor-terminal-font).
+exec "$HOME/.local/bin/jaf-monitor-terminal-font"

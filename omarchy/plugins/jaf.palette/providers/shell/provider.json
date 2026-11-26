@@ -1,0 +1,1 @@
+{ "id": "shell", "name": "Shell command", "prefix": ">", "hint": "run", "order": 70 }

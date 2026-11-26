@@ -1,0 +1,1 @@
+{ "id": "media", "name": "Now playing", "description": "The playing track with its controls", "size": [300, 128], "order": 50, "source": "Source.qml" }

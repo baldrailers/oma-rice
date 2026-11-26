@@ -1,0 +1,20 @@
+#!/bin/bash
+# Close the focused window (SUPER + W), getting past YouTube Music's invisible
+# "Leave site?" prompt.
+#
+# While a track is loaded, YT Music asks before unloading. Chrome dims the app
+# window for that dialog but never draws it on Wayland, so the window looks
+# stuck; the dialog still takes keys, and Enter picks "Leave". For the YT Music
+# web app only, close and then press Enter -- but only if the same window is
+# still there and focused, so the Enter never lands in whatever comes next.
+
+win=$(hyprctl activewindow -j)
+addr=$(jq -r '.address // empty' <<<"$win")
+class=$(jq -r '.class // empty' <<<"$win")
+[[ -n $addr ]] || exit 0
+
+hyprctl dispatch "hl.dsp.window.close({ window = \"address:$addr\" })" >/dev/null
+
+[[ $class == chrome-music.youtube.com__* ]] || exit 0
+sleep 0.4
+[[ $(hyprctl activewindow -j | jq -r '.address // empty') == "$addr" ]] && wtype -k Return

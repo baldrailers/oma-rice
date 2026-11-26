@@ -1,0 +1,265 @@
+#!/bin/bash
+# Save a workspace's windows as a named layout, and bring it back later,
+# starting any app that isn't running (the palette's "save layout" and
+# "Layout: <name>" rows).
+#
+#   jaf-workspace-layout save <name> [--from <id>]
+#   jaf-workspace-layout restore <name> [--to <1-10|here>] [--silent]
+#   jaf-workspace-layout list       # name<TAB>workspace<TAB>count<TAB>apps<TAB>saved
+#   jaf-workspace-layout delete <name>
+#
+# The workspace is the focused window's unless --from says otherwise; restore
+# goes to the saved workspace number unless --to says otherwise ("here" is the
+# focused window's), and focus follows unless --silent.
+#
+# Each window is saved with how to start it again:
+#   terminals      their command line, in the folder their shell was in
+#   web apps       omarchy-launch-webapp with the app's URL
+#   other apps     their desktop entry (matched by window class), else their
+#                  command line
+# Restoring reuses a running window of the same app (same title first) before
+# starting a new one, then lays them out in the saved order: tiled windows in
+# reading order, as jaf-workspace-move does, floating ones at their saved size
+# and place on the target's monitor. What's inside an app (tabs, documents, a
+# terminal's running program unless it was started with -e) is up to the app.
+
+set -euo pipefail
+
+dir="${XDG_STATE_HOME:-$HOME/.local/state}/jaf/layouts"
+terminals='^(foot|footclient|alacritty|kitty|ghostty|wezterm|wezterm-gui|xterm)$'
+
+usage() {
+  echo "Usage: jaf-workspace-layout save <name> [--from <id>] | restore <name> [--to <1-10|here>] [--silent] | list | delete <name>" >&2
+  exit 1
+}
+
+osd() { omarchy-osd -m "$1" 2>/dev/null || true; }
+dispatch() { hyprctl dispatch "$1" >/dev/null; }
+
+# Names become file names: keep them to letters, digits, space, - and _.
+file_for() {
+  [[ $1 =~ ^[A-Za-z0-9][A-Za-z0-9\ _-]*$ ]] || { echo "Layout names use letters, digits, spaces, - and _" >&2; exit 1; }
+  echo "$dir/$1.json"
+}
+
+here() {
+  local id
+  id=$(hyprctl activewindow -j | jq -r '.workspace.id // empty')
+  [[ -n $id ]] || id=$(hyprctl activeworkspace -j | jq -r .id)
+  echo "$id"
+}
+
+# The class Chromium-based browsers give an --app=URL window, minus the
+# browser prefix and profile suffix: host_path with "/" as "_".
+webapp_key() {
+  local rest=${1#*://} host path
+  host=${rest%%/*}
+  path=${rest#"$host"}
+  printf '%s_%s' "$host" "${path:-/}" | sed 's|/|_|g' 
+}
+
+desktop_dirs=("$HOME/.local/share/applications" /usr/share/applications
+  "$HOME/.local/share/flatpak/exports/share/applications" /var/lib/flatpak/exports/share/applications)
+
+# The URL of a web app window, from a desktop entry that launches it, else
+# rebuilt from the class.
+webapp_url() {
+  local key=$1 f url
+  for f in "${desktop_dirs[0]}"/*.desktop; do
+    url=$(sed -n 's/^Exec=.*omarchy-launch-webapp "\{0,1\}\([^" ]*\).*/\1/p' "$f" 2>/dev/null | head -1)
+    [[ -n $url && $(webapp_key "$url") == "$key" ]] && { echo "$url"; return; }
+  done
+  local host=${key%%_*}
+  echo "https://$host$(sed 's|_|/|g' <<<"${key#"$host"_}")"
+}
+
+# The desktop entry id for a window class: a file named after it, or one whose
+# StartupWMClass is it (either ignoring case).
+desktop_for() {
+  local class=$1 d f
+  for d in "${desktop_dirs[@]}"; do
+    [[ -d $d ]] || continue
+    f=$(find "$d" -maxdepth 1 -iname "$class.desktop" -print -quit 2>/dev/null)
+    [[ -n $f ]] || f=$(grep -lix "StartupWMClass=$class" "$d"/*.desktop 2>/dev/null | head -1)
+    [[ -n $f ]] && { basename "$f" .desktop; return; }
+  done
+}
+
+# {"launch": [argv], "cwd": dir} for a window.
+launcher() {
+  local pid=$1 class=$2 argv base cwd child
+  argv=$(jq -Rs 'split("\u0000") | map(select(. != ""))' "/proc/$pid/cmdline" 2>/dev/null || echo '[]')
+  base=$(jq -r '.[0] // "" | split("/") | last' <<<"$argv")
+  cwd=$(readlink "/proc/$pid/cwd" 2>/dev/null || echo "$HOME")
+
+  if [[ ${base,,} =~ $terminals ]]; then
+    child=$(pgrep -P "$pid" | head -1 || true)
+    [[ -n $child ]] && cwd=$(readlink "/proc/$child/cwd" 2>/dev/null || echo "$cwd")
+    jq -c --arg cwd "$cwd" '{launch: (["uwsm-app", "--"] + map(select(startswith("--working-directory") | not))), cwd: $cwd}' <<<"$argv"
+  elif [[ $class =~ ^(chrome|chromium|brave-browser|msedge|vivaldi)-(.+)-(Default|Profile_[0-9]+)$ ]]; then
+    jq -cn --arg url "$(webapp_url "${BASH_REMATCH[2]}")" --arg cwd "$HOME" '{launch: ["omarchy-launch-webapp", $url], cwd: $cwd}'
+  else
+    local id
+    id=$(desktop_for "$class")
+    if [[ -n $id ]]; then
+      jq -cn --arg id "$id" --arg cwd "$HOME" '{launch: ["uwsm-app", "--", "gtk-launch", $id], cwd: $cwd}'
+    else
+      jq -c --arg cwd "$cwd" '{launch: (["uwsm-app", "--"] + .), cwd: $cwd}' <<<"$argv"
+    fi
+  fi
+}
+
+save() {
+  local name=${1:-} from="" file
+  [[ -n $name ]] || usage
+  shift
+  while (($#)); do
+    case $1 in
+      --from) from=${2:-}; [[ $from =~ ^[0-9]+$ ]] || usage; shift ;;
+      *) usage ;;
+    esac
+    shift
+  done
+  file=$(file_for "$name")
+  [[ -n $from ]] || from=$(here)
+
+  local monitors windows
+  monitors=$(hyprctl monitors -j)
+  # Tiled in reading order, then floating; floating places are kept relative
+  # to their monitor.
+  windows=$(hyprctl clients -j | jq -c --argjson from "$from" --argjson mons "$monitors" '
+    [.[] | select(.workspace.id == $from)]
+    | (map(select(.floating | not)) | sort_by(.at[0], .at[1])) + map(select(.floating))
+    | .[] | . as $w | ($mons[] | select(.id == $w.monitor)) as $m
+    | {class, title, pid, floating, size, at: [.at[0] - $m.x, .at[1] - $m.y]}')
+  [[ -n $windows ]] || { osd "Workspace $from has no windows"; echo "Workspace $from has no windows" >&2; exit 1; }
+
+  local out=() w pid class
+  while read -r w; do
+    pid=$(jq -r .pid <<<"$w")
+    class=$(jq -r .class <<<"$w")
+    out+=("$(jq -c --argjson l "$(launcher "$pid" "$class")" 'del(.pid) + $l' <<<"$w")")
+  done <<<"$windows"
+
+  mkdir -p "$dir"
+  printf '%s\n' "${out[@]}" | jq -s --argjson ws "$from" --arg saved "$(date -Iseconds)" \
+    '{workspace: $ws, saved: $saved, windows: .}' >"$file.tmp"
+  mv "$file.tmp" "$file"
+  osd "Layout \"$name\" saved (${#out[@]} windows)"
+}
+
+# Wait for a window of this class that wasn't open before (the list of
+# addresses); prints its address.
+await_window() {
+  local class=$1 before=$2 i a
+  for ((i = 0; i < 100; i++)); do
+    a=$(hyprctl clients -j | jq -r --arg c "$class" --argjson before "$before" \
+      'first(.[] | select(.class == $c and (.address as $a | $before | index($a) | not)) | .address) // empty')
+    [[ -n $a ]] && { echo "$a"; return; }
+    read -rt 0.2 <> <(:) || true
+  done
+  return 1
+}
+
+restore() {
+  local name=${1:-} to="" silent=0 file
+  [[ -n $name ]] || usage
+  shift
+  while (($#)); do
+    case $1 in
+      --to) to=${2:-}; shift ;;
+      --silent) silent=1 ;;
+      *) usage ;;
+    esac
+    shift
+  done
+  file=$(file_for "$name")
+  [[ -f $file ]] || { osd "No layout \"$name\""; echo "No layout \"$name\"" >&2; exit 1; }
+  [[ -n $to ]] || to=$(jq -r .workspace "$file")
+  # A number (given, or the one saved) is a slot on the focused window's
+  # monitor, which Omarchy 4.5 gives a block of ten; "here" is exact.
+  if [[ $to == here ]]; then
+    to=$(here)
+  else
+    [[ $to =~ ^[0-9]+$ && $to -ge 1 ]] || usage
+    local cur
+    cur=$(here)
+    to=$(( (cur - 1) / 10 * 10 + (to - 1) % 10 + 1 ))
+  fi
+
+  # A running window for each saved one where there is one (same title first,
+  # then any of that app), else start it and wait for its window.
+  local count addresses=() taken='[]' missing=0 i w class title a
+  count=$(jq '.windows | length' "$file")
+  for ((i = 0; i < count; i++)); do
+    w=$(jq -c ".windows[$i]" "$file")
+    class=$(jq -r .class <<<"$w")
+    title=$(jq -r .title <<<"$w")
+    # A plain terminal is never reused: it would take one of yours from
+    # elsewhere. (One with its own class, like a herdr window, is.)
+    a=""
+    [[ ${class,,} =~ $terminals ]] || a=$(hyprctl clients -j | jq -r --arg c "$class" --arg t "$title" --argjson taken "$taken" '
+      [.[] | select(.class == $c and (.address as $a | $taken | index($a) | not))]
+      | ((map(select(.title == $t)) + .) | first | .address) // empty')
+    if [[ -z $a ]]; then
+      local before
+      before=$(hyprctl clients -j | jq -c 'map(.address)')
+      (cd "$(jq -r '.cwd // env.HOME' <<<"$w")" 2>/dev/null || cd
+        jq -r '.launch[]' <<<"$w" | { mapfile -t argv; setsid -f "${argv[@]}" >/dev/null 2>&1; })
+      a=$(await_window "$class" "$before") || { missing=$((missing + 1)); addresses+=(""); continue; }
+    fi
+    addresses+=("$a")
+    taken=$(jq -c --arg a "$a" '. + [$a]' <<<"$taken")
+  done
+
+  # Park them all, then bring them in in order, so ones already on the target
+  # are placed in sequence too.
+  for a in "${addresses[@]}"; do
+    [[ -n $a ]] && dispatch "hl.dsp.window.move({ workspace = \"special:jaf-layout\", window = \"address:$a\", follow = false })"
+  done
+  for a in "${addresses[@]}"; do
+    [[ -n $a ]] && dispatch "hl.dsp.window.move({ workspace = \"$to\", window = \"address:$a\", follow = false })"
+  done
+
+  # Floating state, and the floating ones' size and place on the target's monitor.
+  local mon mx my floating
+  mon=$(hyprctl workspaces -j | jq -r --argjson t "$to" '.[] | select(.id == $t) | .monitorID')
+  read -r mx my < <(hyprctl monitors -j | jq -r --argjson m "${mon:-0}" '.[] | select(.id == $m) | "\(.x) \(.y)"')
+  for ((i = 0; i < count; i++)); do
+    a=${addresses[$i]}
+    [[ -n $a ]] || continue
+    w=$(jq -c ".windows[$i]" "$file")
+    floating=$(jq -r .floating <<<"$w")
+    if [[ $floating == true ]]; then
+      dispatch "hl.dsp.window.float({ action = \"enable\", window = \"address:$a\" })"
+      dispatch "$(jq -r --arg a "$a" '"hl.dsp.window.resize({ x = \(.size[0]), y = \(.size[1]), window = \"address:\($a)\" })"' <<<"$w")"
+      dispatch "$(jq -r --arg a "$a" --argjson mx "${mx:-0}" --argjson my "${my:-0}" '"hl.dsp.window.move({ x = \(.at[0] + $mx), y = \(.at[1] + $my), window = \"address:\($a)\" })"' <<<"$w")"
+    else
+      dispatch "hl.dsp.window.float({ action = \"disable\", window = \"address:$a\" })"
+    fi
+  done
+
+  ((silent)) || dispatch "hl.dsp.focus({ workspace = \"$to\" })"
+  if ((missing)); then osd "Layout \"$name\" on $to ($missing app(s) didn't open)"
+  else osd "Layout \"$name\" on workspace $to"; fi
+}
+
+case "${1:-}" in
+  save) shift; save "$@" ;;
+  restore) shift; restore "$@" ;;
+  list)
+    shopt -s nullglob
+    for f in "$dir"/*.json; do
+      jq -r --arg name "$(basename "$f" .json)" '[$name, (.workspace | tostring), (.windows | length | tostring),
+        ([.windows[].class | if test("^(chrome|chromium|brave-browser|msedge|vivaldi)-.+-(Default|Profile_[0-9]+)$")
+           then sub("^[a-z-]+?-"; "") | split("_")[0] | sub("^www\\."; "") else . end] | unique | join(", ")),
+        .saved] | @tsv' "$f"
+    done
+    ;;
+  delete)
+    file=$(file_for "${2:-}")
+    rm -f "$file"
+    osd "Layout \"$2\" deleted"
+    ;;
+  *) usage ;;
+esac

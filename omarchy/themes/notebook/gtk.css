@@ -1,0 +1,50 @@
+/* Notebook -- cream paper, graphite and a ballpoint-blue accent for GTK 3 and
+ * GTK 4/libadwaita. Copied into ~/.config/gtk-{3,4}.0/gtk.css by
+ * hooks/theme-set.d/gtk-colors. */
+
+/* libadwaita 1.6+ reads CSS variables. */
+:root {
+  --accent-bg-color: #2453b8;
+  --accent-fg-color: #ffffff;
+  --accent-color: #2453b8;
+  --window-bg-color: #fbf9f1;
+  --window-fg-color: #33363b;
+  --view-bg-color: #fffdf7;
+  --view-fg-color: #33363b;
+  --headerbar-bg-color: #f1eee2;
+  --headerbar-fg-color: #16181b;
+  --headerbar-backdrop-color: #fbf9f1;
+  --headerbar-shade-color: rgba(58, 47, 26, 0.15);
+  --sidebar-bg-color: #f1eee2;
+  --sidebar-fg-color: #33363b;
+  --sidebar-backdrop-color: #f6f3e9;
+  --card-bg-color: #fffdf7;
+  --card-fg-color: #33363b;
+  --dialog-bg-color: #fbf9f1;
+  --dialog-fg-color: #33363b;
+  --popover-bg-color: #fffdf7;
+  --popover-fg-color: #33363b;
+}
+
+/* Older libadwaita and GTK 3 (Adwaita) use named colours. */
+@define-color accent_bg_color #2453b8;
+@define-color accent_fg_color #ffffff;
+@define-color accent_color #2453b8;
+@define-color window_bg_color #fbf9f1;
+@define-color window_fg_color #33363b;
+@define-color view_bg_color #fffdf7;
+@define-color view_fg_color #33363b;
+@define-color headerbar_bg_color #f1eee2;
+@define-color headerbar_fg_color #16181b;
+@define-color sidebar_bg_color #f1eee2;
+@define-color card_bg_color #fffdf7;
+@define-color dialog_bg_color #fbf9f1;
+@define-color popover_bg_color #fffdf7;
+
+@define-color theme_bg_color #fbf9f1;
+@define-color theme_fg_color #33363b;
+@define-color theme_base_color #fffdf7;
+@define-color theme_text_color #33363b;
+@define-color theme_selected_bg_color #2453b8;
+@define-color theme_selected_fg_color #ffffff;
+@define-color borders #d9d4c0;

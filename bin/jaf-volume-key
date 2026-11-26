@@ -1,0 +1,15 @@
+#!/bin/bash
+# Volume keys: steps of 1 on DDC/CI monitor speakers (bin/jaf-monitor-volume),
+# where each step is one notch of the monitor's own 0-100 volume, and Omarchy's
+# usual 5 on every other output.
+#
+#   jaf-volume-key <up|down>
+
+step=5
+[[ $(pactl get-default-sink 2>/dev/null) == jaf_monitor_speakers ]] && step=1
+
+case ${1:-} in
+  up) exec omarchy-audio-output-volume "+$step" ;;
+  down) exec omarchy-audio-output-volume "-$step" ;;
+  *) echo "usage: jaf-volume-key <up|down>" >&2; exit 1 ;;
+esac

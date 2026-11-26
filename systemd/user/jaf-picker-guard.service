@@ -1,0 +1,6 @@
+[Unit]
+Description=Stop Omarchy image-picker helpers orphaned by a shell restart
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/jaf-picker-guard

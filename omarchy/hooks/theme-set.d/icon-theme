@@ -1,0 +1,43 @@
+#!/bin/bash
+# Restart the Omarchy shell when a theme switch changes the icon theme family.
+#
+# Omarchy sets the GTK icon theme from the theme's icons.theme, but the shell
+# (Quickshell, with QT_QPA_PLATFORMTHEME=gtk3) reads the icon theme once at
+# startup, so the app menu keeps the previous theme's icons until a restart.
+#
+# A restart blanks the screen (the shell draws the wallpaper too), so it only
+# happens when the icon family changes (Tela-circle -> Yaru). A switch that
+# only recolours the same set (Tela-circle-blue-dark -> Tela-circle-orange)
+# leaves the menu on the old colour until the next shell restart or login.
+#
+# $1 is the theme slug, as passed by omarchy-hook theme-set.
+
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy-config/shell-icon-theme"
+
+# Tela-circle-orange-dark -> Tela-circle, Yaru-purple -> Yaru
+icon_family() {
+  local name="$1"
+  name=${name%-dark}
+  name=${name%-light}
+  case "${name##*-}" in
+    black | blue | brown | green | grey | magenta | orange | pink | prussiangreen | purple | red | sage | yellow | bark | olive | viridian | standard)
+      name=${name%-*} ;;
+  esac
+  printf '%s\n' "$name"
+}
+
+current=$(gsettings get org.gnome.desktop.interface icon-theme 2>/dev/null | tr -d "'")
+[[ -n $current ]] || exit 0
+family=$(icon_family "$current")
+
+previous=""
+[[ -f $STATE ]] && previous=$(icon_family "$(<"$STATE")")
+
+mkdir -p "$(dirname "$STATE")"
+echo "$current" >"$STATE"
+
+[[ $previous == "$family" ]] && exit 0
+
+# Detached and delayed: theme-set is still driving the wallpaper transition
+# through the running shell, and restarting mid-animation would cut it off.
+setsid -f bash -c 'sleep 3; omarchy-restart-shell' >/dev/null 2>&1 </dev/null

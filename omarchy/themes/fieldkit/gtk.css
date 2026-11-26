@@ -1,0 +1,49 @@
+/* Fieldkit -- green phosphor on olive-black with amber warnings, for GTK 3 and GTK 4/libadwaita.
+ * Copied into ~/.config/gtk-{3,4}.0/gtk.css by hooks/theme-set.d/gtk-colors. */
+
+/* libadwaita 1.6+ reads CSS variables. */
+:root {
+  --accent-bg-color: #a9f88a;
+  --accent-fg-color: #111c15;
+  --accent-color: #a9f88a;
+  --window-bg-color: #111c15;
+  --window-fg-color: #bdedaa;
+  --view-bg-color: #0d1710;
+  --view-fg-color: #bdedaa;
+  --headerbar-bg-color: #090e0b;
+  --headerbar-fg-color: #bdedaa;
+  --headerbar-backdrop-color: #111c15;
+  --headerbar-shade-color: rgba(0, 0, 0, 0.5);
+  --sidebar-bg-color: #0d1710;
+  --sidebar-fg-color: #bdedaa;
+  --sidebar-backdrop-color: #111c15;
+  --card-bg-color: #18261c;
+  --card-fg-color: #bdedaa;
+  --dialog-bg-color: #0d1710;
+  --dialog-fg-color: #bdedaa;
+  --popover-bg-color: #18261c;
+  --popover-fg-color: #bdedaa;
+}
+
+/* Older libadwaita and GTK 3 (Adwaita) use named colours. */
+@define-color accent_bg_color #a9f88a;
+@define-color accent_fg_color #111c15;
+@define-color accent_color #a9f88a;
+@define-color window_bg_color #111c15;
+@define-color window_fg_color #bdedaa;
+@define-color view_bg_color #0d1710;
+@define-color view_fg_color #bdedaa;
+@define-color headerbar_bg_color #090e0b;
+@define-color headerbar_fg_color #bdedaa;
+@define-color sidebar_bg_color #0d1710;
+@define-color card_bg_color #18261c;
+@define-color dialog_bg_color #0d1710;
+@define-color popover_bg_color #18261c;
+
+@define-color theme_bg_color #111c15;
+@define-color theme_fg_color #bdedaa;
+@define-color theme_base_color #0d1710;
+@define-color theme_text_color #bdedaa;
+@define-color theme_selected_bg_color #a9f88a;
+@define-color theme_selected_fg_color #111c15;
+@define-color borders #304a2d;

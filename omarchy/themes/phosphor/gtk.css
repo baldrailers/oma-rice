@@ -1,0 +1,50 @@
+/* Phosphor -- warm black, amber phosphor text, hot amber accent, for
+ * GTK 3 and GTK 4/libadwaita. Copied into ~/.config/gtk-{3,4}.0/gtk.css by
+ * hooks/theme-set.d/gtk-colors. */
+
+/* libadwaita 1.6+ reads CSS variables. */
+:root {
+  --accent-bg-color: #ffb000;
+  --accent-fg-color: #0c0700;
+  --accent-color: #ffd480;
+  --window-bg-color: #0c0700;
+  --window-fg-color: #ffb000;
+  --view-bg-color: #120b02;
+  --view-fg-color: #ffb000;
+  --headerbar-bg-color: #080500;
+  --headerbar-fg-color: #ffb000;
+  --headerbar-backdrop-color: #0c0700;
+  --headerbar-shade-color: rgba(0, 0, 0, 0.5);
+  --sidebar-bg-color: #0a0601;
+  --sidebar-fg-color: #ffb000;
+  --sidebar-backdrop-color: #0c0700;
+  --card-bg-color: #1c1204;
+  --card-fg-color: #ffb000;
+  --dialog-bg-color: #120b02;
+  --dialog-fg-color: #ffb000;
+  --popover-bg-color: #1c1204;
+  --popover-fg-color: #ffb000;
+}
+
+/* Older libadwaita and GTK 3 (Adwaita) use named colours. */
+@define-color accent_bg_color #ffb000;
+@define-color accent_fg_color #0c0700;
+@define-color accent_color #ffd480;
+@define-color window_bg_color #0c0700;
+@define-color window_fg_color #ffb000;
+@define-color view_bg_color #120b02;
+@define-color view_fg_color #ffb000;
+@define-color headerbar_bg_color #080500;
+@define-color headerbar_fg_color #ffb000;
+@define-color sidebar_bg_color #0a0601;
+@define-color card_bg_color #1c1204;
+@define-color dialog_bg_color #120b02;
+@define-color popover_bg_color #1c1204;
+
+@define-color theme_bg_color #0c0700;
+@define-color theme_fg_color #ffb000;
+@define-color theme_base_color #120b02;
+@define-color theme_text_color #ffb000;
+@define-color theme_selected_bg_color #ffb000;
+@define-color theme_selected_fg_color #0c0700;
+@define-color borders #3d2600;

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "jaf.palette",
+  "name": "Command palette",
+  "version": "1.0.0",
+  "author": "jaf",
+  "license": "MIT",
+  "description": "One search box for apps, open windows, Omarchy menu actions, keybindings, a calculator, shell commands and web search",
+  "kinds": [
+    "menu"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "menu": "Palette.qml"
+  }
+}

@@ -1,0 +1,40 @@
+# Notebook -- graphite pencil on cream paper, blue ballpoint for the accent and
+# a yellow highlighter for selections. Light theme: ANSI colours are pen and
+# pencil inks, darkened enough to read on paper. The cyan slot carries the
+# ballpoint blue (the accent), so the shell prompt and git branch (starship
+# styles them cyan) are written in pen.
+mode = "light"
+
+accent = "#2453b8"
+selection = "#fbe97a"
+muted = "#8d929a"
+
+background = "#fbf9f1"
+dark_background = "#f1eee2"
+darker_background = "#e6e2d2"
+lighter_background = "#d9d4c0"
+
+foreground = "#33363b"
+dark_foreground = "#8d929a"
+light_foreground = "#44474d"
+bright_foreground = "#16181b"
+
+red = "#c0392b"
+yellow = "#9a7400"
+orange = "#c25d17"
+green = "#3d7a3a"
+cyan = "#2453b8"
+blue = "#3a5f9e"
+magenta = "#a23b84"
+brown = "#7a5a3a"
+
+bright_red = "#d9534f"
+bright_yellow = "#b58b00"
+bright_green = "#4f9449"
+bright_cyan = "#3b6fd6"
+bright_blue = "#5379b8"
+bright_magenta = "#bb5a9e"
+
+# Window edges: a pencil outline when focused, a faint one when not.
+hyprland_active_border = "rgb(33363b)"
+hyprland_inactive_border = "rgba(33363b33)"

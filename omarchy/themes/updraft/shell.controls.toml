@@ -1,0 +1,28 @@
+# Controls are outlined in a faint ice edge that brightens under the cursor;
+# the selected one is filled with a cool cyan wash.
+normal-color        = "#e6f4fb"
+normal-fill-alpha   = 0.04
+normal-border       = "#67e8f9"
+normal-border-width = 1
+normal-border-alpha = 0.28
+
+hover-cursor-color        = "#ffffff"
+hover-cursor-fill-alpha   = 0.10
+hover-cursor-border       = "#67e8f9"
+hover-cursor-border-width = 1
+hover-cursor-border-alpha = 0.65
+
+focus-color        = "#ffffff"
+focus-fill-alpha   = 0.10
+focus-border       = "#67e8f9"
+focus-border-width = 1
+focus-border-alpha = 0.65
+
+selected-color        = "#67e8f9"
+selected-fill-alpha   = 0.18
+selected-border       = "#67e8f9"
+selected-border-width = 0
+selected-border-alpha = 1.0
+
+pressed-fill-alpha   = 0.24
+selection-fill-alpha = 0.35

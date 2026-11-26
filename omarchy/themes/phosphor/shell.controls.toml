@@ -1,0 +1,28 @@
+# Controls trace in dim amber; hover and focus brighten them, as a terminal
+# brightens the field under the cursor.
+normal-color        = "#ffb000"
+normal-fill-alpha   = 0.04
+normal-border       = "#ffb000"
+normal-border-width = 1
+normal-border-alpha = 0.35
+
+hover-cursor-color        = "#ffe4a8"
+hover-cursor-fill-alpha   = 0.10
+hover-cursor-border       = "#ffd480"
+hover-cursor-border-width = 1
+hover-cursor-border-alpha = 0.6
+
+focus-color        = "#ffe4a8"
+focus-fill-alpha   = 0.10
+focus-border       = "#ffd480"
+focus-border-width = 1
+focus-border-alpha = 0.6
+
+selected-color        = "#ffd480"
+selected-fill-alpha   = 0.18
+selected-border       = "#ffd480"
+selected-border-width = 0
+selected-border-alpha = 1.0
+
+pressed-fill-alpha   = 0.24
+selection-fill-alpha = 0.35

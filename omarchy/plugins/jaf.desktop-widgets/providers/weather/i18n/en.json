@@ -1,0 +1,15 @@
+{
+  "loading": "Fetching weather…",
+  "unavailable": "Weather unavailable",
+  "highLow": "H %1  L %2",
+  "wmo.clear": "Clear",
+  "wmo.mainlyClear": "Mainly clear",
+  "wmo.partlyCloudy": "Partly cloudy",
+  "wmo.overcast": "Overcast",
+  "wmo.fog": "Fog",
+  "wmo.drizzle": "Drizzle",
+  "wmo.rain": "Rain",
+  "wmo.showers": "Showers",
+  "wmo.snow": "Snow",
+  "wmo.thunder": "Thunderstorm"
+}

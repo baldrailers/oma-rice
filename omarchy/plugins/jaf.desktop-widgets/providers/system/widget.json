@@ -1,0 +1,21 @@
+{
+  "id": "system",
+  "name": "System",
+  "description": "CPU and GPU load and temperature, memory, disk and battery",
+  "size": [400, 124],
+  "order": 40,
+  "source": "Source.qml",
+  "settings": [
+    { "key": "style", "type": "choice", "label": "Style", "default": "rings",
+      "options": [
+        { "value": "rings", "label": "Rings" },
+        { "value": "bars", "label": "Bars" },
+        { "value": "numbers", "label": "Numbers" },
+        { "value": "graphs", "label": "Graphs (last 5 minutes)" }
+      ] },
+    { "key": "showGpu", "type": "bool", "label": "GPU", "description": "Load, and temperature with Temperatures on; hidden anyway without a readable GPU", "default": true },
+    { "key": "showTemps", "type": "bool", "label": "Temperatures", "default": true },
+    { "key": "showDisk", "type": "bool", "label": "Disk", "description": "How full the root filesystem is", "default": true },
+    { "key": "showBattery", "type": "bool", "label": "Battery", "description": "On a laptop", "default": true }
+  ]
+}

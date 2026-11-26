@@ -1,0 +1,1 @@
+{ "id": "clipboard", "name": "Clipboard history", "prefix": "\"", "hint": "clipboard", "order": 40, "preview": "always", "multiSelect": true, "searchAll": false, "recent": false }

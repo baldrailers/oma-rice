@@ -1,0 +1,18 @@
+# Bar surface. NOTE: a shell.<section>.toml override REPLACES the whole
+# generated section, so every key the template sets has to be repeated here or
+# it silently falls back to a built-in default.
+
+background       = "#0a0f14"
+background-alpha = 1.0
+
+# Text and icons share one token: Color.bar.text feeds Bar.barForeground, which
+# every widget uses for both its glyphs and its labels.
+text             = "#00d9ff"
+
+# Modules calling attention to themselves (recording, alerts, updates).
+# program orange rather than the default red.
+active           = "#ff9d2e"
+
+scale-with-font  = true
+size-horizontal  = 26
+size-vertical    = 28

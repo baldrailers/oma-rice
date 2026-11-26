@@ -1,0 +1,28 @@
+# Controls are slate panels with a fine blue-grey edge; the focused one takes
+# the muted yellow edge, the chosen one a yellow wash.
+normal-color        = "#e4e4d3"
+normal-fill-alpha   = 0.0
+normal-border       = "#617d93"
+normal-border-width = 1
+normal-border-alpha = 0.55
+
+hover-cursor-color        = "#fff5d8"
+hover-cursor-fill-alpha   = 0.08
+hover-cursor-border       = "#d8bd76"
+hover-cursor-border-width = 1
+hover-cursor-border-alpha = 0.65
+
+focus-color        = "#fff5d8"
+focus-fill-alpha   = 0.08
+focus-border       = "#d8bd76"
+focus-border-width = 1
+focus-border-alpha = 1.0
+
+selected-color        = "#d8bd76"
+selected-fill-alpha   = 0.18
+selected-border       = "#d8bd76"
+selected-border-width = 0
+selected-border-alpha = 1.0
+
+pressed-fill-alpha   = 0.24
+selection-fill-alpha = 0.35

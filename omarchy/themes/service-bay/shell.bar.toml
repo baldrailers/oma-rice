@@ -1,0 +1,17 @@
+# Bar surface. NOTE: a shell.<section>.toml override REPLACES the whole
+# generated section, so every key the template sets has to be repeated here or
+# it silently falls back to a built-in default.
+
+background       = "#0d1322"
+background-alpha = 1.0
+
+# Signage yellow for every glyph and label.
+text             = "#f7e332"
+
+# Modules calling attention to themselves (recording, alerts, updates): lift
+# red, as on the wordmark's accent.
+active           = "#ff2e36"
+
+scale-with-font  = true
+size-horizontal  = 26
+size-vertical    = 28

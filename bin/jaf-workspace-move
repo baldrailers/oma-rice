@@ -1,0 +1,70 @@
+#!/bin/bash
+# Move every window on the current workspace to another one, keeping their
+# arrangement as far as Hyprland allows (the palette's "move all N").
+#
+#   jaf-workspace-move <1-10|new> [--silent] [--from <id>]
+#
+# The number is a slot on the source workspace's monitor: Omarchy 4.5 gives
+# each monitor a block of ten (block 2 is 21-30), so 3 there is workspace 23.
+# "new" is the lowest slot of that block with no windows. Without --silent,
+# focus follows the windows. --from moves another workspace's windows instead
+# of the focused window's. (Not Hyprland's "active workspace": opening the
+# palette on the other monitor moves monitor focus there, so that names the
+# wrong workspace while the window you were in keeps keyboard focus.)
+#
+# When the target doesn't exist yet the workspace is just renumbered, so the
+# layout comes across exactly. Into an existing workspace the windows
+# go across one at a time: tiled ones in reading order (left to right, then top
+# to bottom), which is the order the layouts place them back in, then floating
+# ones, which keep their own size and position.
+
+set -euo pipefail
+
+usage() { echo "Usage: jaf-workspace-move <1-10|new> [--silent] [--from <id>]" >&2; exit 1; }
+
+[[ ${1:-} =~ ^([1-9]|10|new)$ ]] || usage
+
+target=${1:-}
+shift || true
+silent=0
+from=""
+while (($#)); do
+  case $1 in
+    --silent) silent=1 ;;
+    --from) from=${2:-}; [[ $from =~ ^[0-9]+$ ]] || usage; shift ;;
+    *) usage ;;
+  esac
+  shift
+done
+
+[[ -n $from ]] || from=$(hyprctl activewindow -j | jq -r '.workspace.id // empty')
+[[ -n $from ]] || from=$(hyprctl activeworkspace -j | jq -r .id)
+clients=$(hyprctl clients -j)
+base=$(( (from - 1) / 10 * 10 ))
+
+if [[ $target == new ]]; then
+  target=$(jq -r --argjson from "$from" --argjson base "$base" '
+    [.[] | .workspace.id] as $used
+    | first(range($base + 1; $base + 11) | select(. != $from and (. as $i | $used | index($i) | not))) // empty' <<<"$clients")
+  [[ -n $target ]] || { omarchy-osd -m "No empty workspace left" 2>/dev/null; echo "No empty workspace left" >&2; exit 1; }
+else
+  target=$((base + target))
+fi
+[[ $target != "$from" ]] || exit 0
+
+if ! hyprctl workspaces -j | jq -e --argjson t "$target" 'any(.[]; .id == $t)' >/dev/null &&
+  [[ $(hyprctl dispatch "hl.dsp.workspace.change_id({ workspace = \"$from\", id = $target })") == ok ]]; then
+  : # Renumbered in place, on the same monitor.
+else
+  addresses=$(jq -r --argjson from "$from" '
+    [.[] | select(.workspace.id == $from)]
+    | (map(select(.floating | not)) | sort_by(.at[0], .at[1])) + map(select(.floating))
+    | .[].address' <<<"$clients")
+  [[ -n $addresses ]] || { echo "Workspace $from has no windows" >&2; exit 0; }
+  while read -r address; do
+    hyprctl dispatch "hl.dsp.window.move({ workspace = \"$target\", window = \"address:$address\", follow = false })" >/dev/null
+  done <<<"$addresses"
+fi
+
+((silent)) || hyprctl dispatch "hl.dsp.focus({ workspace = \"$target\" })" >/dev/null
+omarchy-osd -m "Workspace $(( (from - 1) % 10 + 1 )) → $(( (target - 1) % 10 + 1 ))" 2>/dev/null || true

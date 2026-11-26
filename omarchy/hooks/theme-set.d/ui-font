@@ -1,0 +1,35 @@
+#!/bin/bash
+# Switch the GTK interface font along with the Omarchy theme.
+#
+# The shell's own font (bar, menus, notifications, OSD, lock) is handled by the
+# jaf.ui-font shell plugin, which watches the same theme change. This script
+# covers GTK apps -- and, as a side effect, Chromium's tab labels, since
+# Chromium takes its UI font from GTK. Web page content and the terminal are
+# unaffected either way.
+#
+# $1 is the theme slug, as passed by omarchy-hook theme-set.
+
+GTK_FONT_DEFAULT="Adwaita Sans 11"
+GTK_FONT_LIGHTGRID="Orbitron 11"
+GTK_FONT_Hexmesh="Chakra Petch 11"
+GTK_FONT_MANGA="Oxanium 11"
+GTK_FONT_CYBERPUNK="Oxanium 11"
+GTK_FONT_NOTEBOOK="Patrick Hand 12"
+# VT323 has a small x-height for its size, so it runs larger to match.
+GTK_FONT_PHOSPHOR="VT323 15"
+GTK_FONT_SERVICE BAY="Saira 11"
+GTK_FONT_UPDRAFT="Rajdhani Semi-Bold 11"
+
+case "$1" in
+  lightgrid | lightgrid-red) font="$GTK_FONT_LIGHTGRID" ;;
+  hexmesh | hexmesh-day) font="$GTK_FONT_Hexmesh" ;;
+  manga | manga-night) font="$GTK_FONT_MANGA" ;;
+  cyberpunk | cyberpunk-day | cyberpunk-matrix | cyberpunk-matrix-day | cyberpunk-noir | cyberpunk-noir-day | cyberpunk-ember | cyberpunk-ember-day) font="$GTK_FONT_CYBERPUNK" ;;
+  notebook) font="$GTK_FONT_NOTEBOOK" ;;
+  phosphor) font="$GTK_FONT_PHOSPHOR" ;;
+  service-bay | service-bay-day) font="$GTK_FONT_SERVICE BAY" ;;
+  updraft | updraft-day) font="$GTK_FONT_UPDRAFT" ;;
+  *) font="$GTK_FONT_DEFAULT" ;;
+esac
+
+gsettings set org.gnome.desktop.interface font-name "$font"

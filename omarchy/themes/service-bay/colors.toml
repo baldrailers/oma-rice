@@ -1,0 +1,40 @@
+# Service Bay -- a car-service bay after hours: coverall navy for the ground, the
+# signage yellow of the wordmark as the accent, lift-arm red for alerts and the
+# hard shadow under every window. Off-white text, as on the shop's signboards.
+# The cyan slot carries the accent, as in every theme here, so the prompt and
+# git branch light up yellow.
+mode = "dark"
+
+accent = "#f7e332"
+selection = "#2c3554"
+muted = "#4d5878"
+
+background = "#0d1322"
+dark_background = "#0a0f1b"
+darker_background = "#060912"
+lighter_background = "#182039"
+
+foreground = "#e4e6ec"
+dark_foreground = "#6b7592"
+light_foreground = "#c9cdd8"
+bright_foreground = "#ffffff"
+
+red = "#ff2e36"
+yellow = "#f7e332"
+orange = "#ff8a1f"
+green = "#5fd27a"
+cyan = "#f7e332"
+blue = "#6e9cff"
+magenta = "#ff5c8f"
+brown = "#8f6f2a"
+
+bright_red = "#ff5c62"
+bright_yellow = "#fff27a"
+bright_green = "#8ce6a1"
+bright_cyan = "#fff27a"
+bright_blue = "#9cbcff"
+bright_magenta = "#ff8fb2"
+
+# Signage yellow edge, a red tip where the wordmark's accent sits.
+hyprland_active_border = "rgb(f7e332) rgb(f7e332) rgb(ff000a) 45deg"
+hyprland_inactive_border = "rgba(2c3554cc)"

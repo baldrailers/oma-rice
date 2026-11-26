@@ -1,0 +1,7 @@
+{
+  "id": "__ID__",
+  "name": "__ID__",
+  "words": ["__ID__"],
+  "terminal": false,
+  "command": "printf 'Hello from __ID__\\tEdit provider.json to change me\\tnotify-send __ID__ hi\\n'"
+}

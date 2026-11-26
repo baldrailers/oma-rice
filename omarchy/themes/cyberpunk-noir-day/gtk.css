@@ -1,0 +1,49 @@
+/* Cyberpunk Noir Day -- black-and-white Cyberpunk, for GTK 3 and GTK 4/libadwaita.
+ * Copied into ~/.config/gtk-{3,4}.0/gtk.css by hooks/theme-set.d/gtk-colors. */
+
+/* libadwaita 1.6+ reads CSS variables. */
+:root {
+  --accent-bg-color: #000000;
+  --accent-fg-color: #ffffff;
+  --accent-color: #000000;
+  --window-bg-color: #f2f2f2;
+  --window-fg-color: #111111;
+  --view-bg-color: #fafafa;
+  --view-fg-color: #111111;
+  --headerbar-bg-color: #e6e6e6;
+  --headerbar-fg-color: #111111;
+  --headerbar-backdrop-color: #f2f2f2;
+  --headerbar-shade-color: rgba(0, 0, 0, 0.12);
+  --sidebar-bg-color: #ebebeb;
+  --sidebar-fg-color: #111111;
+  --sidebar-backdrop-color: #f2f2f2;
+  --card-bg-color: #ffffff;
+  --card-fg-color: #111111;
+  --dialog-bg-color: #fafafa;
+  --dialog-fg-color: #111111;
+  --popover-bg-color: #ffffff;
+  --popover-fg-color: #111111;
+}
+
+/* Older libadwaita and GTK 3 (Adwaita) use named colours. */
+@define-color accent_bg_color #000000;
+@define-color accent_fg_color #ffffff;
+@define-color accent_color #000000;
+@define-color window_bg_color #f2f2f2;
+@define-color window_fg_color #111111;
+@define-color view_bg_color #fafafa;
+@define-color view_fg_color #111111;
+@define-color headerbar_bg_color #e6e6e6;
+@define-color headerbar_fg_color #111111;
+@define-color sidebar_bg_color #ebebeb;
+@define-color card_bg_color #ffffff;
+@define-color dialog_bg_color #fafafa;
+@define-color popover_bg_color #ffffff;
+
+@define-color theme_bg_color #f2f2f2;
+@define-color theme_fg_color #111111;
+@define-color theme_base_color #fafafa;
+@define-color theme_text_color #111111;
+@define-color theme_selected_bg_color #000000;
+@define-color theme_selected_fg_color #ffffff;
+@define-color borders #cfcfcf;

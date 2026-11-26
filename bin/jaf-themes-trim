@@ -1,0 +1,46 @@
+#!/bin/bash
+# Remove Omarchy's stock themes, keeping one (Catppuccin unless named).
+#
+#   jaf-themes-trim [theme-dir-name]     e.g. jaf-themes-trim tokyo-night
+#
+# The stock themes belong to the omarchy and omarchy-themes-intros packages,
+# so deleting them alone lasts until the next `omarchy update`. A pacman
+# NoExtract rule in /etc/pacman.conf skips them on every future install or
+# upgrade; this writes that rule, then removes the copies already on disk.
+# Themes in ~/.config/omarchy/themes are never touched.
+#
+# Needs sudo, so run it in a real terminal. `pacman -Qk omarchy` reports the
+# skipped files as missing; that is expected. To get every stock theme back,
+# delete the NoExtract line and `sudo pacman -S omarchy omarchy-themes-intros`.
+
+set -euo pipefail
+
+KEEP="${1:-catppuccin}"
+THEMES=/usr/share/omarchy/themes
+CONF=/etc/pacman.conf
+
+if [[ ! $KEEP =~ ^[a-z0-9-]+$ || ! -d $THEMES/$KEEP ]]; then
+  echo "No stock theme named '$KEEP' in $THEMES" >&2
+  exit 1
+fi
+
+# Later patterns win, so the "!" exceptions come after the catch-all.
+RULE="NoExtract = usr/share/omarchy/themes/* !usr/share/omarchy/themes/$KEEP/ !usr/share/omarchy/themes/$KEEP/*"
+
+if ! grep -qxF "$RULE" "$CONF"; then
+  sudo cp "$CONF" "$CONF.bak.$(date +%s)"
+  # Replace a rule from an earlier run (another kept theme) instead of stacking.
+  sudo sed -i '\|^NoExtract = usr/share/omarchy/themes/\*|d' "$CONF"
+  sudo sed -i "/^\[options\]/a $RULE" "$CONF"
+fi
+grep -n "^NoExtract" "$CONF"
+
+for dir in "$THEMES"/*/; do
+  name=$(basename "$dir")
+  [[ $name == "$KEEP" ]] && continue
+  echo "removing $name"
+  sudo rm -rf -- "${THEMES:?}/$name"
+done
+
+echo
+omarchy theme list

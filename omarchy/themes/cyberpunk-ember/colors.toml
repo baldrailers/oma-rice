@@ -1,0 +1,41 @@
+# Cyberpunk Ember -- Cyberpunk's night city burning orange: neon orange ink on
+# a warm near-black, cyan as the cool counterpoint, signal yellow for highlights.
+# Angular rather than inked: square windows, chamfered bar islands and slanted
+# workspace tabs.
+# The cyan slot carries the orange, as in every theme here, so the prompt and
+# git branch light up in the theme colour; true neon cyan lives in blue.
+mode = "dark"
+
+accent = "#ff7a00"
+selection = "#4a2a12"
+muted = "#7a6050"
+
+background = "#0f0a08"
+dark_background = "#0a0605"
+darker_background = "#050302"
+lighter_background = "#22160f"
+
+foreground = "#ffe8d6"
+dark_foreground = "#7a6050"
+light_foreground = "#f2c9a8"
+bright_foreground = "#fff6ee"
+
+red = "#ff3355"
+yellow = "#fcee0a"
+orange = "#ff9a3c"
+green = "#39ff88"
+cyan = "#ff7a00"
+blue = "#00e5ff"
+magenta = "#ff2a6d"
+brown = "#8a5a3f"
+
+bright_red = "#ff667f"
+bright_yellow = "#fff36b"
+bright_green = "#7affb0"
+bright_cyan = "#ffa64d"
+bright_blue = "#7af3ff"
+bright_magenta = "#ff6b98"
+
+# Orange window frames; inactive ones fade into the dark.
+hyprland_active_border = "rgb(ff7a00)"
+hyprland_inactive_border = "rgba(ff7a0040)"

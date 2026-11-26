@@ -1,0 +1,16 @@
+# Bar surface. NOTE: a shell.<section>.toml override REPLACES the whole
+# generated section, so every key the template sets has to be repeated here or
+# it silently falls back to a built-in default.
+
+background       = "#0d0b1a"
+background-alpha = 1.0
+
+# Neon cyan for every glyph and label.
+text             = "#00f0ff"
+
+# Modules calling attention to themselves (recording, alerts, updates).
+active           = "#ff2a6d"
+
+scale-with-font  = true
+size-horizontal  = 26
+size-vertical    = 28

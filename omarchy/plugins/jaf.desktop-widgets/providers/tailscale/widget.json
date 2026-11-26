@@ -1,0 +1,16 @@
+{
+  "id": "tailscale",
+  "name": "Tailscale",
+  "description": "Your tailnet's machines: who's online, and when the rest were last seen",
+  "size": [300, 200],
+  "order": 90,
+  "source": "Source.qml",
+  "settings": [
+    { "key": "filter", "type": "choice", "label": "Machines", "default": "all",
+      "options": [ { "value": "all", "label": "All" }, { "value": "online", "label": "Online only" }, { "value": "offline", "label": "Offline only" } ] },
+    { "key": "display", "type": "choice", "label": "Show as", "default": "list",
+      "options": [ { "value": "list", "label": "List" }, { "value": "numbers", "label": "Numbers" } ] },
+    { "key": "maxRows", "type": "number", "label": "Most rows", "description": "In the list", "min": 1, "max": 30, "step": 1, "default": 8 },
+    { "key": "showSelf", "type": "bool", "label": "This machine", "description": "List it too", "default": false }
+  ]
+}

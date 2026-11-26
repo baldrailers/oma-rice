@@ -1,0 +1,39 @@
+# Cyberpunk Noir Day -- the black-and-white city printed on newsprint white:
+# black ink on pale grey paper, the same mono comic panels as Noir with a grey
+# hard shadow. Red is the one colour left, for errors and alerts. The cyan slot
+# carries the accent (black), as in every theme here.
+mode = "light"
+
+accent = "#000000"
+selection = "#cfcfcf"
+muted = "#7a7a7a"
+
+background = "#f2f2f2"
+dark_background = "#e6e6e6"
+darker_background = "#d9d9d9"
+lighter_background = "#fafafa"
+
+foreground = "#111111"
+dark_foreground = "#7a7a7a"
+light_foreground = "#2e2e2e"
+bright_foreground = "#000000"
+
+red = "#c8102e"
+yellow = "#4d4d4d"
+orange = "#5e5e5e"
+green = "#1f1f1f"
+cyan = "#000000"
+blue = "#555555"
+magenta = "#6a6a6a"
+brown = "#3d3d3d"
+
+bright_red = "#e0304a"
+bright_yellow = "#666666"
+bright_green = "#3a3a3a"
+bright_cyan = "#2a2a2a"
+bright_blue = "#707070"
+bright_magenta = "#858585"
+
+# Panel borders inked in the ink colour; inactive ones fade into the page.
+hyprland_active_border = "rgb(111111)"
+hyprland_inactive_border = "rgba(11111140)"

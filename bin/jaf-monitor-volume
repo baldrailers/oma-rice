@@ -1,0 +1,181 @@
+#!/bin/bash
+# Monitor speakers follow the system volume over DDC/CI.
+#
+# Over HDMI the volume in PipeWire only scales the samples sent to the
+# monitor; its speakers have their own volume. While a monitor listed below
+# is connected, this puts a virtual output in front of its HDMI sink:
+#
+#   apps -> "<model> speakers" (null sink, the default) --monitor--> loopback
+#        -> HDMI sink, held at 100%
+#
+# The virtual sink's monitor ports carry the audio before its volume
+# (monitor.channel-volumes=false), so its volume and mute change nothing in
+# the signal; this script copies them to the monitor instead (VCP 0x62
+# speaker volume, 0x8D mute). The bar, OSD, volume keys and palette all keep
+# working on the virtual sink as on any output. Changes made with the
+# monitor's own buttons come back to the virtual sink within a few seconds.
+# When the monitor goes away the virtual sink and loopback are removed and
+# the previous default output comes back.
+#
+#   jaf-monitor-volume            # run (jaf-monitor-volume.service)
+#
+# Monitors are matched by EDID description (make, model, serial), as
+# `hyprctl monitors` prints it.
+
+set -uo pipefail
+
+MONITORS=(
+  "LG Electronics LG HDR WQHD 0x000694A5"
+)
+
+VSINK=jaf_monitor_speakers
+POLL=5          # seconds between presence / monitor-button checks
+
+conn="" bus="" hdmi="" prev_default=""
+failed=""      # connector that didn't answer DDC/CI; not retried until it changes
+m_null="" m_loop=""
+last_vol="" last_mute=""
+
+log() { echo "jaf-monitor-volume: $*" >&2; }
+
+ddc() { ddcutil --bus "$bus" --noverify --sleep-multiplier 0.3 "$@" 2>/dev/null; }
+# "VCP 62 C 90 100" -> 90; "VCP 8D SNC x01" -> 1 (muted) / x02 -> 2.
+ddc_vol() { ddcutil --bus "$bus" --brief getvcp 62 2>/dev/null | awk '$3 == "C" { print $4 }'; }
+ddc_mute() { ddcutil --bus "$bus" --brief getvcp 8D 2>/dev/null | awk '{ sub(/^x0*/, "", $4); print $4 }'; }
+
+vsink_vol() { pactl get-sink-volume "$VSINK" 2>/dev/null | grep -o '[0-9]*%' | head -1 | tr -d %; }
+vsink_mute() { pactl get-sink-mute "$VSINK" 2>/dev/null | awk '{ print ($2 == "yes") ? 1 : 2 }'; }
+
+# Prints "<connector>\t<model>" for the first listed monitor that's on.
+find_monitor() {
+  hyprctl monitors -j 2>/dev/null | jq -r --argjson want "$(printf '%s\n' "${MONITORS[@]}" | jq -R . | jq -s .)" \
+    '.[] | select(.disabled != true) | select(.description as $d | $want | index($d)) | "\(.name)\t\(.model)"' | head -1
+}
+
+# The DDC bus of a connector, from ddcutil's "I2C bus" / "DRM_connector" pairs.
+find_bus() {
+  ddcutil detect 2>/dev/null | awk -v c="$1" '
+    /I2C bus:/ { b = $NF; sub(/.*i2c-/, "", b) }
+    /DRM_connector:/ { n = $NF; sub(/^card[0-9]+-/, "", n); if (n == c) { print b; exit } }'
+}
+
+# The HDMI sink on the connector's GPU: its HDA audio is function .1 of the
+# same PCI device (0000:01:00.0 -> alsa_output.pci-0000_01_00.1.*).
+find_hdmi_sink() {
+  local dir card pci
+  dir=$(ls -d /sys/class/drm/card*-"$1" 2>/dev/null | head -1) || return
+  [[ -n $dir ]] || return
+  card=${dir##*/}; card=${card%%-*}
+  pci=$(basename "$(readlink -f "/sys/class/drm/$card/device")")
+  pci="${pci%.*}.1"
+  pactl list short sinks | awk -v p="alsa_output.pci-${pci//:/_}." 'index($2, p) == 1 { print $2; exit }'
+}
+
+# Leftovers from a run that didn't get to clean up.
+unload_stale() {
+  pactl -f json list modules 2>/dev/null | jq -r --arg s "$VSINK" \
+    '.[] | select((.argument // "") | contains("sink_name=" + $s) or contains("source=" + $s + ".monitor")) | .index' |
+    while read -r id; do pactl unload-module "$id" 2>/dev/null; done
+}
+
+activate() {
+  local target model vol mute
+  target=$(find_monitor)
+  [[ -n $target ]] || return 1
+  conn=${target%%$'\t'*}; model=${target#*$'\t'}
+  [[ $conn == "$failed" ]] && { conn=""; return 1; }
+  hdmi=$(find_hdmi_sink "$conn")
+  [[ -n $hdmi ]] || { conn=""; return 1; }
+  bus=$(find_bus "$conn")
+  [[ -n $bus ]] || { log "no DDC bus for $conn; not retrying while it stays"; failed=$conn; conn=""; return 1; }
+  vol=$(ddc_vol); mute=$(ddc_mute)
+  [[ -n $vol ]] || { log "$conn doesn't answer DDC/CI; not retrying while it stays"; failed=$conn; conn=""; return 1; }
+
+  unload_stale
+  prev_default=$(pactl get-default-sink)
+  m_null=$(pactl load-module module-null-sink sink_name="$VSINK" channel_map=front-left,front-right \
+    "sink_properties={ device.description=\"${model//\"/} speakers\" monitor.channel-volumes=false }") || { conn=""; return 1; }
+  m_loop=$(pactl load-module module-loopback source="$VSINK.monitor" sink="$hdmi" latency_msec=30 \
+    source_dont_move=true sink_dont_move=true) || { pactl unload-module "$m_null"; conn=""; return 1; }
+
+  pactl set-sink-volume "$hdmi" 100%
+  pactl set-sink-mute "$hdmi" 0
+  pactl set-sink-volume "$VSINK" "${vol}%"
+  pactl set-sink-mute "$VSINK" "$([[ $mute == 1 ]] && echo 1 || echo 0)"
+  last_vol=$vol; last_mute=${mute:-2}
+
+  # Make it the default and bring over what's playing on the HDMI sink.
+  pactl set-default-sink "$VSINK"
+  local hdmi_idx
+  hdmi_idx=$(pactl list short sinks | awk -v n="$hdmi" '$2 == n { print $1 }')
+  pactl -f json list sink-inputs 2>/dev/null | jq -r --arg s "$hdmi_idx" --arg m "$m_loop" \
+    '.[] | select((.sink | tostring) == $s and (.owner_module | tostring) != $m) | .index' |
+    while read -r id; do pactl move-sink-input "$id" "$VSINK" 2>/dev/null; done
+  log "on: $model ($conn, DDC bus $bus) via $hdmi, volume $vol"
+}
+
+deactivate() {
+  [[ -n $conn ]] || return 0
+  [[ -n $m_loop ]] && pactl unload-module "$m_loop" 2>/dev/null
+  [[ -n $m_null ]] && pactl unload-module "$m_null" 2>/dev/null
+  if [[ -n $prev_default && $prev_default != "$VSINK" ]] && pactl list short sinks | awk '{ print $2 }' | grep -qxF "$prev_default"; then
+    pactl set-default-sink "$prev_default"
+  fi
+  log "off: $conn"
+  conn="" bus="" hdmi="" m_null="" m_loop=""
+}
+
+# Virtual sink -> monitor. Above 100% has nowhere to go, so it's capped.
+push() {
+  local vol mute
+  vol=$(vsink_vol); mute=$(vsink_mute)
+  [[ -n $vol ]] || return
+  if (( vol > 100 )); then vol=100; pactl set-sink-volume "$VSINK" 100%; fi
+  [[ $vol != "$last_vol" ]] && ddc setvcp 62 "$vol" && last_vol=$vol
+  [[ $mute != "$last_mute" ]] && ddc setvcp 8D "$mute" && last_mute=$mute
+}
+
+# Monitor -> virtual sink, for its own buttons.
+pull() {
+  local vol mute
+  vol=$(ddc_vol); mute=$(ddc_mute)
+  if [[ -n $vol && $vol != "$last_vol" ]]; then last_vol=$vol; pactl set-sink-volume "$VSINK" "${vol}%"; fi
+  if [[ -n $mute && $mute != "$last_mute" ]]; then last_mute=$mute; pactl set-sink-mute "$VSINK" "$([[ $mute == 1 ]] && echo 1 || echo 0)"; fi
+}
+
+# Still the same monitor, sink and virtual sink?
+present() {
+  local target
+  target=$(find_monitor)
+  [[ ${target%%$'\t'*} == "$conn" ]] || return 1
+  pactl list short sinks | awk '{ print $2 }' | grep -qxF "$VSINK" || return 1
+  pactl list short sinks | awk '{ print $2 }' | grep -qxF "$hdmi"
+}
+
+trap 'deactivate; exit 0' TERM INT
+trap 'deactivate' EXIT
+
+unload_stale
+coproc SUB { exec pactl subscribe; }
+activate
+
+while :; do
+  if read -r -t "$POLL" -u "${SUB[0]}" line; then
+    # Drain the burst a held volume key makes, then act once on the latest state.
+    while read -r -t 0.05 -u "${SUB[0]}" more; do line+=$'\n'$more; done
+    if [[ -n $conn ]]; then
+      if grep -q "on sink" <<<"$line"; then push; fi
+      if grep -qE "'(new|remove)' on (sink|card)" <<<"$line" && ! present; then deactivate; activate; fi
+    elif grep -qE "'new' on (sink|card)" <<<"$line"; then
+      activate
+    fi
+  else
+    (( $? > 128 )) || { log "pactl subscribe ended"; exit 1; }
+    if [[ -n $conn ]]; then
+      if present; then pull; else deactivate; activate; fi
+    else
+      [[ -n $failed && $(find_monitor) != "$failed"$'\t'* ]] && failed=""
+      activate
+    fi
+  fi
+done

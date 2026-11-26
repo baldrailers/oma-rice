@@ -1,0 +1,49 @@
+/* Hexmesh -- signature lime on Hexmesh node black, for GTK 3 and GTK 4/libadwaita.
+ * Copied into ~/.config/gtk-{3,4}.0/gtk.css by hooks/theme-set.d/gtk-colors. */
+
+/* libadwaita 1.6+ reads CSS variables. */
+:root {
+  --accent-bg-color: #9fef00;
+  --accent-fg-color: #111927;
+  --accent-color: #9fef00;
+  --window-bg-color: #111927;
+  --window-fg-color: #a4b1cd;
+  --view-bg-color: #141d2b;
+  --view-fg-color: #a4b1cd;
+  --headerbar-bg-color: #0b121f;
+  --headerbar-fg-color: #a4b1cd;
+  --headerbar-backdrop-color: #111927;
+  --headerbar-shade-color: rgba(0, 0, 0, 0.5);
+  --sidebar-bg-color: #0f1723;
+  --sidebar-fg-color: #a4b1cd;
+  --sidebar-backdrop-color: #111927;
+  --card-bg-color: #1a2332;
+  --card-fg-color: #a4b1cd;
+  --dialog-bg-color: #141d2b;
+  --dialog-fg-color: #a4b1cd;
+  --popover-bg-color: #1a2332;
+  --popover-fg-color: #a4b1cd;
+}
+
+/* Older libadwaita and GTK 3 (Adwaita) use named colours. */
+@define-color accent_bg_color #9fef00;
+@define-color accent_fg_color #111927;
+@define-color accent_color #9fef00;
+@define-color window_bg_color #111927;
+@define-color window_fg_color #a4b1cd;
+@define-color view_bg_color #141d2b;
+@define-color view_fg_color #a4b1cd;
+@define-color headerbar_bg_color #0b121f;
+@define-color headerbar_fg_color #a4b1cd;
+@define-color sidebar_bg_color #0f1723;
+@define-color card_bg_color #1a2332;
+@define-color dialog_bg_color #141d2b;
+@define-color popover_bg_color #1a2332;
+
+@define-color theme_bg_color #111927;
+@define-color theme_fg_color #a4b1cd;
+@define-color theme_base_color #141d2b;
+@define-color theme_text_color #a4b1cd;
+@define-color theme_selected_bg_color #9fef00;
+@define-color theme_selected_fg_color #111927;
+@define-color borders #354154;

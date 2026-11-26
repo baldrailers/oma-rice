@@ -1,0 +1,41 @@
+# Cyberpunk Ember Day -- Cyberpunk Ember by daylight, as Cyberpunk Day is to
+# Cyberpunk: warm-black ink on warm off-white, the orange and cyan deepened so
+# they read on a light ground, signal yellow kept for filled highlights only.
+# Same angular shapes: square windows, chamfered islands, slanted workspaces.
+# ANSI colours are darkened for the light ground. The cyan slot carries the
+# orange, as in every theme here; the deepened cyan lives in blue.
+mode = "light"
+
+accent = "#e85d00"
+selection = "#f2d9c4"
+muted = "#8a7a6e"
+
+background = "#f5efe9"
+dark_background = "#ebe3da"
+darker_background = "#e0d6cb"
+lighter_background = "#fbf8f4"
+
+foreground = "#1f1410"
+dark_foreground = "#8a7a6e"
+light_foreground = "#3d2c22"
+bright_foreground = "#0a0605"
+
+red = "#d1123f"
+yellow = "#a68f00"
+orange = "#b84a00"
+green = "#0f8a4a"
+cyan = "#e85d00"
+blue = "#0089a6"
+magenta = "#c4134c"
+brown = "#7a4a2f"
+
+bright_red = "#ec3d6a"
+bright_yellow = "#c2a800"
+bright_green = "#14a65a"
+bright_cyan = "#ff7a1a"
+bright_blue = "#00a3c4"
+bright_magenta = "#e0336b"
+
+# Orange window frames, as in Ember; inactive ones fade.
+hyprland_active_border = "rgb(e85d00)"
+hyprland_inactive_border = "rgba(e85d0040)"

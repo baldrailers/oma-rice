@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "jaf.hud-bracket",
+  "name": "HUD bracket",
+  "version": "1.0.0",
+  "author": "jaf",
+  "description": "Bracket accent for framing bar clusters",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "HudBracket.qml"
+  },
+  "barWidget": {
+    "displayName": "HUD bracket",
+    "description": "Bracket accent for framing bar clusters",
+    "category": "Layout",
+    "allowMultiple": true
+  }
+}

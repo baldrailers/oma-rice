@@ -1,0 +1,56 @@
+#!/bin/bash
+# Switch an external monitor between 60 Hz and 120 Hz, and remember it per
+# monitor (the jaf.monitor panel's REFRESH RATE buttons call this).
+#
+#   jaf-monitor-refresh <60|120> [output]
+#   jaf-monitor-refresh status            # HZ <output> <current> <max> per external
+#
+# The output defaults to the first enabled external display. The choice is
+# saved as "WxH@Hz<TAB>EDID description" in the modes file, which
+# hypr/monitors.lua and jaf-monitor-position both read, so it sticks across
+# reloads, re-plugging and moving the monitor. Applied live by re-placing the
+# monitor at its saved side through jaf-monitor-position restore.
+
+set -euo pipefail
+
+modes="${XDG_STATE_HOME:-$HOME/.local/state}/jaf/monitor/modes"
+
+usage() { echo "Usage: jaf-monitor-refresh <60|120> [output] | status" >&2; exit 1; }
+
+monitors() { hyprctl monitors all -j; }
+
+# name, description, width and height of one output (or the first enabled external).
+pick() {
+  monitors | jq -er --arg n "${1:-}" '
+    def internal: test("^(eDP|LVDS|DSI)-");
+    [.[] | select(if $n == "" then ((.name | internal) | not) and .disabled != true and .name != "SPARE" else .name == $n end)][0]
+    | select(. != null) | [.name, .description, (.width | tostring), (.height | tostring)] | @tsv'
+}
+
+save_mode() {
+  mkdir -p "${modes%/*}"
+  local t
+  t=$(mktemp)
+  { [[ -f $modes ]] && awk -F '\t' -v d="$2" '$2 != d' "$modes"; printf '%s\t%s\n' "$1" "$2"; } >"$t"
+  mv "$t" "$modes"
+}
+
+case "${1:-}" in
+  60 | 120)
+    hz=$1
+    IFS=$'\t' read -r name desc width height < <(pick "${2:-}") || { echo "No external monitor found" >&2; exit 1; }
+    [[ $name =~ ^(eDP|LVDS|DSI)- ]] && { echo "$name is the laptop screen; it stays as it is" >&2; exit 1; }
+    save_mode "${width}x${height}@$hz" "$desc"
+    jaf-monitor-position restore "$name"
+    omarchy-osd -m "$name: $hz Hz"
+    ;;
+  status)
+    # Current rate and the fastest one offered at the current resolution.
+    monitors | jq -r '
+      .[] | select(((.name | test("^(eDP|LVDS|DSI)-")) | not) and .disabled != true and .name != "SPARE")
+      | "\(.width)x\(.height)@" as $res
+      | ([.availableModes[] | select(startswith($res)) | ltrimstr($res) | rtrimstr("Hz") | tonumber] | max // .refreshRate) as $max
+      | "HZ \(.name) \(.refreshRate | round) \($max | round)"'
+    ;;
+  *) usage ;;
+esac

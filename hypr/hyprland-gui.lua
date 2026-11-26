@@ -1,0 +1,2 @@
+-- Settings written by a Hyprland settings GUI, loaded last by hyprland.lua.
+-- Empty here; the installer only places it when you don't have one.

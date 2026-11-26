@@ -1,0 +1,28 @@
+#!/bin/bash
+# Stop Omarchy image-picker helpers orphaned by a shell restart.
+#
+# omarchy-menu-images (the theme and wallpaper picker) opens its carousel in the
+# shell, then polls for a "done" file 100 times a second until the shell writes
+# it. If the shell restarts while a picker is open (`omarchy restart shell`),
+# nothing ever writes that file, and the helper spins forever: one found here
+# had run 44 hours at ~5% of a core, forking `sleep` 100 times a second.
+#
+# A helper older than the running shell can never finish, so this stops those
+# and only those: a picker you have open is always younger than the shell
+# serving it. Run by jaf-picker-guard.timer every few minutes.
+
+set -euo pipefail
+
+shell_pid=$(pgrep -n -f '^quickshell .*-p /usr/share/omarchy/shell' || true)
+# No shell, nothing to judge against: leave everything alone.
+[[ -n $shell_pid ]] || exit 0
+shell_age=$(ps -o etimes= -p "$shell_pid" | tr -d ' ')
+
+for pid in $(pgrep -f '^/bin/bash /usr/share/omarchy/bin/omarchy-menu-images' || true); do
+  age=$(ps -o etimes= -p "$pid" 2>/dev/null | tr -d ' ') || continue
+  [[ -n $age ]] || continue
+  # A few seconds' grace: a picker opened just as the shell came up.
+  if (( age > shell_age + ${JAF_PICKER_GUARD_GRACE:-10} )); then
+    kill "$pid" 2>/dev/null && echo "stopped orphaned picker $pid (${age}s old, shell ${shell_age}s)"
+  fi
+done

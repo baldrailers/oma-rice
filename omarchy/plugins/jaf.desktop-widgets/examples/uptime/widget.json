@@ -1,0 +1,9 @@
+{
+  "id": "uptime",
+  "name": "Uptime",
+  "title": "This machine",
+  "size": [300, 132],
+  "order": 60,
+  "interval": 60,
+  "command": "printf 'Host\\t%s\\n' \"$(cat /etc/hostname)\"; printf 'Up\\t%s\\n' \"$(uptime -p | sed 's/^up //')\"; printf 'Load\\t%s\\n' \"$(cut -d' ' -f1-3 /proc/loadavg)\"; printf 'Packages\\t%s\\n' \"$(pacman -Qq | wc -l)\""
+}

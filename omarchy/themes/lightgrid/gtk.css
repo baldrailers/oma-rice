@@ -1,0 +1,49 @@
+/* Lightgrid -- electric cyan on blue-black, for GTK 3 and GTK 4/libadwaita.
+ * Copied into ~/.config/gtk-{3,4}.0/gtk.css by hooks/theme-set.d/gtk-colors. */
+
+/* libadwaita 1.6+ reads CSS variables. */
+:root {
+  --accent-bg-color: #00d9ff;
+  --accent-fg-color: #04070a;
+  --accent-color: #7df9ff;
+  --window-bg-color: #0a0f14;
+  --window-fg-color: #c8e7f5;
+  --view-bg-color: #0d151c;
+  --view-fg-color: #c8e7f5;
+  --headerbar-bg-color: #070b0f;
+  --headerbar-fg-color: #c8e7f5;
+  --headerbar-backdrop-color: #0a0f14;
+  --headerbar-shade-color: rgba(0, 0, 0, 0.5);
+  --sidebar-bg-color: #080d12;
+  --sidebar-fg-color: #c8e7f5;
+  --sidebar-backdrop-color: #0a0f14;
+  --card-bg-color: #101b24;
+  --card-fg-color: #c8e7f5;
+  --dialog-bg-color: #0d151c;
+  --dialog-fg-color: #c8e7f5;
+  --popover-bg-color: #101b24;
+  --popover-fg-color: #c8e7f5;
+}
+
+/* Older libadwaita and GTK 3 (Adwaita) use named colours. */
+@define-color accent_bg_color #00d9ff;
+@define-color accent_fg_color #04070a;
+@define-color accent_color #7df9ff;
+@define-color window_bg_color #0a0f14;
+@define-color window_fg_color #c8e7f5;
+@define-color view_bg_color #0d151c;
+@define-color view_fg_color #c8e7f5;
+@define-color headerbar_bg_color #070b0f;
+@define-color headerbar_fg_color #c8e7f5;
+@define-color sidebar_bg_color #080d12;
+@define-color card_bg_color #101b24;
+@define-color dialog_bg_color #0d151c;
+@define-color popover_bg_color #101b24;
+
+@define-color theme_bg_color #0a0f14;
+@define-color theme_fg_color #c8e7f5;
+@define-color theme_base_color #0d151c;
+@define-color theme_text_color #c8e7f5;
+@define-color theme_selected_bg_color #00d9ff;
+@define-color theme_selected_fg_color #04070a;
+@define-color borders #16495e;

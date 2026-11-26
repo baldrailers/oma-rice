@@ -1,0 +1,41 @@
+# Cyberpunk Matrix -- Cyberpunk's comic-panel city taken over by phosphor-green
+# code: matrix-green ink on green-black, all in one phosphor: the accent is the
+# white-green of a code stream's bright head, shadows a deep green, signal yellow
+# only in the wallpapers. The cyan slot carries the accent, as in every theme here, so the prompt and git branch light up in the theme colour. Green
+# is the ink; blue is an aqua companion so directories and executables
+# (blue vs green in ls) still tell apart.
+mode = "dark"
+
+accent = "#d4ffe0"
+selection = "#133d22"
+muted = "#4f7a5c"
+
+background = "#050a07"
+dark_background = "#030604"
+darker_background = "#010302"
+lighter_background = "#0f1d14"
+
+foreground = "#c8ffd4"
+dark_foreground = "#4f7a5c"
+light_foreground = "#9effb5"
+bright_foreground = "#ffffff"
+
+red = "#ff3355"
+yellow = "#fcee0a"
+orange = "#ff8a00"
+green = "#00ff41"
+cyan = "#d4ffe0"
+blue = "#2ee6c8"
+magenta = "#c45cff"
+brown = "#8a5a3f"
+
+bright_red = "#ff667f"
+bright_yellow = "#fff36b"
+bright_green = "#7aff9a"
+bright_cyan = "#ffffff"
+bright_blue = "#8af5e3"
+bright_magenta = "#d98fff"
+
+# Panel borders inked in matrix green; inactive ones fade into the dark.
+hyprland_active_border = "rgb(00ff41)"
+hyprland_inactive_border = "rgba(00ff4140)"

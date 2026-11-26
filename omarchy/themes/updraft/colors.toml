@@ -1,0 +1,40 @@
+# Updraft -- cold air at speed: ice cyan for the accent, near-white for
+# text, a mint-teal wind as the second colour, all on deep night navy. Inspired
+# by the character's colours only; no game art anywhere in the theme.
+# The cyan slot carries the accent, as in every theme here, so the prompt and
+# git branch light up ice cyan.
+mode = "dark"
+
+accent = "#67e8f9"
+selection = "#1d3a52"
+muted = "#3e5570"
+
+background = "#0c1420"
+dark_background = "#09101a"
+darker_background = "#060b12"
+lighter_background = "#142233"
+
+foreground = "#e6f4fb"
+dark_foreground = "#6f8aa3"
+light_foreground = "#c4dbe8"
+bright_foreground = "#ffffff"
+
+red = "#ff5468"
+yellow = "#ffd479"
+orange = "#ff9f68"
+green = "#5eead4"
+cyan = "#67e8f9"
+blue = "#7aa8ff"
+magenta = "#c4a5ff"
+brown = "#8a6f52"
+
+bright_red = "#ff7f8e"
+bright_yellow = "#ffe3a3"
+bright_green = "#99f6e4"
+bright_cyan = "#a5f3fc"
+bright_blue = "#a8c6ff"
+bright_magenta = "#ddcbff"
+
+# Ice cyan running into white, like a gust catching the light.
+hyprland_active_border = "rgb(67e8f9) rgb(f2fbff) 45deg"
+hyprland_inactive_border = "rgba(1d3a52cc)"

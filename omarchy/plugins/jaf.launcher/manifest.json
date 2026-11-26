@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "jaf.launcher",
+  "name": "My Launcher",
+  "version": "1.0.0",
+  "author": "Omarchy",
+  "description": "Opens the Omarchy menu; a logo per theme",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "My Launcher",
+    "description": "Opens the Omarchy menu, with a logo per theme",
+    "category": "Compositor",
+    "allowMultiple": false
+  }
+}

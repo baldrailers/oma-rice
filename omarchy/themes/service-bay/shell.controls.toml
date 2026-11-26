@@ -1,0 +1,28 @@
+# Controls are outlined like painted bay lines: a faint yellow edge that
+# brightens under the cursor; the selected one is filled yellow.
+normal-color        = "#e4e6ec"
+normal-fill-alpha   = 0.04
+normal-border       = "#f7e332"
+normal-border-width = 1
+normal-border-alpha = 0.30
+
+hover-cursor-color        = "#ffffff"
+hover-cursor-fill-alpha   = 0.10
+hover-cursor-border       = "#f7e332"
+hover-cursor-border-width = 1
+hover-cursor-border-alpha = 0.65
+
+focus-color        = "#ffffff"
+focus-fill-alpha   = 0.10
+focus-border       = "#f7e332"
+focus-border-width = 1
+focus-border-alpha = 0.65
+
+selected-color        = "#f7e332"
+selected-fill-alpha   = 0.18
+selected-border       = "#f7e332"
+selected-border-width = 0
+selected-border-alpha = 1.0
+
+pressed-fill-alpha   = 0.24
+selection-fill-alpha = 0.35

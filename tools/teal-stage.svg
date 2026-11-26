@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2560" height="1440" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="background" x2="0" y2="1">
+      <stop stop-color="#131e2b"/>
+      <stop offset="1" stop-color="#070c13"/>
+    </linearGradient>
+    <radialGradient id="stage">
+      <stop stop-color="#299f9a" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#299f9a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hair" x2=".6" y2="1">
+      <stop stop-color="#76f0de"/>
+      <stop offset=".59" stop-color="#278f96"/>
+      <stop offset="1" stop-color="#102c3b"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#97eee8" opacity=".08"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="720" fill="url(#background)"/>
+  <ellipse cx="879" cy="359" rx="425" ry="380" fill="url(#stage)"/>
+  <rect width="1280" height="720" fill="url(#grid)"/>
+  <g fill="none" stroke="#4aaea9" opacity=".24">
+    <circle cx="879" cy="340" r="219"/>
+    <circle cx="879" cy="340" r="244" stroke-dasharray="2 9"/>
+    <path d="M635 340H1123 M879 96V584"/>
+  </g>
+  <g fill="url(#hair)">
+    <path d="M823 238c-71-24-124 15-142 89-14 56-24 146-111 236 104-32 163-92 185-176 18-70 30-108 83-109z"/>
+    <path d="M935 238c71-24 124 15 142 89 14 56 24 146 111 236-104-32-163-92-185-176-18-70-30-108-83-109z"/>
+    <path d="M799 301c-6-74 25-117 80-117s87 43 80 117l-28 34-12-65-28 31-19-45-47 53z"/>
+  </g>
+  <path d="M826 301l46-45 19 45 28-31 12 65-18 37-34 19-34-19-20-37z" fill="#93c6c8" opacity=".45"/>
+  <path d="M807 530l17-91 35-27h40l35 27 17 91z" fill="#1c3341" stroke="#438789" stroke-width="2"/>
+  <path d="M868 418h22l8 16-19 62-19-62z" fill="#39d9ce"/>
+  <g fill="#151a25" stroke="#ff6099" stroke-width="3">
+    <path d="M803 235l-28 14 16 43 25-7z"/>
+    <path d="M955 235l28 14-16 43-25-7z"/>
+  </g>
+  <path d="M953 309v29l-23 15h-17" fill="none" stroke="#ff6099" stroke-width="3" stroke-linecap="round"/>
+  <path d="M100 596h320l17-12h64l13 12h75l15-36 18 58 19-38 14 16h545" fill="none" stroke="#39d9ce" stroke-width="2" opacity=".45"/>
+  <text x="108" y="552" fill="#5e9f9e" font-size="28" letter-spacing="9" font-family="DejaVu Sans Mono">01 / UNDERLINE</text>
+  <rect x="108" y="564" width="39" height="3" fill="#ff6099"/>
+</svg>

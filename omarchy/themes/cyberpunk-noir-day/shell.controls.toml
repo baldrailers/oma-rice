@@ -1,0 +1,28 @@
+# Controls are inked like panel frames, in black and white: ink outlines,
+# reversed fill when chosen.
+normal-color        = "#111111"
+normal-fill-alpha   = 0.0
+normal-border       = "#111111"
+normal-border-width = 2
+normal-border-alpha = 1.0
+
+hover-cursor-color        = "#000000"
+hover-cursor-fill-alpha   = 0.08
+hover-cursor-border       = "#111111"
+hover-cursor-border-width = 2
+hover-cursor-border-alpha = 1.0
+
+focus-color        = "#000000"
+focus-fill-alpha   = 0.10
+focus-border       = "#000000"
+focus-border-width = 2
+focus-border-alpha = 1.0
+
+selected-color        = "#000000"
+selected-fill-alpha   = 0.22
+selected-border       = "#111111"
+selected-border-width = 2
+selected-border-alpha = 1.0
+
+pressed-fill-alpha   = 0.24
+selection-fill-alpha = 0.35

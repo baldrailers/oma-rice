@@ -1,0 +1,49 @@
+/* Updraft Day (the Manga template) -- cool paper, navy ink and an ice teal-cyan spot colour for GTK 3 and GTK 4/libadwaita.
+ * Copied into ~/.config/gtk-{3,4}.0/gtk.css by hooks/theme-set.d/gtk-colors. */
+
+/* libadwaita 1.6+ reads CSS variables. */
+:root {
+  --accent-bg-color: #0e8fae;
+  --accent-fg-color: #ffffff;
+  --accent-color: #c8203a;
+  --window-bg-color: #eef3f6;
+  --window-fg-color: #0f1d2e;
+  --view-bg-color: #f7fafc;
+  --view-fg-color: #0f1d2e;
+  --headerbar-bg-color: #e3ebf0;
+  --headerbar-fg-color: #0f1d2e;
+  --headerbar-backdrop-color: #eef3f6;
+  --headerbar-shade-color: rgba(20, 20, 20, 0.35);
+  --sidebar-bg-color: #e3ebf0;
+  --sidebar-fg-color: #0f1d2e;
+  --sidebar-backdrop-color: #e6eef2;
+  --card-bg-color: #f7fafc;
+  --card-fg-color: #0f1d2e;
+  --dialog-bg-color: #eef3f6;
+  --dialog-fg-color: #0f1d2e;
+  --popover-bg-color: #f7fafc;
+  --popover-fg-color: #0f1d2e;
+}
+
+/* Older libadwaita and GTK 3 (Adwaita) use named colours. */
+@define-color accent_bg_color #0e8fae;
+@define-color accent_fg_color #ffffff;
+@define-color accent_color #c8203a;
+@define-color window_bg_color #eef3f6;
+@define-color window_fg_color #0f1d2e;
+@define-color view_bg_color #f7fafc;
+@define-color view_fg_color #0f1d2e;
+@define-color headerbar_bg_color #e3ebf0;
+@define-color headerbar_fg_color #0f1d2e;
+@define-color sidebar_bg_color #e3ebf0;
+@define-color card_bg_color #f7fafc;
+@define-color dialog_bg_color #eef3f6;
+@define-color popover_bg_color #f7fafc;
+
+@define-color theme_bg_color #eef3f6;
+@define-color theme_fg_color #0f1d2e;
+@define-color theme_base_color #f7fafc;
+@define-color theme_text_color #0f1d2e;
+@define-color theme_selected_bg_color #0e8fae;
+@define-color theme_selected_fg_color #ffffff;
+@define-color borders #0f1d2e;

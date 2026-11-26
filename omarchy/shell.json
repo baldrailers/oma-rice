@@ -1,0 +1,216 @@
+{
+  "bar": {
+    "autoHide": false,
+    "background": "opaque",
+    "centerAnchor": "omarchy.clock",
+    "fused": "rail",
+    "glassOpacity": 0.35,
+    "hamster": false,
+    "id": "jaf.bar",
+    "islands": true,
+    "layout": {
+      "center": [
+        {
+          "format": "ddd d MMM  HH:mm",
+          "formatAlt": "d MMMM 'W'ww yyyy",
+          "id": "jaf.clock",
+          "island": "date",
+          "verticalFormat": "HH\nmm",
+          "worldClock": [
+            {
+              "label": "UTC",
+              "name": "UTC",
+              "zone": "Etc/UTC"
+            },
+            {
+              "label": "LDN",
+              "name": "London",
+              "zone": "Europe/London"
+            },
+            {
+              "label": "NYC",
+              "name": "New York",
+              "zone": "America/New_York"
+            },
+            {
+              "label": "TYO",
+              "name": "Tokyo",
+              "zone": "Asia/Tokyo"
+            }
+          ]
+        },
+        {
+          "id": "omarchy.weather",
+          "island": "date",
+          "rail": false
+        }
+      ],
+      "centerBegin": [],
+      "centerEnd": [],
+      "left": [
+        {
+          "id": "jaf.launcher",
+          "island": "workspaces"
+        },
+        {
+          "id": "jaf.workspaces",
+          "island": "workspaces",
+          "railIcons": 1
+        },
+        {
+          "id": "omarchy.active-window",
+          "island": "title",
+          "maxWidth": 520
+        }
+      ],
+      "right": [
+        {
+          "id": "omarchy.keyboard-layout",
+          "island": "date",
+          "rail": false
+        },
+        {
+          "id": "jaf.tray",
+          "island": "apps"
+        },
+        {
+          "id": "omarchy.tailscale",
+          "island": "apps",
+          "rail": false
+        },
+        {
+          "id": "omarchy.agents",
+          "island": "apps"
+        },
+        {
+          "id": "omarchy.system-update",
+          "island": "apps"
+        },
+        {
+          "id": "jaf.sysmon",
+          "interval": 2,
+          "island": "resources",
+          "railMetrics": [
+            "CPU",
+            "RAM"
+          ]
+        },
+        {
+          "alwaysShow": false,
+          "id": "jaf.indicators",
+          "island": "status"
+        },
+        {
+          "id": "jaf.bluetooth",
+          "island": "controls"
+        },
+        {
+          "id": "omarchy.network",
+          "island": "controls"
+        },
+        {
+          "id": "omarchy.audio",
+          "island": "controls"
+        },
+        {
+          "id": "jaf.monitor",
+          "island": "controls",
+          "rail": false
+        },
+        {
+          "id": "jaf.bar-edge",
+          "island": "controls"
+        },
+        {
+          "id": "jaf.charge-limit",
+          "island": "controls",
+          "rail": false
+        },
+        {
+          "id": "jaf.power",
+          "island": "controls",
+          "showPercentage": true
+        },
+        {
+          "id": "jaf.power-menu",
+          "island": "controls",
+          "rail": false
+        }
+      ],
+      "tray": []
+    },
+    "position": "top"
+  },
+  "cloneSourceRestores": [
+    "jaf.notifications",
+    "jaf.clipboard"
+  ],
+  "disabledPlugins": [
+    "omarchy.notifications",
+    "omarchy.clipboard",
+    "omarchy.dock",
+    "omarchy.emojis"
+  ],
+  "idle": {
+    "lock": 300,
+    "screensaver": 600
+  },
+  "plugins": [
+    {
+      "id": "jaf.ui-font"
+    },
+    {
+      "id": "jaf.notifications"
+    },
+    {
+      "ac": 100,
+      "battery": 55,
+      "id": "jaf.power-brightness"
+    },
+    {
+      "id": "jaf.palette"
+    },
+    {
+      "id": "jaf.clipboard",
+      "ignore": [
+        "-----BEGIN [A-Z ]*PRIVATE KEY-----",
+        "\\b(sk|pk|rk)-[A-Za-z0-9_-]{20,}",
+        "\\b[sr]k_(live|test)_[A-Za-z0-9]{16,}",
+        "\\bgh[pousr]_[A-Za-z0-9]{30,}",
+        "\\bgithub_pat_[A-Za-z0-9_]{40,}",
+        "\\bAKIA[0-9A-Z]{16}\\b",
+        "\\bxox[abposr]-[A-Za-z0-9-]{10,}",
+        "\\beyJ[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}"
+      ],
+      "limit": 300
+    },
+    {
+      "id": "jaf.awake-screensaver"
+    },
+    {
+      "id": "jaf.divvy"
+    },
+    {
+      "id": "jaf.desktop-widgets"
+    },
+    {
+      "id": "jaf.wallspan"
+    },
+    {
+      "closeDelay": 350,
+      "dashboard": true,
+      "dashboardWidth": 880,
+      "hotCorner": 14,
+      "hoverDelay": 160,
+      "id": "jaf.frame",
+      "radius": 0,
+      "session": true,
+      "topSpan": 0.5,
+      "width": 3
+    },
+    {
+      "id": "jaf.border-spin"
+    }
+  ],
+  "version": 1
+}

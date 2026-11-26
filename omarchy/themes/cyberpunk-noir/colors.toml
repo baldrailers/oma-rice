@@ -1,0 +1,41 @@
+# Cyberpunk Noir -- the Cyberpunk city shot on black-and-white film: white ink
+# on true black, every neon drained to grey. Same comic-panel bones as
+# Cyberpunk (thick border, hard offset shadow, inked islands, panel workspaces);
+# only the inks change. One exception to the greys: red stays red, so errors
+# and alerts still shout (noir's single spot of colour). The cyan slot carries
+# the accent, as in every theme here, so the prompt and git branch light up.
+mode = "dark"
+
+accent = "#ffffff"
+selection = "#333333"
+muted = "#6e6e6e"
+
+background = "#0b0b0b"
+dark_background = "#070707"
+darker_background = "#000000"
+lighter_background = "#1c1c1c"
+
+foreground = "#e6e6e6"
+dark_foreground = "#6e6e6e"
+light_foreground = "#bdbdbd"
+bright_foreground = "#ffffff"
+
+red = "#ff2a3d"
+yellow = "#d9d9d9"
+orange = "#b3b3b3"
+green = "#f2f2f2"
+cyan = "#ffffff"
+blue = "#9e9e9e"
+magenta = "#8a8a8a"
+brown = "#5c5c5c"
+
+bright_red = "#ff6673"
+bright_yellow = "#ececec"
+bright_green = "#ffffff"
+bright_cyan = "#ffffff"
+bright_blue = "#c4c4c4"
+bright_magenta = "#b0b0b0"
+
+# Panel borders inked in the ink colour; inactive ones fade into the page.
+hyprland_active_border = "rgb(ffffff)"
+hyprland_inactive_border = "rgba(ffffff40)"

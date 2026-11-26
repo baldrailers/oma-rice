@@ -1,0 +1,39 @@
+# Manga -- black ink on warm newsprint, with a cover-red spot colour.
+# Light theme: ANSI colours are darkened print inks so they read on paper.
+# The cyan slot carries the red spot colour, as in Lightgrid, so the shell prompt and
+# git branch (starship styles them cyan) light up in the theme colour.
+mode = "light"
+
+accent = "#d62828"
+selection = "#e8d9b0"
+muted = "#8a8273"
+
+background = "#f6f1e4"
+dark_background = "#ece5d3"
+darker_background = "#e2d9c3"
+lighter_background = "#d4c9ae"
+
+foreground = "#1a1a1a"
+dark_foreground = "#8a8273"
+light_foreground = "#2b2b2b"
+bright_foreground = "#000000"
+
+red = "#c81d25"
+yellow = "#9a6b00"
+orange = "#c4540c"
+green = "#2e7d32"
+cyan = "#d62828"
+blue = "#1f57b8"
+magenta = "#9c2d86"
+brown = "#7a5230"
+
+bright_red = "#e03c3c"
+bright_yellow = "#b58300"
+bright_green = "#3f9443"
+bright_cyan = "#e85a5a"
+bright_blue = "#3a6fd0"
+bright_magenta = "#b5469e"
+
+# Panel borders: solid ink when focused, a grey screentone when not.
+hyprland_active_border = "rgb(141414)"
+hyprland_inactive_border = "rgba(14141455)"

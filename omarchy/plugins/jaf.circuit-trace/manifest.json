@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "jaf.circuit-trace",
+  "name": "Circuit trace",
+  "version": "1.0.0",
+  "author": "jaf",
+  "description": "Decorative circuit trace with flowing data motes",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "CircuitTrace.qml"
+  },
+  "barWidget": {
+    "displayName": "Circuit trace",
+    "description": "Decorative circuit trace with flowing data motes",
+    "category": "Layout",
+    "allowMultiple": true
+  }
+}

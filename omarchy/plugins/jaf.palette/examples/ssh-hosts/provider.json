@@ -1,0 +1,10 @@
+{
+  "id": "ssh-hosts",
+  "name": "SSH hosts",
+  "words": ["ssh"],
+  "bias": 15,
+  "terminal": true,
+  "icon": "",
+  "tag": "SSH",
+  "command": "awk '/^Host / { for (i = 2; i <= NF; i++) if ($i !~ /[*?]/) printf \"%s\\tSSH host from ~/.ssh/config\\tssh %s\\n\", $i, $i }' ~/.ssh/config 2>/dev/null"
+}

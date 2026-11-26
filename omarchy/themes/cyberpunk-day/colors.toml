@@ -1,0 +1,41 @@
+# Cyberpunk Day -- the Cyberpunk city under a pale haze, as Manga is to Manga
+# Night. Navy ink on cool concrete-white, the same magenta spot colour deepened
+# a touch, signal yellow kept for filled highlights (it can't carry text on white).
+# ANSI colours are darkened so they read on a light ground. The cyan slot carries
+# the magenta, as in every theme here, so the prompt and git branch light up in
+# the theme colour; the deepened neon cyan lives in blue.
+mode = "light"
+
+accent = "#e6195a"
+selection = "#cdd5e3"
+muted = "#7a8199"
+
+background = "#eef1f5"
+dark_background = "#e2e7ee"
+darker_background = "#d5dce6"
+lighter_background = "#f8fafc"
+
+foreground = "#1a1d2e"
+dark_foreground = "#7a8199"
+light_foreground = "#2d3350"
+bright_foreground = "#05040c"
+
+red = "#d1123f"
+yellow = "#a68f00"
+orange = "#c25e00"
+green = "#0f8a4a"
+cyan = "#e6195a"
+blue = "#0089a6"
+magenta = "#8a2fd1"
+brown = "#7a4a2f"
+
+bright_red = "#ec3d6a"
+bright_yellow = "#c2a800"
+bright_green = "#14a65a"
+bright_cyan = "#f0457a"
+bright_blue = "#00a3c4"
+bright_magenta = "#a04fe0"
+
+# Panel borders inked in navy, like Manga's black ink; inactive ones fade.
+hyprland_active_border = "rgb(1a1d2e)"
+hyprland_inactive_border = "rgba(1a1d2e40)"

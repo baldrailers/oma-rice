@@ -1,0 +1,27 @@
+# Control chrome traces in Ares red rather than plain foreground.
+normal-color        = "#f2d4d5"
+normal-fill-alpha   = 0.04
+normal-border       = "#ff2a3a"
+normal-border-width = 1
+normal-border-alpha = 0.35
+
+hover-cursor-color        = "#fff0f0"
+hover-cursor-fill-alpha   = 0.10
+hover-cursor-border       = "#ff8c94"
+hover-cursor-border-width = 1
+hover-cursor-border-alpha = 0.55
+
+focus-color        = "#fff0f0"
+focus-fill-alpha   = 0.10
+focus-border       = "#ff8c94"
+focus-border-width = 1
+focus-border-alpha = 0.55
+
+selected-color        = "#ff2a3a"
+selected-fill-alpha   = 0.18
+selected-border       = "#ff2a3a"
+selected-border-width = 0
+selected-border-alpha = 1.0
+
+pressed-fill-alpha   = 0.24
+selection-fill-alpha = 0.35

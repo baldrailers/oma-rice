@@ -1,0 +1,49 @@
+/* Service Bay -- signage yellow on coverall navy, for GTK 3 and GTK 4/libadwaita.
+ * Copied into ~/.config/gtk-{3,4}.0/gtk.css by hooks/theme-set.d/gtk-colors. */
+
+/* libadwaita 1.6+ reads CSS variables. */
+:root {
+  --accent-bg-color: #f7e332;
+  --accent-fg-color: #0d1322;
+  --accent-color: #f7e332;
+  --window-bg-color: #0d1322;
+  --window-fg-color: #e4e6ec;
+  --view-bg-color: #111829;
+  --view-fg-color: #e4e6ec;
+  --headerbar-bg-color: #0a0f1b;
+  --headerbar-fg-color: #e4e6ec;
+  --headerbar-backdrop-color: #0d1322;
+  --headerbar-shade-color: rgba(0, 0, 0, 0.5);
+  --sidebar-bg-color: #0b111e;
+  --sidebar-fg-color: #e4e6ec;
+  --sidebar-backdrop-color: #0d1322;
+  --card-bg-color: #182039;
+  --card-fg-color: #e4e6ec;
+  --dialog-bg-color: #111829;
+  --dialog-fg-color: #e4e6ec;
+  --popover-bg-color: #182039;
+  --popover-fg-color: #e4e6ec;
+}
+
+/* Older libadwaita and GTK 3 (Adwaita) use named colours. */
+@define-color accent_bg_color #f7e332;
+@define-color accent_fg_color #0d1322;
+@define-color accent_color #f7e332;
+@define-color window_bg_color #0d1322;
+@define-color window_fg_color #e4e6ec;
+@define-color view_bg_color #111829;
+@define-color view_fg_color #e4e6ec;
+@define-color headerbar_bg_color #0a0f1b;
+@define-color headerbar_fg_color #e4e6ec;
+@define-color sidebar_bg_color #0b111e;
+@define-color card_bg_color #182039;
+@define-color dialog_bg_color #111829;
+@define-color popover_bg_color #182039;
+
+@define-color theme_bg_color #0d1322;
+@define-color theme_fg_color #e4e6ec;
+@define-color theme_base_color #111829;
+@define-color theme_text_color #e4e6ec;
+@define-color theme_selected_bg_color #f7e332;
+@define-color theme_selected_fg_color #0d1322;
+@define-color borders #2c3554;

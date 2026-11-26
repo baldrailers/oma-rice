@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>omarchy-config</title>
+<meta name="theme-color" content="#0b0b0b">
+<!-- Page template for tools/gen_docs.py, which fills in the data and font placeholders at build time. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?__FONTS__&display=swap">
+<script>/* marked 12.0.2, inlined from tools/vendor so the page needs no CDN */
+__MARKED__
+</script>
+<style>
+:root {
+  --bg: #0b0b0b; --bg2: #070707; --bg3: #1c1c1c; --fg: #e6e6e6; --fg2: #bdbdbd; --muted: #6e6e6e;
+  --accent: #ffffff; --sel: #333333; --red: #ff2a3d;
+  --bar-bg: #0b0b0b; --bar-text: #e6e6e6; --bar-active: #ff2a3d;
+  --bw: 3px; --b1: #fff; --b2: #fff; --bang: 45deg; --round: 10px;
+  --sh: 7px 7px 0 #6e6e6e; --font: "Oxanium", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+  --wall: none;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body { margin: 0; min-height: 100vh; color: var(--fg); font-family: var(--font); font-size: 16px; line-height: 1.55;
+  background: var(--bg); transition: background-color .35s, color .35s; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1;
+  background: linear-gradient(color-mix(in srgb, var(--bg) 62%, transparent), color-mix(in srgb, var(--bg) 92%, transparent)), var(--wall) center / cover no-repeat; }
+a { color: var(--accent); text-underline-offset: 3px; }
+code { font-family: var(--mono); font-size: .86em; background: color-mix(in srgb, var(--fg) 10%, transparent); padding: .05em .35em; border-radius: 3px; overflow-wrap: anywhere; }
+pre { font-family: var(--mono); font-size: 13.5px; background: var(--bg2); border: 1px solid var(--sel); padding: 12px 14px; overflow-x: auto; border-radius: 4px; line-height: 1.45; }
+pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+kbd { font-family: var(--mono); font-size: .82em; border: 1px solid var(--muted); border-bottom-width: 3px; border-radius: 4px; padding: .05em .45em; background: var(--bg2); white-space: nowrap; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+@media (max-width: 700px) { .prose table { display: block; overflow-x: auto; } }
+.prose td code, .prose th code { white-space: nowrap; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid color-mix(in srgb, var(--fg) 14%, transparent); }
+th { color: var(--muted); font-weight: 600; font-size: 12.5px; text-transform: uppercase; letter-spacing: .08em; }
+.md-scroll { overflow-x: auto; }
+
+/* ---------- bar ---------- */
+.bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 10px; padding: 8px 16px;
+  background: color-mix(in srgb, var(--bar-bg) 84%, transparent); backdrop-filter: blur(10px); color: var(--bar-text); font-size: 14px; }
+.island { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 14px; background: var(--bar-bg); color: var(--bar-text); min-width: 0; }
+[data-island="soft"] .island { border-radius: 17px; border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent); box-shadow: 0 4px 14px rgb(0 0 0 / .25); }
+[data-island="ink"] .island { border-radius: 4px; border: 2px solid var(--fg); box-shadow: 3px 3px 0 var(--fg); }
+[data-island="hard"] .island { border-radius: 3px; border: 1px solid color-mix(in srgb, var(--fg) 55%, transparent); box-shadow: 3px 3px 0 color-mix(in srgb, var(--fg) 55%, transparent); }
+[data-island="neon"] .island { border-radius: 17px; border: 1px solid color-mix(in srgb, var(--bar-text) 85%, transparent); box-shadow: 0 0 10px color-mix(in srgb, var(--bar-text) 45%, transparent), inset 0 0 8px color-mix(in srgb, var(--bar-text) 15%, transparent); }
+[data-island="chamfer"] .island { border-radius: 0; filter: drop-shadow(3px 3px 0 var(--bar-active)); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); box-shadow: inset 0 0 0 2px var(--bar-text); }
+.island svg { width: 20px; height: 20px; display: block; flex: none; }
+.home { all: unset; cursor: pointer; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.home:focus-visible { outline: 2px solid var(--bar-text); outline-offset: 3px; }
+.ws { display: flex; gap: 6px; }
+.ws i { display: block; width: 18px; height: 18px; border: 2px solid var(--bar-text); opacity: .55; }
+.ws i.on { background: var(--bar-text); opacity: 1; }
+[data-ws="dot"] .ws i, [data-ws="disc"] .ws i { border-radius: 50%; width: 12px; height: 12px; }
+[data-ws="panel"] .ws i { border-radius: 2px; }
+[data-ws="slant"] .ws i { transform: skewX(-18deg); width: 20px; height: 14px; }
+[data-ws="hex"] .ws i { border: 0; background: var(--bar-text); clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%); opacity: .35; }
+[data-ws="hex"] .ws i.on { opacity: 1; }
+.bar .spacer { flex: 1; }
+.bar .name { font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar .rec { width: 8px; height: 8px; border-radius: 50%; background: var(--bar-active); flex: none; }
+.bar select { font: inherit; color: var(--bar-text); background: transparent; border: 0; max-width: 190px; cursor: pointer; }
+.bar select option { background: var(--bg); color: var(--fg); }
+.menu-btn { display: none; font: inherit; background: transparent; color: var(--bar-text); border: 0; cursor: pointer; padding: 0; }
+
+/* ---------- frames (from the theme's hyprland.lua) ---------- */
+.win { border: var(--bw) solid transparent; border-radius: var(--round);
+  background: linear-gradient(var(--bg), var(--bg)) padding-box, linear-gradient(var(--bang), var(--b1), var(--b2)) border-box;
+  box-shadow: var(--sh); }
+
+/* ---------- layout ---------- */
+.shell { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 32px; max-width: 1360px; margin: 0 auto; padding: 26px 16px 64px; }
+nav.side { position: sticky; top: 72px; align-self: start; max-height: calc(100vh - 90px); overflow-y: auto; padding: 14px 12px; font-size: 14.5px; }
+.search { width: 100%; font: inherit; font-size: 14px; color: var(--fg); background: var(--bg2); border: 1px solid var(--sel); border-radius: 4px; padding: 7px 10px; margin-bottom: 12px; }
+.search:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+nav.side a { display: flex; justify-content: space-between; gap: 8px; color: var(--fg2); text-decoration: none; padding: 4px 8px; border-radius: 3px; }
+nav.side a:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 8%, transparent); }
+nav.side a[aria-current="page"] { color: var(--bg); background: var(--accent); font-weight: 600; }
+nav.side a small { opacity: .7; font-family: var(--mono); font-size: 12px; }
+nav.side .group { margin: 14px 0 4px 8px; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+main { min-width: 0; }
+h1 { margin: 0 0 6px; font-size: clamp(28px, 4vw, 42px); line-height: 1.1; color: var(--accent); letter-spacing: .02em; }
+.lede { color: var(--fg2); max-width: 75ch; margin: 0 0 22px; }
+h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .14em; color: var(--muted); margin: 38px 0 14px; font-weight: 600; }
+.prose { max-width: 82ch; }
+.prose h3 { font-size: 20px; margin: 30px 0 8px; color: var(--accent); }
+.prose h4 { font-size: 16px; margin: 22px 0 6px; }
+.prose p, .prose li { color: var(--fg2); }
+.prose strong { color: var(--fg); }
+.panel { padding: 20px 22px; }
+.crumbs { font-size: 13px; margin-bottom: 10px; color: var(--muted); }
+.crumbs a { color: var(--muted); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 14px; }
+.tag { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; padding: 2px 8px; border: 1px solid var(--muted); color: var(--fg2); border-radius: 3px; font-family: var(--mono); }
+.tag.hot { border-color: var(--red); color: var(--red); font-weight: 700; }
+.tag.on { border-color: var(--accent); color: var(--accent); }
+dl.facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 14px 0 0; font-size: 14px; }
+dl.facts dt { color: var(--muted); } dl.facts dd { margin: 0; overflow-wrap: anywhere; }
+.cmd { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 14px; background: var(--bg2); border: 1px solid var(--sel); padding: 8px 10px; border-radius: 4px; }
+.cmd span { flex: 1; overflow-x: auto; white-space: nowrap; }
+.btn { font: inherit; font-size: 12px; background: var(--accent); color: var(--bg); border: 0; padding: 4px 10px; cursor: pointer; border-radius: 3px; }
+
+/* tiles + cards */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+.tile { display: block; padding: 14px 16px; color: inherit; text-decoration: none; }
+.tile b { display: block; font-size: 34px; line-height: 1; color: var(--accent); }
+.tile span { color: var(--fg2); font-size: 14px; }
+.tile:focus-visible, .pcard:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 18px; }
+.pcard { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; color: inherit; text-decoration: none; }
+.tile:hover, .pcard:hover { transform: translateY(-2px); } .tile, .pcard { transition: transform .15s; }
+.pcard h3 { margin: 0; font-size: 17px; color: var(--fg); }
+.pcard .id { font-family: var(--mono); font-size: 12.5px; color: var(--muted); }
+.pcard p { margin: 0; font-size: 14px; color: var(--fg2); }
+.pcard .tags { margin: 4px 0 0; }
+
+/* theme pages */
+.hero { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.hero .shot { overflow: hidden; } .hero .shot img { display: block; width: 100%; height: auto; }
+.hero .info p { margin: 0 0 16px; color: var(--fg2); font-size: 15px; }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+.sw { overflow: hidden; font-family: var(--mono); font-size: 11.5px; }
+.sw b { display: block; height: 42px; border-bottom: 1px solid color-mix(in srgb, var(--fg) 15%, transparent); }
+.sw span { display: block; padding: 5px 8px; line-height: 1.35; } .sw em { font-style: normal; color: var(--muted); display: block; }
+.walls { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+.walls figure { margin: 0; overflow: hidden; } .walls img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+.walls figcaption { padding: 6px 10px; font-size: 13px; text-transform: capitalize; color: var(--fg2); }
+.tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 22px; }
+.card { all: unset; box-sizing: border-box; cursor: pointer; display: block; border-radius: 8px; overflow: hidden; position: relative;
+  border: 3px solid var(--c-border); box-shadow: var(--c-shadow); background: var(--c-bg); color: var(--c-fg); font-family: var(--c-font); transition: transform .15s; }
+.card:hover { transform: translateY(-3px); }
+.card:focus-visible, .card[aria-current="true"] { outline: 3px solid var(--accent); outline-offset: 5px; }
+.card img { display: block; width: 100%; aspect-ratio: 1800/1012; object-fit: cover; }
+.card .meta { display: flex; align-items: center; gap: 8px; padding: 8px 10px; }
+.card .meta strong { flex: 1; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .dots { display: flex; gap: 3px; } .card .dots i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+.card .badge { position: absolute; top: 8px; left: 8px; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; background: var(--red); color: #fff; padding: 2px 8px; border-radius: 3px; font-family: var(--mono); }
+.card .mode { font-size: 11px; opacity: .7; text-transform: uppercase; letter-spacing: .08em; }
+.filters { display: flex; gap: 6px; margin: 0 0 18px; flex-wrap: wrap; }
+.filters button { font: inherit; font-size: 13px; color: var(--fg2); background: transparent; border: 1px solid var(--sel); padding: 3px 12px; border-radius: 3px; cursor: pointer; }
+.filters button[aria-pressed="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+
+/* bar diagram */
+.bardiag { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 14px; padding: 14px 16px; align-items: center; }
+.bardiag .lbl { font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.bardiag .sec { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.bardiag .isl { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px dashed var(--muted); border-radius: 6px; max-width: 100%; }
+.bardiag a { font-family: var(--mono); font-size: 12px; text-decoration: none; padding: 2px 7px; border-radius: 3px; background: color-mix(in srgb, var(--fg) 9%, transparent); color: var(--fg); white-space: nowrap; }
+.bardiag a.jaf { background: var(--accent); color: var(--bg); }
+
+.keytable td:first-child { white-space: nowrap; }
+.keytable .note { font-size: 13px; color: var(--muted); margin-top: 4px; white-space: pre-line; }
+.script { padding: 16px 18px; margin-bottom: 16px; }
+.script h3 { margin: 0; font-family: var(--mono); font-size: 16px; color: var(--accent); }
+.script .doc { white-space: pre-wrap; font-family: var(--mono); font-size: 13px; color: var(--fg2); margin: 10px 0 0; background: none; border: 0; padding: 0; }
+.results a { display: block; padding: 10px 14px; text-decoration: none; color: var(--fg); margin-bottom: 10px; }
+.results small { color: var(--muted); font-family: var(--mono); text-transform: uppercase; letter-spacing: .08em; }
+.results p { margin: 2px 0 0; color: var(--fg2); font-size: 14px; }
+.log { font-family: var(--mono); font-size: 13px; }
+.log td:first-child, .log td:nth-child(2) { color: var(--muted); white-space: nowrap; }
+footer { margin-top: 48px; font-size: 13px; color: var(--muted); }
+
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 1fr; gap: 18px; padding-top: 14px; }
+  nav.side { position: fixed; z-index: 30; top: 58px; left: 12px; right: 12px; max-height: calc(100vh - 80px); display: none; }
+  nav.side.open { display: block; }
+  .menu-btn { display: block; }
+  .hero { grid-template-columns: 1fr; }
+  .bar .ws { display: none; }
+}
+@media (max-width: 520px) {
+  .bar { padding: 6px 10px; gap: 6px; } .island { padding: 0 10px; }
+  .bar select { max-width: 120px; }
+  .bar .clock { display: none; }
+  .tgrid { grid-template-columns: 1fr 1fr; gap: 14px; }
+  .card .dots { display: none; } .card .meta strong { font-size: 13px; }
+  .keytable td:first-child { white-space: normal; }
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="island"><button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false">☰</button>
+    <button class="home" id="homeBtn" aria-label="Overview"><span id="logo"></span><span class="name">omarchy-config</span></button></div>
+  <div class="island ws" aria-hidden="true"><i></i><i class="on"></i><i></i><i></i><i></i></div>
+  <div class="spacer"></div>
+  <div class="island"><label for="themeSel" class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Theme</label><select id="themeSel"></select></div>
+  <div class="island clock"><span class="rec"></span><span id="clock"></span></div>
+</header>
+<div class="shell">
+  <nav class="side win" id="side" aria-label="Sections"></nav>
+  <main id="main" tabindex="-1"></main>
+</div>
+<script>
+const D = __DATA__;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const md = s => window.marked ? marked.parse(s || "") : `<pre>${esc(s)}</pre>`;
+const mdi = s => window.marked ? marked.parseInline(s || "") : esc(s);
+const src = p => D.meta.source ? `<a href="${D.meta.source}${p}" target="_blank" rel="noopener">source ↗</a>` : "";
+const slugify = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const ORDER = ["background","dark_background","darker_background","lighter_background","foreground","light_foreground","dark_foreground","bright_foreground","accent","selection","muted","red","yellow","orange","green","cyan","blue","magenta","brown","bright_red","bright_yellow","bright_green","bright_cyan","bright_blue","bright_magenta"];
+let current = null, query = "";
+
+/* ---------------- theming ---------------- */
+function logoSvg(parts, color) {
+  if (!parts) return `<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" fill="none" stroke="${color}" stroke-width="2"/></svg>`;
+  return `<svg viewBox="0 0 24 24">` + parts.map(p => p.fill ? `<path d="${p.d}" fill="${color}" fill-rule="evenodd"/>`
+    : `<path d="${p.d}" fill="none" stroke="${color}" stroke-width="${p.stroke || 1.5}" stroke-linecap="round" stroke-linejoin="round"/>`).join("") + `</svg>`;
+}
+function shadowCss(w) {
+  const s = w.shadow; if (!s || s.color === "transparent") return "none";
+  return `${s.x}px ${s.y}px ${s.blur}px ${s.blur ? Math.round(s.blur / 4) : 0}px ${s.color}`;
+}
+const fontStack = f => `"${f}", "JetBrains Mono", system-ui, sans-serif`;
+function applyTheme(slug) {
+  const t = D.themes.find(x => x.slug === slug) || D.themes[0];
+  current = t;
+  const c = t.colors, r = document.documentElement.style, w = t.window, set = (k, v) => v && r.setProperty(k, v);
+  set("--bg", c.background); set("--bg2", c.dark_background || c.background); set("--bg3", c.lighter_background || c.background);
+  set("--fg", c.foreground); set("--fg2", c.light_foreground || c.foreground); set("--muted", c.muted || c.dark_foreground);
+  set("--accent", c.accent); set("--sel", c.selection); set("--red", c.red);
+  set("--bar-bg", t.bar.bg); set("--bar-text", t.bar.text); set("--bar-active", t.bar.active);
+  set("--bw", w.border + "px"); set("--b1", w.borderColors[0]); set("--b2", w.borderColors[w.borderColors.length - 1]);
+  set("--bang", w.angle + "deg"); set("--round", w.rounding + "px"); r.setProperty("--sh", shadowCss(w));
+  set("--font", fontStack(t.font)); r.setProperty("--wall", t.bg ? `url("${t.bg}")` : "none");
+  r.colorScheme = t.mode === "light" ? "light" : "dark";
+  document.body.dataset.island = t.islands; document.body.dataset.ws = t.workspaces;
+  document.querySelector('meta[name="theme-color"]').content = c.background;
+  $("logo").innerHTML = logoSvg(t.logo, t.bar.text);
+  $("themeSel").value = t.slug;
+  document.querySelectorAll(".card").forEach(el => el.setAttribute("aria-current", el.dataset.slug === t.slug));
+  try { localStorage.setItem("theme", t.slug); } catch (e) {}
+}
+
+/* ---------------- nav ---------------- */
+function nav(route) {
+  const items = [["#/", "Overview"], ["#/themes", "Themes", D.themes.length], ["#/plugins", "Plugins", D.plugins.length],
+    ["#/keys", "Keybindings", D.keys.length], ["#/scripts", "Scripts & hooks", D.scripts.length], ["#/components", "Everything", D.components.length]];
+  const top = route.split("/").slice(0, 2).join("/") || "#/";
+  $("side").innerHTML = `<input class="search" id="q" type="search" placeholder="Search everything…" aria-label="Search" value="${esc(query)}">` +
+    items.map(([h, l, n]) => `<a href="${h}" ${!query && (top === h || (h === "#/" && top === "#")) ? 'aria-current="page"' : ""}>${l}${n ? `<small>${n}</small>` : ""}</a>`).join("") +
+    `<div class="group">Guides</div>` +
+    D.guides.map(g => `<a href="#/guides/${g.id}" ${!query && route === "#/guides/" + g.id ? 'aria-current="page"' : ""}>${esc(g.title)}</a>`).join("");
+  const q = $("q");
+  q.addEventListener("input", () => { query = q.value; render(true); });
+}
+
+/* ---------------- pages ---------------- */
+function themeCard(t) {
+  const c = t.colors, w = t.window;
+  const dots = ["accent", "red", "yellow", "green", "blue", "magenta"].map(k => `<i style="background:${c[k]}"></i>`).join("");
+  return `<a class="card" href="#/themes/${t.slug}" data-slug="${t.slug}" aria-current="${current && current.slug === t.slug}" style="--c-border:${w.borderColors[0]};--c-shadow:${shadowCss(w)};--c-bg:${c.background};--c-fg:${c.foreground};--c-font:${fontStack(t.font).replace(/"/g, "'")}">
+    ${t.proposed ? `<span class="badge">Proposed</span>` : ""}<img src="${t.preview || t.bg}" alt="" loading="lazy">
+    <span class="meta"><strong>${esc(t.title)}</strong><span class="mode">${t.mode}</span><span class="dots">${dots}</span></span></a>`;
+}
+function pluginCard(p) {
+  return `<a class="win pcard" href="#/plugins/${p.id}"><h3>${esc(p.name)}</h3><span class="id">${p.id}</span><p>${esc(p.description)}</p>
+    <span class="tags">${p.kinds.map(k => `<span class="tag">${esc(k)}</span>`).join("")}${p.bar ? `<span class="tag on">bar: ${esc(p.bar.section)}</span>` : ""}${p.disabled ? `<span class="tag hot">disabled</span>` : ""}</span></a>`;
+}
+
+function pageOverview() {
+  const proposed = D.themes.filter(t => t.proposed);
+  return `<h1>omarchy-config</h1><div class="prose lede">${md(D.meta.intro)}</div>
+  <div class="tiles">${[["#/themes", D.themes.length, "themes"], ["#/plugins", D.plugins.length, "plugins"], ["#/keys", D.keys.length, "keybindings"],
+    ["#/scripts", D.scripts.length, "scripts & hooks"], ["#/components", D.components.length, "documented parts"], ["#/guides/" + (D.guides[0] || {}).id, D.guides.length, "guides"]]
+    .map(([h, n, l]) => `<a class="win tile" href="${h}"><b>${n}</b><span>${l}</span></a>`).join("")}</div>
+  ${proposed.length ? `<h2>Proposed</h2><div class="tgrid">${proposed.map(themeCard).join("")}</div>` : ""}
+  <h2>The bar, as shell.json lays it out</h2>${barDiagram()}
+  <h2>Recent changes</h2><div class="win panel md-scroll"><table class="log"><tbody>${D.log.map(l => `<tr><td>${l.date}</td><td>${l.hash}</td><td>${esc(l.subject)}</td></tr>`).join("")}</tbody></table></div>
+  <h2>Keeping this current</h2><div class="prose"><p>This site is generated from the repo by <code>tools/gen_docs.py</code>. Document a change in the README, a plugin's <code>manifest.json</code>/<code>README.md</code>, a script's header comment or the comment above a keybinding, then run <code>tools/publish_docs.sh</code>.</p></div>`;
+}
+function barDiagram() {
+  const known = new Set(D.plugins.map(p => p.id));
+  const sec = (name, cls) => {
+    const items = name === "center" ? [...(D.layout.centerBegin || []), ...(D.layout.center || []), ...(D.layout.centerEnd || [])] : (D.layout[name] || []);
+    const groups = [];
+    items.forEach(it => { const g = it.island || "—" + it.id; const last = groups[groups.length - 1];
+      if (last && last.key === g && it.island) last.ids.push(it.id); else groups.push({ key: g, ids: [it.id], island: !!it.island }); });
+    return `<div class="sec ${cls}">${groups.map(g => `<span class="${g.island ? "isl" : ""}">${g.ids.map(id =>
+      known.has(id) ? `<a class="jaf" href="#/plugins/${id}">${id}</a>` : `<a href="#/components" title="stock Omarchy widget">${id}</a>`).join("")}</span>`).join("")}</div>`;
+  };
+  return `<div class="win bardiag"><span class="lbl">Left</span>${sec("left", "l")}<span class="lbl">Center</span>${sec("center", "c")}<span class="lbl">Right</span>${sec("right", "r")}</div>`;
+}
+
+function pageThemes(mode) {
+  const list = D.themes.filter(t => !mode || mode === "all" || t.mode === mode);
+  return `<h1>Themes</h1><p class="lede">Pick one and this whole site wears it: colours, bar islands, workspace pips, window border and shadow, font, logo and wallpaper. The picker in the bar does the same from any page.</p>
+  <div class="filters">${["all", "dark", "light"].map(m => `<button data-mode="${m}" aria-pressed="${(mode || "all") === m}">${m[0].toUpperCase() + m.slice(1)}</button>`).join("")}</div>
+  <div class="tgrid">${list.map(themeCard).join("")}</div>`;
+}
+function pageTheme(slug) {
+  const t = D.themes.find(x => x.slug === slug); if (!t) return notFound();
+  const c = t.colors, w = t.window;
+  const keys = ORDER.filter(k => c[k]).concat(Object.keys(c).filter(k => !ORDER.includes(k)));
+  return `<div class="crumbs"><a href="#/themes">Themes</a> / ${esc(t.title)}</div>
+  <section class="hero"><div class="win shot"><img src="${t.preview || t.bg || ""}" alt="${esc(t.title)} preview: a terminal over its wallpaper"></div>
+  <div class="win panel info"><h1>${esc(t.title)}</h1>
+    <div class="tags">${t.proposed ? `<span class="tag hot">Proposed</span>` : ""}<span class="tag">${t.mode}</span><span class="tag">${esc(t.islands)} islands</span><span class="tag">${esc(t.workspaces)} workspaces</span></div>
+    <p>${mdi(t.md)}</p>
+    <div class="cmd"><span>omarchy theme set ${t.slug}</span><button class="btn" data-copy="omarchy theme set ${t.slug}">Copy</button></div>
+    <dl class="facts">${[["UI font", t.font], ["Icons", t.icons], ["Border", `${w.border}px, ${w.borderColors.join(" → ")}`],
+      ["Shadow", w.shadow.color === "transparent" ? "none" : (w.shadow.blur ? `soft ${w.shadow.blur}px` : `hard ${w.shadow.x}×${w.shadow.y}`) + `, ${w.shadow.color}`],
+      ["Corners", w.rounding ? "rounded" : "square"]].map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+    <p style="margin-top:14px">${src("omarchy/themes/" + t.slug + "/")}</p></div></section>
+  <h2>Palette</h2><div class="swatches">${keys.map(k => `<div class="win sw"><b style="background:${c[k]}"></b><span>${k.replace(/_/g, " ")}<em>${c[k]}</em></span></div>`).join("")}</div>
+  ${t.walls.length ? `<h2>Wallpapers</h2><div class="walls">${t.walls.map(x => `<figure class="win"><img src="${x.src}" alt="${esc(t.title)} wallpaper: ${esc(x.name)}" loading="lazy"><figcaption>${esc(x.name)}</figcaption></figure>`).join("")}</div>` : ""}
+  <h2>Other themes</h2><div class="tgrid">${D.themes.filter(x => x.slug !== t.slug).map(themeCard).join("")}</div>`;
+}
+
+function pagePlugins() {
+  const groups = {};
+  D.plugins.forEach(p => { const k = p.bar ? "In the bar" : p.kinds.includes("service") ? "Services" : "Panels & other"; (groups[k] ||= []).push(p); });
+  return `<h1>Plugins</h1><p class="lede">Omarchy shell (Quickshell) plugins under <code>omarchy/plugins/</code>. Clones of stock plugins say what they were cloned from; placement comes from the committed <code>shell.json</code>.</p>
+  ${barDiagram()}
+  ${["In the bar", "Services", "Panels & other"].filter(k => groups[k]).map(k => `<h2>${k}</h2><div class="pgrid">${groups[k].map(pluginCard).join("")}</div>`).join("")}`;
+}
+function pagePlugin(id) {
+  const p = D.plugins.find(x => x.id === id); if (!p) return notFound();
+  const facts = [["Id", p.id], ["Version", p.version], ["Kinds", p.kinds.join(", ")], p.clonedFrom && ["Cloned from", p.clonedFrom],
+    p.keepLoaded && ["Loaded", "once (keepLoaded): needs omarchy restart shell after edits"],
+    p.bar && ["In the bar", `${p.bar.section}${p.bar.position ? " #" + p.bar.position : ""}${p.bar.island ? `, island “${p.bar.island}”` : ""}`]].filter(Boolean);
+  const cfg = p.bar && Object.keys(p.bar.config || {}).length ? p.bar.config : null;
+  return `<div class="crumbs"><a href="#/plugins">Plugins</a> / ${esc(p.id)}</div>
+  <h1>${esc(p.name)}</h1><div class="tags">${p.kinds.map(k => `<span class="tag">${esc(k)}</span>`).join("")}${p.disabled ? `<span class="tag hot">disabled in shell.json</span>` : ""}</div>
+  <p class="lede">${esc(p.description)}</p>
+  <div class="win panel"><dl class="facts" style="margin:0">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join("")}<dt>Source</dt><dd>${src("omarchy/plugins/" + p.id + "/") || "—"}</dd></dl></div>
+  ${p.rowMd ? `<h2>Summary</h2><div class="prose">${md(p.rowMd)}</div>` : ""}
+  ${p.blurb ? `<h2>Details</h2><div class="prose">${md(p.blurb)}</div>` : ""}
+  ${p.readme ? `<h2>README</h2><div class="prose">${md(p.readme.replace(/^\s*# .*\n+/, ""))}</div>` : ""}
+  ${cfg ? `<h2>Settings in shell.json</h2><pre>${esc(JSON.stringify(cfg, null, 2))}</pre>` : ""}
+  ${p.settings ? `<h2>Plugin settings</h2><pre>${esc(JSON.stringify(p.settings, null, 2))}</pre>` : ""}
+  <h2>Files</h2><pre>${p.files.map(esc).join("\n")}</pre>`;
+}
+
+const kbd = k => k.split(/\s*\+\s*/).map(x => `<kbd>${esc(x)}</kbd>`).join(" + ");
+function pageKeys() {
+  return `<h1>Keybindings</h1><p class="lede">Bindings this repo adds or changes on top of Omarchy's defaults, read from <code>hypr/*.lua</code>. The note under each is the comment above it in the source. <code>omarchy menu keybindings --print</code> lists everything, stock bindings included.</p>
+  <div class="win panel md-scroll"><table class="keytable"><thead><tr><th>Keys</th><th>Does</th><th>Where</th></tr></thead><tbody>
+  ${D.keys.map(k => `<tr><td>${kbd(k.keys)}</td><td><strong>${esc(k.desc)}</strong>${k.cmd ? `<div><code>${esc(k.cmd)}</code></div>` : ""}${k.note ? `<div class="note">${esc(k.note)}</div>` : ""}</td><td><code>${k.file}:${k.line}</code></td></tr>`).join("")}
+  </tbody></table></div>
+  ${D.freed.length ? `<h2>Unbound (stock bindings switched off)</h2><div class="win panel md-scroll"><table class="keytable"><tbody>${D.freed.map(k => `<tr><td>${kbd(k.keys)}</td><td>${k.note ? `<div class="note" style="margin:0">${esc(k.note)}</div>` : ""}</td><td><code>${k.file}:${k.line}</code></td></tr>`).join("")}</tbody></table></div>` : ""}`;
+}
+function pageScripts() {
+  const kinds = [...new Set(D.scripts.map(s => s.kind))];
+  return `<h1>Scripts & hooks</h1><p class="lede"><code>bin/</code> commands (installed on <code>PATH</code>) and Omarchy hooks under <code>omarchy/hooks/</code>, each documented by its own header comment.</p>
+  ${kinds.map(k => `<h2>${esc(k)}</h2>${D.scripts.filter(s => s.kind === k).map(s => `<div class="win script" id="s-${slugify(s.path)}"><h3>${esc(s.name)}</h3>
+    <div class="tags"><span class="tag">${esc(s.path)}</span></div>${s.rowMd ? `<div class="prose">${md(s.rowMd)}</div>` : ""}
+    ${s.doc ? `<pre class="doc">${esc(s.doc)}</pre>` : ""}<div style="margin-top:8px;font-size:13px">${src(s.path)}</div></div>`).join("")}`).join("")}`;
+}
+function pageComponents() {
+  const cats = [...new Set(D.components.map(c => c.cat))];
+  return `<h1>Everything</h1><p class="lede">The README's “What's in here” table: every part of the repo, one line each. Use the search box to filter.</p>
+  ${cats.map(cat => `<h2>${cat}</h2><div class="win panel md-scroll"><table><tbody>${D.components.filter(c => c.cat === cat).map(c => `<tr><td style="width:30%">${mdi(c.pathMd)}</td><td class="prose">${mdi(c.md)}</td></tr>`).join("")}</tbody></table></div>`).join("")}`;
+}
+function pageGuide(id) {
+  const g = D.guides.find(x => x.id === id); if (!g) return notFound();
+  const i = D.guides.indexOf(g), prev = D.guides[i - 1], next = D.guides[i + 1];
+  return `<div class="crumbs">Guides / ${esc(g.title)}</div><h1>${esc(g.title)}</h1><div class="prose md-scroll">${md(g.md)}</div>
+  <p style="display:flex;justify-content:space-between;margin-top:36px">${prev ? `<a href="#/guides/${prev.id}">← ${esc(prev.title)}</a>` : "<span></span>"}${next ? `<a href="#/guides/${next.id}">${esc(next.title)} →</a>` : ""}</p>`;
+}
+const notFound = () => `<h1>Not found</h1><p><a href="#/">Back to the overview</a></p>`;
+
+/* ---------------- search ---------------- */
+function pageSearch(q) {
+  const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hit = s => terms.every(t => s.toLowerCase().includes(t));
+  const snippet = s => { s = (s || "").replace(/[`*_#|>\[\]]/g, ""); const i = s.toLowerCase().indexOf(terms[0]); return esc(s.slice(Math.max(0, i - 60), i + 140)) + (s.length > i + 140 ? "…" : ""); };
+  const r = [];
+  D.themes.forEach(t => hit(t.title + " " + t.slug + " " + t.md) && r.push(["Theme", t.title, "#/themes/" + t.slug, t.md]));
+  D.plugins.forEach(p => { const s = [p.id, p.name, p.description, p.rowMd, p.blurb, p.readme].join(" "); hit(s) && r.push(["Plugin", p.name + " · " + p.id, "#/plugins/" + p.id, s.slice(p.id.length + p.name.length + 2)]); });
+  D.keys.forEach(k => hit(k.keys + " " + k.desc + " " + k.cmd + " " + k.note) && r.push(["Key", k.keys + " — " + k.desc, "#/keys", k.note || k.cmd]));
+  D.scripts.forEach(s => hit(s.path + " " + s.doc + " " + s.rowMd) && r.push([s.kind.startsWith("Hook") ? "Hook" : "Script", s.name, "#/scripts", s.doc || s.rowMd]));
+  D.components.forEach(c => !c.path.startsWith("omarchy/themes/") && !c.path.startsWith("omarchy/plugins/") && hit(c.path + " " + c.md) && r.push(["Part", c.path, "#/components", c.md]));
+  D.guides.forEach(g => hit(g.title + " " + g.md) && r.push(["Guide", g.title, "#/guides/" + g.id, g.md]));
+  return `<h1>Search</h1><p class="lede">${r.length} result${r.length === 1 ? "" : "s"} for “${esc(q)}”</p>
+  <div class="results">${r.map(([k, t, h, s]) => `<a class="win" href="${h}"><small>${k}</small><div><strong>${esc(t)}</strong></div><p>${snippet(s)}</p></a>`).join("")}</div>`;
+}
+
+/* ---------------- router ---------------- */
+function render(fromSearch) {
+  let route = location.hash || "#/";
+  // Old gallery links: #<theme-slug>
+  if (/^#[a-z0-9-]+$/.test(route) && D.themes.some(t => "#" + t.slug === route)) { location.replace("#/themes/" + route.slice(1)); return; }
+  const [, sec, arg] = route.split("/");
+  let html;
+  if (query.trim()) html = pageSearch(query.trim());
+  else if (!sec) html = pageOverview();
+  else if (sec === "themes" && arg) { applyTheme(arg); html = pageTheme(arg); }
+  else if (sec === "themes") html = pageThemes(sessionStorage.getItem("mode"));
+  else if (sec === "plugins") html = arg ? pagePlugin(arg) : pagePlugins();
+  else if (sec === "keys") html = pageKeys();
+  else if (sec === "scripts") html = pageScripts();
+  else if (sec === "components") html = pageComponents();
+  else if (sec === "guides") html = pageGuide(arg);
+  else html = notFound();
+  $("main").innerHTML = html + `<footer>Generated ${D.meta.date} from <code>omarchy-config</code> @ <code>${D.meta.commit}</code> by <code>tools/gen_docs.py</code>.</footer>`;
+  if (!fromSearch) { nav(route); window.scrollTo(0, 0); $("side").classList.remove("open"); $("menuBtn").setAttribute("aria-expanded", "false"); }
+  else document.querySelectorAll("#side a").forEach(a => a.removeAttribute("aria-current"));
+  const title = { "": "Overview", themes: arg ? (D.themes.find(t => t.slug === arg) || {}).title : "Themes", plugins: arg || "Plugins", keys: "Keybindings",
+    scripts: "Scripts & hooks", components: "Everything", guides: (D.guides.find(g => g.id === arg) || {}).title }[sec || ""];
+  document.title = (title ? title + " · " : "") + "omarchy-config";
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-copy]");
+  if (b) navigator.clipboard?.writeText(b.dataset.copy).then(() => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1200); });
+  const f = e.target.closest(".filters button");
+  if (f) { try { sessionStorage.setItem("mode", f.dataset.mode); } catch (x) {} render(); }
+  const a = e.target.closest("a[href^='#']");
+  if (a && query) { query = ""; if (a.getAttribute("href") === location.hash) render(); }
+});
+window.addEventListener("hashchange", () => { query = ""; render(); });
+$("homeBtn").addEventListener("click", () => { query = ""; location.hash = "#/"; render(); });
+$("menuBtn").addEventListener("click", () => { const o = $("side").classList.toggle("open"); $("menuBtn").setAttribute("aria-expanded", o); });
+$("themeSel").innerHTML = D.themes.map(t => `<option value="${t.slug}">${esc(t.title)}${t.proposed ? " (proposed)" : ""}</option>`).join("");
+$("themeSel").addEventListener("change", e => { applyTheme(e.target.value); if ((location.hash || "").startsWith("#/themes/")) location.hash = "#/themes/" + e.target.value; });
+const tick = () => $("clock").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+tick(); setInterval(tick, 30000);
+
+let start; try { start = localStorage.getItem("theme"); } catch (e) {}
+if (!D.themes.some(t => t.slug === start)) start = (D.themes.find(t => t.proposed) || D.themes.find(t => t.slug === "cyberpunk") || D.themes[0]).slug;
+applyTheme(start);
+render();
+</script>
+</body>
+</html>

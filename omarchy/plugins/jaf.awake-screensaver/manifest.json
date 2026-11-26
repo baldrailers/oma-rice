@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "jaf.awake-screensaver",
+  "name": "Stay-awake screensaver",
+  "version": "1.0.0",
+  "author": "jaf",
+  "description": "Keeps the screensaver running on idle while Stay Awake is on; only lock and display sleep are held off",
+  "kinds": [
+    "service"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "service": "Service.qml"
+  }
+}

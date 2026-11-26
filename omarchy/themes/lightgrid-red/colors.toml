@@ -1,0 +1,38 @@
+# Lightgrid Red -- Ares red on red-black, with grid ice blue as the cool counterpoint.
+# Like Lightgrid, the cyan slot carries the theme's glow (pale Ares red) so prompts and
+# git branches light up in-theme; blue holds grid ice blue.
+mode = "dark"
+
+accent = "#ff2a3a"
+selection = "#5a1419"
+muted = "#6a3b3e"
+
+background = "#0f0708"
+dark_background = "#0a0405"
+darker_background = "#070304"
+lighter_background = "#24100f"
+
+foreground = "#f2d4d5"
+dark_foreground = "#7c4a4d"
+light_foreground = "#e6b3b6"
+bright_foreground = "#fff0f0"
+
+red = "#ff4d5a"
+yellow = "#ffc23d"
+orange = "#ff7a2e"
+green = "#3dff9e"
+cyan = "#ff8c94"
+blue = "#4fd8ff"
+magenta = "#ff5cae"
+brown = "#8a4a3f"
+
+bright_red = "#ff7a84"
+bright_yellow = "#ffdc73"
+bright_green = "#7affbe"
+bright_cyan = "#ffb8bd"
+bright_blue = "#8ce6ff"
+bright_magenta = "#ff8fc8"
+
+# Glowing Ares border: red edges into a white-hot core.
+hyprland_active_border = "rgb(ff2a3a) rgb(ff8c94) rgb(ff2a3a) 45deg"
+hyprland_inactive_border = "rgba(5a141988)"

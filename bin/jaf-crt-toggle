@@ -1,0 +1,31 @@
+#!/bin/bash
+# Switch the Phosphor theme's CRT screen shader off and on (SUPER + ALT + C).
+#
+# The shader costs a little GPU on every redraw, and it softens text, so this
+# turns it off for battery or a screen share. The choice is remembered in a
+# state file that the theme's hyprland.lua reads on load, so it survives theme
+# switches and reboots. Applied live through `hyprctl eval`; no reload.
+#
+# Only Phosphor carries the shader. On other themes this just says so.
+
+set -euo pipefail
+
+state="${XDG_STATE_HOME:-$HOME/.local/state}/jaf/crt-off"
+shader="$HOME/.config/hypr/shaders/crt.frag"
+theme=$(cat "${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/current/theme.name" 2>/dev/null || true)
+
+if [[ $theme != phosphor ]]; then
+  omarchy-notification-send "CRT effect is part of the Phosphor theme"
+  exit 0
+fi
+
+if [[ -e $state ]]; then
+  rm -f "$state"
+  hyprctl eval "hl.config({ decoration = { screen_shader = '$shader' } })" >/dev/null
+  omarchy-notification-send "CRT effect: on"
+else
+  mkdir -p "${state%/*}"
+  touch "$state"
+  hyprctl eval "hl.config({ decoration = { screen_shader = '' } })" >/dev/null
+  omarchy-notification-send "CRT effect: off (saves battery)"
+fi

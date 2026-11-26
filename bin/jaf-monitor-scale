@@ -1,0 +1,123 @@
+#!/bin/bash
+# Set a monitor's scale and remember it for that monitor alone (the jaf.monitor
+# panel's SCALE buttons call this).
+#
+#   jaf-monitor-scale <scale> [output]   # e.g. 1.5; output defaults to focused
+#   jaf-monitor-scale status             # SCALE <output> <current> <presets...>
+#
+# Saved as "scale<TAB>EDID description[<TAB>panel]" in the scales file, which
+# hypr/monitors.lua reads on every reload, so each monitor keeps its own scale
+# on any machine and any port: the T14 panel, the Nitro's, and the externals
+# both use. "panel" marks a laptop screen, which monitors.lua pins at 0x0.
+# This replaces omarchy-hyprland-monitor-scaling for the panel, which writes
+# into monitors.lua and moves omarchy_monitor_scale, the default every monitor
+# without a saved scale falls back to.
+#
+# Presets are per monitor: the usual steps that divide its mode into whole
+# logical pixels (Hyprland's rule, in 1/120 steps) and leave at least 540
+# logical pixels of height, plus its current scale.
+
+set -euo pipefail
+
+state="${XDG_STATE_HOME:-$HOME/.local/state}/jaf/monitor/scales"
+CANDIDATES="1 1.25 1.333333 1.5 1.6 2 2.5 3"
+
+usage() { echo "Usage: jaf-monitor-scale <scale> [output] | status" >&2; exit 1; }
+
+monitors() { hyprctl monitors all -j; }
+
+# Lua string literal for an arbitrary value (EDID text is data, not code).
+lua_str() { jq -Rn --arg s "$1" '$s'; }
+
+# Presets for a WxH mode, plus the current scale, ascending, space-separated.
+presets() {
+  awk -v w="$1" -v h="$2" -v cur="$3" -v list="$CANDIDATES" '
+    function gcd(a, b, t) { while (b) { t = a % b; a = b; b = t } return a }
+    function clean(s, u) { u = int(s * 120 + 0.5); return u > 0 && d % u == 0 }
+    function fmt(s) { return sprintf("%.6g", s) }
+    BEGIN {
+      d = gcd(w * 120, h * 120)
+      n = split(list, c, " ")
+      for (i = 1; i <= n; i++)
+        if (clean(c[i]) && (c[i] == 1 || h / c[i] >= 540)) keep[fmt(c[i])] = c[i]
+      if (cur > 0) keep[fmt(cur)] = cur
+      m = 0
+      for (k in keep) v[++m] = keep[k]
+      for (i = 2; i <= m; i++) { x = v[i]; for (j = i - 1; j >= 1 && v[j] > x; j--) v[j + 1] = v[j]; v[j + 1] = x }
+      out = ""
+      for (i = 1; i <= m; i++) out = out (i > 1 ? " " : "") fmt(v[i])
+      print out
+    }'
+}
+
+# Round a requested scale up to the nearest clean one for a WxH mode.
+clean_scale() {
+  awk -v s="$1" -v w="$2" -v h="$3" '
+    function gcd(a, b, t) { while (b) { t = a % b; a = b; b = t } return a }
+    BEGIN {
+      d = gcd(w * 120, h * 120); u = int(s * 120 + 0.5)
+      if (u < 1) u = 1; if (u > d) u = d
+      while (d % u) u++
+      printf "%.7g\n", u / 120
+    }'
+}
+
+save_scale() {
+  mkdir -p "${state%/*}"
+  local t
+  t=$(mktemp)
+  { [[ -f $state ]] && awk -F '\t' -v d="$2" '$2 != d' "$state"; printf '%s\t%s%s\n' "$1" "$2" "${3:+	$3}"; } >"$t"
+  mv "$t" "$state"
+}
+
+case "${1:-}" in
+  status)
+    monitors | jq -r '.[] | select(.disabled != true and .name != "SPARE") | [.name, (.width | tostring), (.height | tostring), (.scale | tostring)] | @tsv' |
+      while IFS=$'\t' read -r name w h scale; do
+        printf 'SCALE %s %s %s\n' "$name" "$(printf '%.6g' "$scale")" "$(presets "$w" "$h" "$scale")"
+      done
+    ;;
+  [0-9]*)
+    [[ $1 =~ ^[0-9]+(\.[0-9]+)?$ ]] || usage
+    IFS=$'\t' read -r name desc w h hz x y < <(monitors | jq -er --arg n "${2:-}" '
+      [.[] | select(.disabled != true) | select(if $n == "" then .focused == true else .name == $n end)][0]
+      | select(. != null)
+      | [.name, (if (.description // "") == "" then "-" else .description end), (.width | tostring), (.height | tostring), (.refreshRate | tostring), (.x | tostring), (.y | tostring)] | @tsv') ||
+      { echo "No monitor ${2:-focused}" >&2; exit 1; }
+    scale=$(clean_scale "$1" "$w" "$h")
+    # Under hyprmoncfg (bob), its generated config loads last and hyprmoncfgd
+    # re-applies the active profile when the live layout drifts from it, so a
+    # scale set here snaps back. Save it to the profile through hyprmoncfg
+    # instead; its scale command only acts on the focused display.
+    if [[ $desc != - ]] && command -v hyprmoncfg >/dev/null &&
+      [[ -f ${XDG_CONFIG_HOME:-$HOME/.config}/hypr/hyprmoncfg-monitors.lua ]] &&
+      systemctl --user is-active -q hyprmoncfgd; then
+      prev=$(monitors | jq -r '.[] | select(.focused == true) | .name')
+      [[ $prev == "$name" ]] || hyprctl dispatch "hl.dsp.focus({ monitor = $(lua_str "$name") })" >/dev/null
+      rc=0
+      hyprmoncfg scale "$scale" || rc=$?
+      [[ -z $prev || $prev == "$name" ]] || hyprctl dispatch "hl.dsp.focus({ monitor = $(lua_str "$prev") })" >/dev/null
+      ((rc == 0)) || exit "$rc"
+      omarchy-osd -m "$name: $(monitors | jq -r --arg n "$name" '.[] | select(.name == $n) | .scale' | xargs printf '%.6g')x"
+      exit 0
+    fi
+    # No EDID description (a headless output): nothing to remember it by, so
+    # set it live by name only. ("-" because read collapses an empty TSV field.)
+    target="desc:$desc"
+    if [[ $desc == - ]]; then
+      target=$name
+      pos="${x}x$y"
+    elif [[ $name =~ ^(eDP|LVDS|DSI)- ]]; then
+      save_scale "$scale" "$desc" panel
+      pos="0x0"
+    else
+      save_scale "$scale" "$desc"
+      pos="${x}x$y"
+    fi
+    hyprctl eval "hl.monitor({ output = $(lua_str "$target"), mode = $(lua_str "${w}x${h}@$hz"), position = \"$pos\", scale = $scale })" >/dev/null
+    # Monitors beside it move to fit its new logical size.
+    jaf-monitor-position align || true
+    omarchy-osd -m "$name: ${scale}x"
+    ;;
+  *) usage ;;
+esac

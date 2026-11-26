@@ -1,0 +1,25 @@
+{
+  // Settings for notification popups (jaf.notifications). Saved changes apply
+  // right away. Comments must sit on their own lines.
+
+  // Which monitor shows popups:
+  //   "all"          every monitor
+  //   "focused"      the monitor you're working on
+  //   "HDMI-A-1"     a connector name (see `hyprctl monitors`)
+  //   "DELL P2418D"  part of a monitor's description, so it follows that
+  //                  monitor to any port
+  // A named monitor that isn't connected falls back to the focused one.
+  "monitor": "focused",
+
+  // "top-right", "top-left", "top-center",
+  // "bottom-right", "bottom-left" or "bottom-center".
+  "position": "top-right",
+
+  // Extra room from the screen edges, in pixels, on top of the bar and
+  // Hyprland's gaps.
+  "offset": { "x": 0, "y": 0 },
+
+  // Seconds a popup stays (hovering pauses it). An app may ask for longer, up
+  // to "max". 0 keeps it until you dismiss it.
+  "timeout": { "low": 5, "normal": 8, "critical": 0, "max": 30 }
+}

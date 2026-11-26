@@ -1,0 +1,36 @@
+# Lightgrid -- electric cyan on blue-black, with program orange as the warm counterpoint.
+mode = "dark"
+
+accent = "#00d9ff"
+selection = "#16495e"
+muted = "#3b5a6a"
+
+background = "#0a0f14"
+dark_background = "#070b0f"
+darker_background = "#04070a"
+lighter_background = "#132430"
+
+foreground = "#c8e7f5"
+dark_foreground = "#4a6b7c"
+light_foreground = "#a9d6e8"
+bright_foreground = "#eafcff"
+
+red = "#ff4d5a"
+yellow = "#ffcc33"
+orange = "#ff9d2e"
+green = "#3dffb0"
+cyan = "#00d9ff"
+blue = "#3ba9ff"
+magenta = "#a97bff"
+brown = "#8a6a3f"
+
+bright_red = "#ff6b74"
+bright_yellow = "#ffe066"
+bright_green = "#6bffc6"
+bright_cyan = "#7df9ff"
+bright_blue = "#6ec6ff"
+bright_magenta = "#c39dff"
+
+# Glowing light-disc border: cyan edges into a white-hot core.
+hyprland_active_border = "rgb(00d9ff) rgb(7df9ff) rgb(00d9ff) 45deg"
+hyprland_inactive_border = "rgba(16495e88)"

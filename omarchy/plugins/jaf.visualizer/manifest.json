@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "jaf.visualizer",
+  "name": "Audio visualizer",
+  "version": "1.0.0",
+  "author": "jaf",
+  "description": "Live spectrum bars for whatever is playing, drawn by cava; click for now-playing controls",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Visualizer.qml"
+  },
+  "barWidget": {
+    "displayName": "Audio visualizer",
+    "description": "Live spectrum bars for whatever is playing, drawn by cava; click for now-playing controls",
+    "category": "Media",
+    "allowMultiple": false,
+    "defaultSection": "center"
+  }
+}

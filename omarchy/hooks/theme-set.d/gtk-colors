@@ -1,0 +1,33 @@
+#!/bin/bash
+# Give GTK apps the theme's colours, not just its light/dark mode.
+#
+# Omarchy switches GTK between Adwaita light and dark but never recolours it. A
+# theme can ship a gtk.css (libadwaita variables + GTK 3 named colours); this
+# copies it into the user stylesheet for GTK 3 and 4, and clears it again on
+# themes that don't have one. Only files carrying MARKER are ever replaced or
+# removed, so a hand-written gtk.css is left alone.
+#
+# GTK reads gtk.css at startup: running apps pick it up when relaunched.
+
+MARKER="/* omarchy-config: theme gtk.css -- managed by hooks/theme-set.d/gtk-colors */"
+SRC="$HOME/.local/state/omarchy/current/theme/gtk.css"
+
+for dir in "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0"; do
+  dest="$dir/gtk.css"
+  if [[ -f $dest ]] && ! grep -qF "$MARKER" "$dest"; then
+    continue  # the user's own stylesheet
+  fi
+  if [[ -f $SRC ]]; then
+    mkdir -p "$dir"
+    if [[ $dir == *gtk-3.0 ]]; then
+      # GTK 3's parser rejects the :root { --var } block libadwaita 1.6+ reads
+      # ("Invalid name of pseudo-class") and drops the stylesheet, so it gets
+      # only the @define-color half.
+      { echo "$MARKER"; sed '/^:root {/,/^}/d' "$SRC"; } >"$dest"
+    else
+      { echo "$MARKER"; cat "$SRC"; } >"$dest"
+    fi
+  else
+    rm -f "$dest"
+  fi
+done

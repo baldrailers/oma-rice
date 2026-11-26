@@ -1,0 +1,49 @@
+/* Heisei Retro Titleless -- dusty slate, ivory text and a muted yellow accent, for GTK 3 and GTK 4/libadwaita.
+ * Copied into ~/.config/gtk-{3,4}.0/gtk.css by hooks/theme-set.d/gtk-colors. */
+
+/* libadwaita 1.6+ reads CSS variables. */
+:root {
+  --accent-bg-color: #d8bd76;
+  --accent-fg-color: #2b4359;
+  --accent-color: #d8bd76;
+  --window-bg-color: #2b4359;
+  --window-fg-color: #e4e4d3;
+  --view-bg-color: #263c50;
+  --view-fg-color: #e4e4d3;
+  --headerbar-bg-color: #213346;
+  --headerbar-fg-color: #e4e4d3;
+  --headerbar-backdrop-color: #2b4359;
+  --headerbar-shade-color: rgba(0, 0, 0, 0.5);
+  --sidebar-bg-color: #263c50;
+  --sidebar-fg-color: #e4e4d3;
+  --sidebar-backdrop-color: #2b4359;
+  --card-bg-color: #395268;
+  --card-fg-color: #e4e4d3;
+  --dialog-bg-color: #263c50;
+  --dialog-fg-color: #e4e4d3;
+  --popover-bg-color: #395268;
+  --popover-fg-color: #e4e4d3;
+}
+
+/* Older libadwaita and GTK 3 (Adwaita) use named colours. */
+@define-color accent_bg_color #d8bd76;
+@define-color accent_fg_color #2b4359;
+@define-color accent_color #d8bd76;
+@define-color window_bg_color #2b4359;
+@define-color window_fg_color #e4e4d3;
+@define-color view_bg_color #263c50;
+@define-color view_fg_color #e4e4d3;
+@define-color headerbar_bg_color #213346;
+@define-color headerbar_fg_color #e4e4d3;
+@define-color sidebar_bg_color #263c50;
+@define-color card_bg_color #395268;
+@define-color dialog_bg_color #263c50;
+@define-color popover_bg_color #395268;
+
+@define-color theme_bg_color #2b4359;
+@define-color theme_fg_color #e4e4d3;
+@define-color theme_base_color #263c50;
+@define-color theme_text_color #e4e4d3;
+@define-color theme_selected_bg_color #d8bd76;
+@define-color theme_selected_fg_color #2b4359;
+@define-color borders #526b7f;

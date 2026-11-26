@@ -1,0 +1,18 @@
+{
+  "id": "agents",
+  "name": "Agents",
+  "description": "Your herdr agents, the ones waiting for you first",
+  "size": [300, 160],
+  "order": 60,
+  "source": "Source.qml",
+  "settings": [
+    { "key": "show", "type": "choice", "label": "Show", "default": "active",
+      "options": [
+        { "value": "attention", "label": "Waiting or done" },
+        { "value": "active", "label": "All but idle" },
+        { "value": "all", "label": "Every agent" }
+      ] },
+    { "key": "maxRows", "type": "number", "label": "Most rows", "min": 1, "max": 12, "step": 1, "default": 6 },
+    { "key": "interval", "type": "number", "label": "Check every (seconds)", "min": 10, "max": 300, "step": 5, "default": 20 }
+  ]
+}

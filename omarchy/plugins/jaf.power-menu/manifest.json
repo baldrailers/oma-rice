@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "jaf.power-menu",
+  "name": "Power menu",
+  "version": "1.0.0",
+  "author": "jaf",
+  "description": "Power button that opens the Omarchy system menu",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Power menu",
+    "description": "Lock, suspend, restart, shut down",
+    "category": "System",
+    "allowMultiple": false
+  }
+}

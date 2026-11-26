@@ -1,0 +1,50 @@
+/* Cyberpunk Ember -- warm near-black, warm-white text, neon orange accent, for
+ * GTK 3 and GTK 4/libadwaita. Copied into ~/.config/gtk-{3,4}.0/gtk.css by
+ * hooks/theme-set.d/gtk-colors. */
+
+/* libadwaita 1.6+ reads CSS variables. */
+:root {
+  --accent-bg-color: #ff7a00;
+  --accent-fg-color: #0a0605;
+  --accent-color: #ff9a3c;
+  --window-bg-color: #0f0a08;
+  --window-fg-color: #ffe8d6;
+  --view-bg-color: #150e0b;
+  --view-fg-color: #ffe8d6;
+  --headerbar-bg-color: #0a0605;
+  --headerbar-fg-color: #ffe8d6;
+  --headerbar-backdrop-color: #0f0a08;
+  --headerbar-shade-color: rgba(0, 0, 0, 0.5);
+  --sidebar-bg-color: #0c0806;
+  --sidebar-fg-color: #ffe8d6;
+  --sidebar-backdrop-color: #0f0a08;
+  --card-bg-color: #22160f;
+  --card-fg-color: #ffe8d6;
+  --dialog-bg-color: #150e0b;
+  --dialog-fg-color: #ffe8d6;
+  --popover-bg-color: #22160f;
+  --popover-fg-color: #ffe8d6;
+}
+
+/* Older libadwaita and GTK 3 (Adwaita) use named colours. */
+@define-color accent_bg_color #ff7a00;
+@define-color accent_fg_color #0a0605;
+@define-color accent_color #ff9a3c;
+@define-color window_bg_color #0f0a08;
+@define-color window_fg_color #ffe8d6;
+@define-color view_bg_color #150e0b;
+@define-color view_fg_color #ffe8d6;
+@define-color headerbar_bg_color #0a0605;
+@define-color headerbar_fg_color #ffe8d6;
+@define-color sidebar_bg_color #0c0806;
+@define-color card_bg_color #22160f;
+@define-color dialog_bg_color #150e0b;
+@define-color popover_bg_color #22160f;
+
+@define-color theme_bg_color #0f0a08;
+@define-color theme_fg_color #ffe8d6;
+@define-color theme_base_color #150e0b;
+@define-color theme_text_color #ffe8d6;
+@define-color theme_selected_bg_color #ff7a00;
+@define-color theme_selected_fg_color #0a0605;
+@define-color borders #4a2a12;

@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "jaf.divvy",
+  "name": "Divvy grid",
+  "version": "1.0.0",
+  "author": "jaf",
+  "license": "MIT",
+  "description": "Snap the active window to a region of a screen grid, on floating workspaces",
+  "kinds": [
+    "menu"
+  ],
+  "entryPoints": {
+    "menu": "Divvy.qml"
+  }
+}

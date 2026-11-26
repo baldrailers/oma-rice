@@ -1,0 +1,53 @@
+#!/bin/bash
+# Terminal font size per monitor. foot.ini includes
+# ~/.local/state/jaf/monitor/foot.ini after its own font line; this writes that
+# file: the font at the listed size while a listed monitor is on, empty (so
+# foot.ini's own size, i.e. the machine profile's) otherwise. foot has one size
+# for every window, so with several listed monitors on, the first listed wins.
+# New windows pick it up; open ones keep theirs.
+#
+#   jaf-monitor-terminal-font ['<EDID description>=<points>' ...]
+#
+# hypr/monitors.lua calls it with its term_pt table on every load and monitor
+# plug/unplug. With no arguments (the font-set hook) it reuses the last list,
+# taking the family from foot.ini as it is now.
+
+set -uo pipefail
+
+dir="${XDG_STATE_HOME:-$HOME/.local/state}/jaf/monitor"
+out="$dir/foot.ini"
+list="$dir/terminal-font-sizes"
+foot_ini="${XDG_CONFIG_HOME:-$HOME/.config}/foot/foot.ini"
+mkdir -p "$dir"
+[[ -e $out ]] || : >"$out"
+
+if (($#)); then
+  printf '%s\n' "$@" >"$list.new" && mv -f "$list.new" "$list"
+fi
+
+# A monitor that was just plugged in takes a moment to show up.
+sleep 1
+on=$(hyprctl monitors -j 2>/dev/null | jq -r '.[] | select(.disabled != true) | .description')
+
+pt=""
+if [[ -f $list ]]; then
+  while IFS= read -r entry; do
+    [[ $entry == *=* ]] || continue
+    if grep -qxF -- "${entry%=*}" <<<"$on"; then
+      pt=${entry##*=}
+      break
+    fi
+  done <"$list"
+fi
+
+family=$(sed -n 's/^font=\([^:]*\).*/\1/p' "$foot_ini" 2>/dev/null | head -1)
+
+tmp=$(mktemp "$dir/.foot.ini.XXXXXX") || exit 1
+{
+  echo "# Written by jaf-monitor-terminal-font (term_pt in hypr/monitors.lua)."
+  echo "# Empty: foot.ini's own size applies."
+  if [[ -n $pt && -n $family ]]; then
+    printf '[main]\nfont=%s:size=%s\n' "$family" "$pt"
+  fi
+} >"$tmp"
+if cmp -s "$tmp" "$out"; then rm -f "$tmp"; else mv -f "$tmp" "$out"; fi

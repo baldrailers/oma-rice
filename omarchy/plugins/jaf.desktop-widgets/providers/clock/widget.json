@@ -1,0 +1,15 @@
+{
+  "id": "clock",
+  "name": "Clock",
+  "description": "Weekday, time and date, and the bar clock's other time zones",
+  "size": [300, 138],
+  "order": 10,
+  "source": "Source.qml",
+  "settings": [
+    { "key": "showZones", "type": "bool", "label": "Other time zones", "description": "The cities in the bar clock's world clock", "default": true },
+    { "key": "hourFormat", "type": "choice", "label": "Hours", "default": "locale",
+      "options": [ { "value": "locale", "label": "As the system" }, { "value": "12", "label": "12-hour" }, { "value": "24", "label": "24-hour" } ] },
+    { "key": "showWeekday", "type": "bool", "label": "Weekday", "default": true },
+    { "key": "showDate", "type": "bool", "label": "Date", "default": true }
+  ]
+}

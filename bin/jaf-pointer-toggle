@@ -1,0 +1,135 @@
+#!/bin/bash
+# Pick the pointing device: touchpad, TrackPoint stick, TrackPoint buttons.
+#
+#   jaf-pointer-toggle <touchpad|trackpoint|buttons> [on|off|toggle]
+#   jaf-pointer-toggle status      # TOUCHPAD/TRACKPOINT/BUTTONS on|off|none
+#   jaf-pointer-toggle speed [trackpoint|touchpad] [-1..1]
+#                                  # pointer speed (trackpoint if not named);
+#                                  # no value prints it
+#
+# The touchpad goes through `omarchy toggle touchpad`, which keeps its own
+# state. The stick and the three buttons above the pad are ONE input device
+# (TPPS/2 Elan TrackPoint), so they can't be enabled separately; instead:
+#   stick + buttons  device on, flat (linear) acceleration at the saved
+#                    speed -- libinput's adaptive curve for TrackPoints felt
+#                    jumpy and too fast on this ELAN stick
+#   buttons only     device on, a custom acceleration curve of all zeros (the
+#                    stick still reports, but moves the pointer 0 px) and no
+#                    middle-button scrolling, so middle click is a plain click
+#   neither          device off
+# The stick needs the buttons (middle button + stick is how it scrolls), so
+# switching the stick on turns the buttons on, and switching the buttons off
+# turns the stick off.
+#
+# The touchpad's speed is a per-device sensitivity on its normal (adaptive)
+# curve, so an external mouse keeps Hyprland's global setting.
+#
+# State is two flag files and two speed files that hypr/input.lua reads on
+# every reload, so the choice survives reloads and reboots. With neither file the TrackPoint is off,
+# as it was before this toggle existed. Applied live through `hyprctl eval`.
+
+set -euo pipefail
+
+TP_NAME="tpps/2-elan-trackpoint"
+state="${XDG_STATE_HOME:-$HOME/.local/state}/jaf/pointer"
+default_speed=-0.4
+touchpad_off="$HOME/.local/state/omarchy/toggles/hypr/touchpad-disabled-name"
+
+has_device() { hyprctl devices -j | jq -e --arg n "$1" '.mice[] | select(.name == $n)' >/dev/null; }
+is_on() { [[ -e $state/$1-on ]]; }
+set_flag() { mkdir -p "$state"; if [[ $2 == on ]]; then touch "$state/$1-on"; else rm -f "$state/$1-on"; fi; }
+
+speed() { cat "$state/trackpoint-speed" 2>/dev/null || echo "$default_speed"; }
+# touchpad-speed holds the device name, then the speed: input.lua needs the
+# name, and omarchy-hw-touchpad isn't callable from there.
+# Without the file, a pad's default speed: keep in step with hypr/input.lua.
+touchpad_default() {
+  case "$(omarchy-hw-touchpad 2>/dev/null)" in
+    elan050a:01-04f3:3158-touchpad) echo 0.3 ;; # Acer Nitro AN515-55
+    *) echo 0 ;;
+  esac
+}
+touchpad_speed() { sed -n 2p "$state/touchpad-speed" 2>/dev/null | grep . || touchpad_default; }
+
+apply_touchpad_speed() {
+  local name
+  name=$(omarchy-hw-touchpad)
+  [[ -n $name && $name != *[[:cntrl:]\"\\]* ]] || { echo "No touchpad found" >&2; exit 1; }
+  mkdir -p "$state"
+  printf '%s\n%s\n' "$name" "$1" >"$state/touchpad-speed"
+  hyprctl eval "hl.device({ name = \"$name\", sensitivity = $1 })" >/dev/null
+}
+
+# Keep in step with hypr/input.lua.
+apply_trackpoint() {
+  local cfg
+  if is_on trackpoint; then
+    cfg="enabled = true, accel_profile = \"flat\", sensitivity = $(speed), scroll_method = \"on_button_down\""
+  elif is_on buttons; then
+    cfg='enabled = true, accel_profile = "custom 1 0 0", scroll_method = "no_scroll"'
+  else
+    cfg='enabled = false'
+  fi
+  hyprctl eval "hl.device({ name = \"$TP_NAME\", $cfg })" >/dev/null
+}
+
+mode_text() {
+  if is_on trackpoint; then echo "TrackPoint: stick + buttons"
+  elif is_on buttons; then echo "TrackPoint: buttons only"
+  else echo "TrackPoint: off"; fi
+}
+
+status() {
+  local tp="none"
+  omarchy-hw-touchpad >/dev/null 2>&1 && [[ -n $(omarchy-hw-touchpad) ]] && tp=$([[ -f $touchpad_off ]] && echo off || echo on)
+  echo "TOUCHPAD $tp"
+  if has_device "$TP_NAME"; then
+    echo "TRACKPOINT $(is_on trackpoint && echo on || echo off)"
+    echo "BUTTONS $(is_on buttons && echo on || echo off)"
+  else
+    echo "TRACKPOINT none"
+    echo "BUTTONS none"
+  fi
+}
+
+usage() { echo "Usage: jaf-pointer-toggle <touchpad|trackpoint|buttons> [on|off|toggle] | status | speed [trackpoint|touchpad] [-1..1]" >&2; exit 1; }
+
+what="${1:-}"
+action="${2:-toggle}"
+if [[ $what == speed ]]; then
+  shift
+  dev=trackpoint
+  if [[ ${1:-} == trackpoint || ${1:-} == touchpad ]]; then dev=$1; shift; fi
+  value="${1:-}"
+  if [[ -z $value ]]; then
+    if [[ $dev == touchpad ]]; then touchpad_speed; else speed; fi
+    exit 0
+  fi
+  # A number from -1 (slowest) to 1 (fastest).
+  awk -v v="$value" 'BEGIN { exit !(v ~ /^-?[0-9]*\.?[0-9]+$/ && v >= -1 && v <= 1) }' || usage
+  if [[ $dev == touchpad ]]; then
+    apply_touchpad_speed "$value"
+    omarchy-osd -m "Touchpad speed: $value"
+  else
+    mkdir -p "$state"
+    echo "$value" >"$state/trackpoint-speed"
+    apply_trackpoint
+    omarchy-osd -m "TrackPoint speed: $value"
+  fi
+  exit 0
+fi
+[[ $action == on || $action == off || $action == toggle ]] || usage
+
+case "$what" in
+  status) status ;;
+  touchpad) exec omarchy toggle touchpad "$action" ;;
+  trackpoint | buttons)
+    if [[ $action == toggle ]]; then action=$(is_on "$what" && echo off || echo on); fi
+    set_flag "$what" "$action"
+    [[ $what == trackpoint && $action == on ]] && set_flag buttons on
+    [[ $what == buttons && $action == off ]] && set_flag trackpoint off
+    apply_trackpoint
+    omarchy-osd -m "$(mode_text)"
+    ;;
+  *) usage ;;
+esac

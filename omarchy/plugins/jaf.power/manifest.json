@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "jaf.power",
+  "name": "Power",
+  "version": "1.0.0",
+  "author": "jaf",
+  "description": "Battery, power profile, and screensaver and lock timers",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "Power",
+    "description": "Battery, power profile, and screensaver and lock timers",
+    "category": "System",
+    "allowMultiple": false
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.power"
+  }
+}

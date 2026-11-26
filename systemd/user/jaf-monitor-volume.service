@@ -1,0 +1,14 @@
+[Unit]
+Description=Monitor speakers follow the system volume over DDC/CI (bin/jaf-monitor-volume)
+After=pipewire-pulse.service wireplumber.service graphical-session.target
+PartOf=graphical-session.target
+# ddcutil is not an Omarchy dependency: omarchy pkg add ddcutil
+ConditionPathExists=/usr/bin/ddcutil
+
+[Service]
+ExecStart=%h/.local/bin/jaf-monitor-volume
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=graphical-session.target

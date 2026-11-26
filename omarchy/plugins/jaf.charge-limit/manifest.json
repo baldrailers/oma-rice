@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "jaf.charge-limit",
+  "name": "Charge limit",
+  "version": "1.0.0",
+  "author": "jaf",
+  "description": "Battery charge limit: click for a panel with the switch and battery health, right-click to toggle",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "ChargeLimit.qml"
+  },
+  "barWidget": {
+    "displayName": "Charge limit",
+    "description": "Battery charge limit: click for a panel with the switch and battery health, right-click to toggle",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

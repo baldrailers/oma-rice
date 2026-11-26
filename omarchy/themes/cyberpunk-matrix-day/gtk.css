@@ -1,0 +1,50 @@
+/* Cyberpunk Matrix Day -- green-white page, deep green text, code-green accent, for
+ * GTK 3 and GTK 4/libadwaita. Copied into ~/.config/gtk-{3,4}.0/gtk.css by
+ * hooks/theme-set.d/gtk-colors. */
+
+/* libadwaita 1.6+ reads CSS variables. */
+:root {
+  --accent-bg-color: #00a832;
+  --accent-fg-color: #ffffff;
+  --accent-color: #008f2a;
+  --window-bg-color: #eef5ef;
+  --window-fg-color: #0d2416;
+  --view-bg-color: #f8fbf8;
+  --view-fg-color: #0d2416;
+  --headerbar-bg-color: #e1ebe3;
+  --headerbar-fg-color: #0d2416;
+  --headerbar-backdrop-color: #eef5ef;
+  --headerbar-shade-color: rgba(13, 36, 22, 0.25);
+  --sidebar-bg-color: #e1ebe3;
+  --sidebar-fg-color: #0d2416;
+  --sidebar-backdrop-color: #e6efe8;
+  --card-bg-color: #f8fbf8;
+  --card-fg-color: #0d2416;
+  --dialog-bg-color: #eef5ef;
+  --dialog-fg-color: #0d2416;
+  --popover-bg-color: #f8fbf8;
+  --popover-fg-color: #0d2416;
+}
+
+/* Older libadwaita and GTK 3 (Adwaita) use named colours. */
+@define-color accent_bg_color #00a832;
+@define-color accent_fg_color #ffffff;
+@define-color accent_color #008f2a;
+@define-color window_bg_color #eef5ef;
+@define-color window_fg_color #0d2416;
+@define-color view_bg_color #f8fbf8;
+@define-color view_fg_color #0d2416;
+@define-color headerbar_bg_color #e1ebe3;
+@define-color headerbar_fg_color #0d2416;
+@define-color sidebar_bg_color #e1ebe3;
+@define-color card_bg_color #f8fbf8;
+@define-color dialog_bg_color #eef5ef;
+@define-color popover_bg_color #f8fbf8;
+
+@define-color theme_bg_color #eef5ef;
+@define-color theme_fg_color #0d2416;
+@define-color theme_base_color #f8fbf8;
+@define-color theme_text_color #0d2416;
+@define-color theme_selected_bg_color #00a832;
+@define-color theme_selected_fg_color #ffffff;
+@define-color borders #cfe3d4;

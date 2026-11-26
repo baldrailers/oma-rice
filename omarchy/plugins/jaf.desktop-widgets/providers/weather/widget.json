@@ -1,0 +1,1 @@
+{ "id": "weather", "name": "Weather", "description": "Now, today's high and low, and the next four days", "size": [300, 200], "order": 30, "source": "Source.qml" }

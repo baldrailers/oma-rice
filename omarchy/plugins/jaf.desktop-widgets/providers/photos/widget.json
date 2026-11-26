@@ -1,0 +1,17 @@
+{
+  "id": "photos",
+  "name": "Photos",
+  "description": "A slideshow of a folder of pictures",
+  "size": [300, 220],
+  "order": 110,
+  "default": false,
+  "source": "Source.qml",
+  "settings": [
+    { "key": "folder", "type": "text", "label": "Folder", "description": "Searched two folders deep", "default": "~/Walls" },
+    { "key": "interval", "type": "number", "label": "Next picture every (seconds)", "min": 5, "max": 3600, "step": 5, "default": 60 },
+    { "key": "fit", "type": "choice", "label": "Fit", "default": "cover",
+      "options": [ { "value": "cover", "label": "Fill the frame" }, { "value": "contain", "label": "Show it whole" } ] },
+    { "key": "shuffle", "type": "bool", "label": "Shuffle", "default": true },
+    { "key": "showName", "type": "bool", "label": "File name", "default": false }
+  ]
+}

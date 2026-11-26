@@ -1,0 +1,15 @@
+{
+  "id": "network",
+  "name": "Network",
+  "description": "Download and upload now, the last two minutes, and the totals",
+  "size": [300, 168],
+  "order": 80,
+  "source": "Source.qml",
+  "settings": [
+    { "key": "units", "type": "choice", "label": "Units", "default": "bytes",
+      "options": [ { "value": "bytes", "label": "Bytes (MB/s)" }, { "value": "bits", "label": "Bits (Mbit/s)" } ] },
+    { "key": "showGraph", "type": "bool", "label": "Graph", "description": "The last two minutes", "default": true },
+    { "key": "showTotals", "type": "bool", "label": "Totals", "description": "Since the interface came up", "default": true },
+    { "key": "interface", "type": "text", "label": "Interface", "description": "Empty follows the default route (Wi-Fi or Ethernet)", "default": "" }
+  ]
+}

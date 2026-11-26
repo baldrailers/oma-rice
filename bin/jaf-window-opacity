@@ -1,0 +1,48 @@
+#!/bin/bash
+# Make the focused window more or less see-through, 5% a step.
+#
+#   jaf-window-opacity down [step]   # more transparent (SUPER + [)
+#   jaf-window-opacity up [step]     # more opaque      (SUPER + ])
+#
+# Sets the window's own opacity and opacity_inactive to the same value, so it
+# keeps that look whether or not it has focus (and over the unfocused 0.70
+# from SUPER + ALT + BACKSPACE). It also clears the window's `opaque` pin
+# (SUPER + BACKSPACE), which would otherwise hide the change. Bottoms out at
+# 10%; 100% is fully opaque. Hyprland can't unset a property, so 100% doesn't
+# give back an app's own transparency rule, e.g. the terminals' 0.985. The
+# value lasts as long as the window. Shows the level on the Omarchy OSD.
+set -euo pipefail
+
+dir=${1:-}
+step=${2:-0.05}
+case $dir in
+  up | down) ;;
+  *)
+    echo "usage: jaf-window-opacity up|down [step]" >&2
+    exit 2
+    ;;
+esac
+
+addr=$(hyprctl activewindow -j | jq -r '.address // empty')
+[[ -n $addr ]] || exit 0
+window="address:$addr"
+
+current=$(hyprctl getprop "$window" opacity)
+# Step, then snap to the step grid so an app's 0.985 lands on 0.95 or 1.
+new=$(awk -v c="$current" -v s="$step" -v d="$dir" 'BEGIN {
+  v = (d == "up") ? c + s : c - s
+  v = int(v / s + 0.5) * s
+  if (v > 1) v = 1
+  if (v < 0.1) v = 0.1
+  printf "%.2f", v
+}')
+
+set_prop() {
+  hyprctl dispatch "hl.dsp.window.set_prop({ window = \"$window\", prop = \"$1\", value = \"$2\" })" >/dev/null
+}
+set_prop opaque false
+set_prop opacity "$new"
+set_prop opacity_inactive "$new"
+
+percent=$(awk -v v="$new" 'BEGIN { printf "%d", v * 100 + 0.5 }')
+omarchy-osd -i $'\U000F1395' -p "$percent" >/dev/null 2>&1 || true

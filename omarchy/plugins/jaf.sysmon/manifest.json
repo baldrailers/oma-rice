@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "jaf.sysmon",
+  "name": "System monitor",
+  "version": "1.0.0",
+  "author": "jaf",
+  "description": "CPU, RAM, GPU load and CPU/GPU temperature in the bar; click for a detail panel",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "SysMon.qml"
+  },
+  "barWidget": {
+    "displayName": "System monitor",
+    "description": "CPU, RAM, GPU load and CPU/GPU temperature in the bar; click for a detail panel",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

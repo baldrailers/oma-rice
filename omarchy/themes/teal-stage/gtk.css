@@ -1,0 +1,49 @@
+/* Teal Stage -- turquoise on graphite with magenta alerts, for GTK 3 and GTK 4/libadwaita.
+ * Copied into ~/.config/gtk-{3,4}.0/gtk.css by hooks/theme-set.d/gtk-colors. */
+
+/* libadwaita 1.6+ reads CSS variables. */
+:root {
+  --accent-bg-color: #39d9ce;
+  --accent-fg-color: #101821;
+  --accent-color: #39d9ce;
+  --window-bg-color: #101821;
+  --window-fg-color: #d9f1f0;
+  --view-bg-color: #0b1119;
+  --view-fg-color: #d9f1f0;
+  --headerbar-bg-color: #070c13;
+  --headerbar-fg-color: #d9f1f0;
+  --headerbar-backdrop-color: #101821;
+  --headerbar-shade-color: rgba(0, 0, 0, 0.5);
+  --sidebar-bg-color: #0b1119;
+  --sidebar-fg-color: #d9f1f0;
+  --sidebar-backdrop-color: #101821;
+  --card-bg-color: #141f29;
+  --card-fg-color: #d9f1f0;
+  --dialog-bg-color: #0b1119;
+  --dialog-fg-color: #d9f1f0;
+  --popover-bg-color: #141f29;
+  --popover-fg-color: #d9f1f0;
+}
+
+/* Older libadwaita and GTK 3 (Adwaita) use named colours. */
+@define-color accent_bg_color #39d9ce;
+@define-color accent_fg_color #101821;
+@define-color accent_color #39d9ce;
+@define-color window_bg_color #101821;
+@define-color window_fg_color #d9f1f0;
+@define-color view_bg_color #0b1119;
+@define-color view_fg_color #d9f1f0;
+@define-color headerbar_bg_color #070c13;
+@define-color headerbar_fg_color #d9f1f0;
+@define-color sidebar_bg_color #0b1119;
+@define-color card_bg_color #141f29;
+@define-color dialog_bg_color #0b1119;
+@define-color popover_bg_color #141f29;
+
+@define-color theme_bg_color #101821;
+@define-color theme_fg_color #d9f1f0;
+@define-color theme_base_color #0b1119;
+@define-color theme_text_color #d9f1f0;
+@define-color theme_selected_bg_color #39d9ce;
+@define-color theme_selected_fg_color #101821;
+@define-color borders #204c50;

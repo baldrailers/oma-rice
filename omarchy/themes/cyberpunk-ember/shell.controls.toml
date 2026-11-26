@@ -1,0 +1,27 @@
+# Controls are framed like the islands: orange outlines, cyan when chosen.
+normal-color        = "#ffe8d6"
+normal-fill-alpha   = 0.0
+normal-border       = "#ff7a00"
+normal-border-width = 2
+normal-border-alpha = 1.0
+
+hover-cursor-color        = "#fff6ee"
+hover-cursor-fill-alpha   = 0.08
+hover-cursor-border       = "#ff7a00"
+hover-cursor-border-width = 2
+hover-cursor-border-alpha = 1.0
+
+focus-color        = "#fff6ee"
+focus-fill-alpha   = 0.08
+focus-border       = "#00e5ff"
+focus-border-width = 2
+focus-border-alpha = 1.0
+
+selected-color        = "#ff7a00"
+selected-fill-alpha   = 0.22
+selected-border       = "#00e5ff"
+selected-border-width = 2
+selected-border-alpha = 1.0
+
+pressed-fill-alpha   = 0.24
+selection-fill-alpha = 0.35

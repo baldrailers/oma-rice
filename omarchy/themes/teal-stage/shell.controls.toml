@@ -1,0 +1,28 @@
+# Controls are graphite with a faint turquoise outline that brightens under
+# the cursor; the chosen one gets a turquoise wash.
+normal-color        = "#d9f1f0"
+normal-fill-alpha   = 0.04
+normal-border       = "#4a646f"
+normal-border-width = 1
+normal-border-alpha = 0.55
+
+hover-cursor-color        = "#f1fffd"
+hover-cursor-fill-alpha   = 0.08
+hover-cursor-border       = "#39d9ce"
+hover-cursor-border-width = 1
+hover-cursor-border-alpha = 0.65
+
+focus-color        = "#f1fffd"
+focus-fill-alpha   = 0.08
+focus-border       = "#39d9ce"
+focus-border-width = 1
+focus-border-alpha = 1.0
+
+selected-color        = "#39d9ce"
+selected-fill-alpha   = 0.18
+selected-border       = "#39d9ce"
+selected-border-width = 0
+selected-border-alpha = 1.0
+
+pressed-fill-alpha   = 0.24
+selection-fill-alpha = 0.35

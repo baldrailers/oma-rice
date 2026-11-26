@@ -1,0 +1,49 @@
+/* Updraft -- ice cyan on night navy, for GTK 3 and GTK 4/libadwaita.
+ * Copied into ~/.config/gtk-{3,4}.0/gtk.css by hooks/theme-set.d/gtk-colors. */
+
+/* libadwaita 1.6+ reads CSS variables. */
+:root {
+  --accent-bg-color: #67e8f9;
+  --accent-fg-color: #0c1420;
+  --accent-color: #67e8f9;
+  --window-bg-color: #0c1420;
+  --window-fg-color: #e6f4fb;
+  --view-bg-color: #0f1a2a;
+  --view-fg-color: #e6f4fb;
+  --headerbar-bg-color: #09101a;
+  --headerbar-fg-color: #e6f4fb;
+  --headerbar-backdrop-color: #0c1420;
+  --headerbar-shade-color: rgba(0, 0, 0, 0.5);
+  --sidebar-bg-color: #0a1220;
+  --sidebar-fg-color: #e6f4fb;
+  --sidebar-backdrop-color: #0c1420;
+  --card-bg-color: #142233;
+  --card-fg-color: #e6f4fb;
+  --dialog-bg-color: #0f1a2a;
+  --dialog-fg-color: #e6f4fb;
+  --popover-bg-color: #142233;
+  --popover-fg-color: #e6f4fb;
+}
+
+/* Older libadwaita and GTK 3 (Adwaita) use named colours. */
+@define-color accent_bg_color #67e8f9;
+@define-color accent_fg_color #0c1420;
+@define-color accent_color #67e8f9;
+@define-color window_bg_color #0c1420;
+@define-color window_fg_color #e6f4fb;
+@define-color view_bg_color #0f1a2a;
+@define-color view_fg_color #e6f4fb;
+@define-color headerbar_bg_color #09101a;
+@define-color headerbar_fg_color #e6f4fb;
+@define-color sidebar_bg_color #0a1220;
+@define-color card_bg_color #142233;
+@define-color dialog_bg_color #0f1a2a;
+@define-color popover_bg_color #142233;
+
+@define-color theme_bg_color #0c1420;
+@define-color theme_fg_color #e6f4fb;
+@define-color theme_base_color #0f1a2a;
+@define-color theme_text_color #e6f4fb;
+@define-color theme_selected_bg_color #67e8f9;
+@define-color theme_selected_fg_color #0c1420;
+@define-color borders #1d3a52;

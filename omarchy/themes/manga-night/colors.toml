@@ -1,0 +1,39 @@
+# Manga Night -- the Manga page printed white-on-black, as manga does for night
+# scenes. Same red spot colour, lifted a touch so it carries on a dark ground.
+# The cyan slot carries the red spot colour, as in Lightgrid, so the shell prompt and
+# git branch (starship styles them cyan) light up in the theme colour.
+mode = "dark"
+
+accent = "#e63946"
+selection = "#3a3a3a"
+muted = "#7d776b"
+
+background = "#141414"
+dark_background = "#0e0e0e"
+darker_background = "#080808"
+lighter_background = "#262626"
+
+foreground = "#efe8d8"
+dark_foreground = "#7d776b"
+light_foreground = "#d9d2c2"
+bright_foreground = "#ffffff"
+
+red = "#ff5c5c"
+yellow = "#ffd23f"
+orange = "#ff8c42"
+green = "#7bc96f"
+cyan = "#e63946"
+blue = "#6ea8fe"
+magenta = "#e07bd0"
+brown = "#b08060"
+
+bright_red = "#ff8080"
+bright_yellow = "#ffe27a"
+bright_green = "#9ad98f"
+bright_cyan = "#f06a74"
+bright_blue = "#94bfff"
+bright_magenta = "#eba0e0"
+
+# Panel borders in paper-white; inactive ones fade into the page.
+hyprland_active_border = "rgb(efe8d8)"
+hyprland_inactive_border = "rgba(efe8d840)"

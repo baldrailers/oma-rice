@@ -1,0 +1,12 @@
+# See bin/jaf-picker-guard: an image picker left open across a shell restart
+# polls forever. Cheap to check; a stuck one costs ~5% of a core until stopped.
+[Unit]
+Description=Check for orphaned Omarchy image pickers every few minutes
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=5min
+AccuracySec=1min
+
+[Install]
+WantedBy=timers.target

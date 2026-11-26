@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "jaf.wallspan",
+  "name": "Wallpaper span calibration",
+  "version": "1.0.0",
+  "author": "jaf",
+  "description": "Lines a grid up across the bezels so jaf-wallspan can cut one wallpaper per monitor that continues across the desk",
+  "kinds": [
+    "service"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "service": "Service.qml"
+  }
+}

@@ -1,0 +1,28 @@
+# Controls are inked like panel frames, in phosphor: green outlines, white-green
+# when chosen.
+normal-color        = "#c8ffd4"
+normal-fill-alpha   = 0.0
+normal-border       = "#00ff41"
+normal-border-width = 2
+normal-border-alpha = 1.0
+
+hover-cursor-color        = "#ffffff"
+hover-cursor-fill-alpha   = 0.08
+hover-cursor-border       = "#00ff41"
+hover-cursor-border-width = 2
+hover-cursor-border-alpha = 1.0
+
+focus-color        = "#ffffff"
+focus-fill-alpha   = 0.08
+focus-border       = "#d4ffe0"
+focus-border-width = 2
+focus-border-alpha = 1.0
+
+selected-color        = "#d4ffe0"
+selected-fill-alpha   = 0.22
+selected-border       = "#00ff41"
+selected-border-width = 2
+selected-border-alpha = 1.0
+
+pressed-fill-alpha   = 0.24
+selection-fill-alpha = 0.35

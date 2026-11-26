@@ -1,0 +1,12 @@
+{
+  "id": "reminders",
+  "name": "Reminders",
+  "description": "What you set with omarchy reminder, counting down",
+  "size": [300, 120],
+  "order": 70,
+  "source": "Source.qml",
+  "settings": [
+    { "key": "maxRows", "type": "number", "label": "Most rows", "min": 1, "max": 12, "step": 1, "default": 5 },
+    { "key": "showTime", "type": "bool", "label": "Time it's due", "description": "Beside the countdown", "default": true }
+  ]
+}

@@ -1,0 +1,179 @@
+#!/bin/bash
+# Free disk space on any of the machines: caches and leftovers that are safe to
+# delete and come back on their own if needed. Shows what it would free first;
+# nothing is deleted without --yes.
+#
+#   jaf-cleanup                     # what each category would free (dry run)
+#   jaf-cleanup --yes               # delete
+#   jaf-cleanup --yes --only mise,pacman
+#   jaf-cleanup --yes --skip chrome --pacman-keep 2
+#
+# Categories (default on, except journal):
+#   speedtest  leftover 256 MB scratch files from Omarchy's disk speed test
+#   mise       mise's download cache, and tool versions no config uses any more
+#              (as `mise prune` finds them; the versions you run stay, and so
+#              does any version a config file points straight into, e.g. a git
+#              credential helper with gh's full path -- named so you can fix it)
+#   builds     Rust target/ folders under ~/Work (rebuilt by the next cargo build)
+#   yay        yay's AUR build cache
+#   go         Go's build cache
+#   rpi        Raspberry Pi Imager's download cache
+#   pacman     old package versions: keep the newest N (default 1), and drop
+#              cached packages no longer installed (paccache; sudo)
+#   chrome     Chrome's and Chromium's disk and code caches, only while they're
+#              not running (history, logins and cookies are untouched)
+#   journal    trim the systemd journal to 200 MB (sudo; off unless --only)
+#
+# Anything not on the machine (no cargo, no yay...) is skipped.
+set -uo pipefail
+
+apply=false
+only=""
+skip=""
+keep=1
+while [[ $# -gt 0 ]]; do
+  case $1 in
+    -y | --yes) apply=true ;;
+    --only) only=${2:-}; shift ;;
+    --skip) skip=${2:-}; shift ;;
+    --pacman-keep) keep=${2:-1}; shift ;;
+    -h | --help) sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "unknown option: $1 (see --help)" >&2; exit 2 ;;
+  esac
+  shift
+done
+[[ $keep =~ ^[0-9]+$ ]] || { echo "--pacman-keep takes a number" >&2; exit 2; }
+
+wanted() {
+  local c=$1
+  if [[ -n $only ]]; then [[ ",$only," == *",$c,"* ]]; return; fi
+  [[ $c == journal ]] && return 1
+  [[ ",$skip," != *",$c,"* ]]
+}
+
+total=0
+# Sizes in MiB.
+mib() { du -smc "$@" 2>/dev/null | tail -1 | cut -f1; }
+row() { # row <category> <MiB> <what>
+  printf '  %-10s %8s  %s\n' "$1" "$( (($2 > 0)) && echo "$2 MB" || echo "-")" "$3"
+  total=$((total + $2))
+}
+
+$apply && echo "Cleaning $(hostname):" || echo "What jaf-cleanup would free on $(hostname) (dry run; --yes to delete):"
+before=$(df --output=used -B1M / | tail -1)
+
+# --- speedtest
+if wanted speedtest; then
+  files=("$HOME"/.cache/omarchy/disk-speedtest-*.dat)
+  if [[ -e ${files[0]} ]]; then
+    row speedtest "$(mib "${files[@]}")" "${#files[@]} leftover disk-speedtest files"
+    $apply && rm -f "${files[@]}"
+  fi
+fi
+
+# --- mise
+if wanted mise && command -v mise >/dev/null; then
+  cache=$(mise cache path 2>/dev/null || echo "$HOME/.cache/mise")
+  size=$(mib "$cache")
+  # Versions no mise config uses; but a config file that points straight into
+  # one (a git credential helper with gh's full path, a saved PATH) would break
+  # without it, so those stay and are named.
+  unused=$(mise prune --dry-run 2>&1 | grep -oE '[a-z0-9_.-]+@[0-9][^ ]*' | sort -u)
+  remove=()
+  for tv in $unused; do
+    path="/mise/installs/${tv%%@*}/${tv#*@}/"
+    users=$(grep -rlIsF "$path" "$HOME/.config" "$HOME/.gitconfig" "$HOME/.local/bin" \
+      "$HOME/.bashrc" "$HOME/.bash_profile" "$HOME/.profile" "$HOME/.zshrc" 2>/dev/null | head -3)
+    if [[ -n $users ]]; then
+      echo "  mise: keeping $tv, referenced by ${users//$'\n'/, }" | sed "s|$HOME|~|g"
+      continue
+    fi
+    remove+=("$tv")
+    d="$HOME/.local/share/mise/installs/${tv%%@*}/${tv#*@}"
+    [[ -d $d ]] && size=$((size + $(mib "$d")))
+  done
+  row mise "$size" "download cache$( ((${#remove[@]})) && echo ", ${#remove[@]} unused versions: ${remove[*]}")"
+  if $apply; then
+    mise cache clear >/dev/null 2>&1
+    ((${#remove[@]})) && mise uninstall "${remove[@]}" >/dev/null 2>&1
+  fi
+fi
+
+# --- builds
+if wanted builds && [[ -d $HOME/Work ]]; then
+  mapfile -t targets < <(find "$HOME/Work" -maxdepth 4 -type d -name target -prune \
+    -exec test -f '{}/../Cargo.toml' \; -print 2>/dev/null)
+  if ((${#targets[@]})); then
+    row builds "$(mib "${targets[@]}")" "${#targets[@]} Rust target/ folders"
+    $apply && rm -rf "${targets[@]}"
+  fi
+fi
+
+# --- yay
+if wanted yay && [[ -d $HOME/.cache/yay ]]; then
+  row yay "$(mib "$HOME/.cache/yay")" "AUR build cache"
+  $apply && find "$HOME/.cache/yay" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+fi
+
+# --- go
+if wanted go && command -v go >/dev/null; then
+  gc=$(go env GOCACHE 2>/dev/null)
+  [[ -d $gc ]] && row go "$(mib "$gc")" "build cache"
+  $apply && go clean -cache 2>/dev/null
+fi
+
+# --- rpi
+if wanted rpi && [[ -d "$HOME/.cache/Raspberry Pi" ]]; then
+  row rpi "$(mib "$HOME/.cache/Raspberry Pi")" "Raspberry Pi Imager cache"
+  $apply && rm -rf "$HOME/.cache/Raspberry Pi"
+fi
+
+# --- chrome
+if wanted chrome; then
+  for b in google-chrome chromium; do
+    dirs=()
+    for p in "$HOME/.cache/$b"/*/; do
+      [[ -d $p/Cache ]] && dirs+=("$p/Cache")
+      [[ -d "$p/Code Cache" ]] && dirs+=("$p/Code Cache")
+    done
+    ((${#dirs[@]})) || continue
+    proc=$([[ $b == google-chrome ]] && echo chrome || echo chromium)
+    if pgrep -x "$proc" >/dev/null; then
+      row chrome 0 "$b is running: close it to clear its $(mib "${dirs[@]}") MB cache"
+    else
+      row chrome "$(mib "${dirs[@]}")" "$b disk and code cache"
+      $apply && rm -rf "${dirs[@]}"
+    fi
+  done
+fi
+
+# --- pacman
+if wanted pacman && command -v paccache >/dev/null; then
+  old=$(paccache -dk"$keep" 2>/dev/null | grep -oE 'saved: [0-9.]+ [KMG]iB' | tail -1)
+  gone=$(paccache -duk0 2>/dev/null | grep -oE 'saved: [0-9.]+ [KMG]iB' | tail -1)
+  to_mib() { awk -v v="$1" -v u="$2" 'BEGIN { m = (u == "GiB") ? v * 1024 : (u == "KiB") ? v / 1024 : v; printf "%d", m }'; }
+  size=0
+  [[ -n $old ]] && size=$((size + $(to_mib $(echo "$old" | awk '{print $2, $3}'))))
+  [[ -n $gone ]] && size=$((size + $(to_mib $(echo "$gone" | awk '{print $2, $3}'))))
+  row pacman "$size" "old package versions (keeping $keep), uninstalled packages (sudo)"
+  if $apply && ((size > 0)); then
+    sudo paccache -rk"$keep" >/dev/null
+    sudo paccache -ruk0 >/dev/null
+  fi
+fi
+
+# --- journal
+if wanted journal && command -v journalctl >/dev/null; then
+  cur=$(journalctl --disk-usage 2>/dev/null | grep -oE '[0-9.]+[KMG]' | head -1)
+  row journal 0 "journal is ${cur:-?}B; trimmed to 200 MB (sudo)"
+  $apply && sudo journalctl --vacuum-size=200M >/dev/null 2>&1
+fi
+
+echo
+if $apply; then
+  after=$(df --output=used -B1M / | tail -1)
+  echo "Freed $(( before - after )) MB. $(df -h / | awk 'NR==2 { print $3 " used of " $2 " (" $5 "), " $4 " free" }')"
+else
+  echo "About $total MB to free. $(df -h / | awk 'NR==2 { print $3 " used of " $2 " (" $5 "), " $4 " free" }')"
+  echo "Run with --yes to delete (sudo is asked for pacman)."
+fi

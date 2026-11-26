@@ -1,0 +1,39 @@
+# Updraft Day -- the Manga template in Updraft's colours: navy ink on cool
+# newsprint, with a deep ice teal-cyan as the spot colour instead of red.
+# Light theme: ANSI colours are darkened print inks so they read on paper.
+# The cyan slot carries the spot colour, as in every theme here.
+mode = "light"
+
+accent = "#0e8fae"
+selection = "#cfe7ee"
+muted = "#7d8c99"
+
+background = "#eef3f6"
+dark_background = "#e3ebf0"
+darker_background = "#d6e1e8"
+lighter_background = "#c4d3dc"
+
+foreground = "#0f1d2e"
+dark_foreground = "#7d8c99"
+light_foreground = "#22344a"
+bright_foreground = "#000814"
+
+red = "#c8203a"
+yellow = "#8a6400"
+orange = "#bf5410"
+green = "#0f7d68"
+cyan = "#0e8fae"
+blue = "#2453b8"
+magenta = "#7c3aa8"
+brown = "#6e5238"
+
+bright_red = "#e03c55"
+bright_yellow = "#a87d00"
+bright_green = "#14967d"
+bright_cyan = "#18a8c9"
+bright_blue = "#3a6ad0"
+bright_magenta = "#9450c4"
+
+# Panel borders: solid navy ink when focused, a pale screentone when not.
+hyprland_active_border = "rgb(0f1d2e)"
+hyprland_inactive_border = "rgba(0f1d2e55)"

@@ -1,0 +1,37 @@
+#!/bin/bash
+# Change one top-level setting in the notification settings file, keeping its
+# comments (the palette's "Notifications show on / position" rows).
+#
+#   jaf-notifications-set <monitor|position> <value> [--test]
+#
+# --test sends a popup afterwards, so you see where the next ones land.
+# jaf.notifications watches the file, so the change applies at once.
+
+set -euo pipefail
+
+file="$HOME/.config/omarchy/extensions/jaf-notifications.json"
+key=${1:-}
+value=${2:-}
+[[ $key =~ ^(monitor|position)$ && -n $value ]] || { echo "Usage: jaf-notifications-set <monitor|position> <value> [--test]" >&2; exit 1; }
+[[ -f $file ]] || printf '{\n}\n' >"$file"
+
+json=$(jq -Rn --arg v "$value" '$v')
+tmp=$(mktemp)
+# Replace the key's line where it is; otherwise add it after the opening brace.
+# (Passed through the environment: awk -v would undo the JSON escapes.)
+export K=$key V=$json
+awk '
+  BEGIN { k = ENVIRON["K"]; v = ENVIRON["V"] }
+  !done && $0 ~ "^[[:space:]]*\"" k "\"[[:space:]]*:" { print "  \"" k "\": " v ","; done = 1; next }
+  { print }
+  END { if (!done) exit 3 }' "$file" >"$tmp" || {
+  awk 'BEGIN { k = ENVIRON["K"]; v = ENVIRON["V"] }
+    !done && /^[[:space:]]*\{/ { print; print "  \"" k "\": " v ","; done = 1; next } { print }' "$file" >"$tmp"
+}
+cat "$tmp" >"$file"
+rm -f "$tmp"
+
+if [[ ${3:-} == --test ]]; then
+  sleep 0.5
+  notify-send "Notifications" "They'll show up here now"
+fi

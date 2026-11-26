@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "jaf.hamster",
+  "name": "Desktop hamster",
+  "version": "1.0.0",
+  "author": "jaf",
+  "license": "MIT",
+  "description": "A pet hamster that roams the desktop floor wherever no window covers it",
+  "kinds": [
+    "overlay"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "overlay": "DesktopHamster.qml"
+  }
+}

@@ -1,0 +1,34 @@
+#!/bin/bash
+# Set when the screensaver starts and when the screen locks, in seconds of
+# idle time (0 turns that step off). Writes idle.<key> in shell.json; the
+# shell watches the file, so the new timer applies at once. Used by the
+# "Screensaver & lock" row in jaf.power's panel.
+#
+#   jaf-idle-set screensaver 300     # screensaver after 5 minutes
+#   jaf-idle-set lock 0              # never lock on idle
+#   jaf-idle-set                     # print the current values
+
+set -euo pipefail
+
+file="$HOME/.config/omarchy/shell.json"
+key=${1:-}
+value=${2:-}
+
+if [[ -z $key ]]; then
+  jq -r '"screensaver \(.idle.screensaver // 150)\nlock \(.idle.lock // 300)"' "$file"
+  exit 0
+fi
+[[ $key =~ ^(screensaver|lock)$ && $value =~ ^[0-9]+$ ]] || {
+  echo "Usage: jaf-idle-set [screensaver|lock <seconds>]" >&2
+  exit 1
+}
+
+# Replace shell.json atomically (temp file in the same directory, then mv).
+# Writing through the existing file truncates it first, and the shell reads
+# that empty moment as "use defaults": the bar flips to omarchy.bar and back,
+# and jaf.bar comes back blank. The shell's watcher follows a rename fine.
+tmp=$(mktemp "$file.XXXXXX")
+trap 'rm -f "$tmp"' EXIT
+jq --arg k "$key" --argjson v "$value" '.idle = ((.idle // {}) + {($k): $v})' "$file" >"$tmp"
+chmod --reference="$file" "$tmp"
+mv -f "$tmp" "$file"

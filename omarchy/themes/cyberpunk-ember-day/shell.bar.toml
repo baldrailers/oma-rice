@@ -1,0 +1,18 @@
+# Bar surface. NOTE: a shell.<section>.toml override REPLACES the whole
+# generated section, so every key the template sets has to be repeated here or
+# it silently falls back to a built-in default.
+
+background       = "#f5efe9"
+background-alpha = 1.0
+
+# Burnt orange for every glyph and label: Ember's colour, dark enough to read
+# on the light ground.
+text             = "#b84a00"
+
+# Modules calling attention to themselves (recording, alerts, updates). Also the
+# offset shadow under the chamfered islands, so it reads as an orange/cyan split.
+active           = "#0089a6"
+
+scale-with-font  = true
+size-horizontal  = 26
+size-vertical    = 28

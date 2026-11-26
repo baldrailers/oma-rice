@@ -1,0 +1,101 @@
+{
+  // Settings for the command palette (jaf.palette, SUPER + SPACE).
+  // Saved changes apply right away. Comments must sit on their own lines.
+
+  // Web search used by "?" and the last row of every search.
+  "webSearch": "https://www.google.com/search?q=",
+
+  // Rows shown before the list scrolls.
+  "maxVisibleRows": 8,
+
+  // App icons: "mono" (greyscale, like the dock), "accent" (the theme's accent)
+  // or "off" (the icon theme's own colours).
+  "iconTint": "mono",
+
+  // Size in points of code and text in the preview pane (the font is foot's).
+  "previewFontSize": 10,
+
+  // Local project folders as shell globs, on top of git repos found under ~.
+  "projectRoots": ["~/Projects/*"],
+
+  // Project folders on each herdr machine, by machine name.
+  "machineProjectRoots": {
+  },
+
+  // A word at the start of a search is replaced by its expansion:
+  //   "gh": "?site:github.com"   makes "gh omarchy" a GitHub web search
+  //   "t": "theme"               makes "t" list every theme
+  "aliases": {
+  },
+
+  // Per-provider settings, by provider id: "enabled": false turns one off;
+  // anything else reaches the provider as its settings. Providers of your own
+  // go in ~/.config/omarchy/extensions/palette/ (see PROVIDERS.md in the plugin).
+  //   "emoji": { "enabled": false },
+  //   "notes": { "file": "~/notes.md" }
+  "providers": {
+    // "wallpaper"/"bg": global wallpaper folders, listed for every theme
+    // after its own (searched 4 folders deep).
+    "wallpapers": {
+      "folders": ["~/Walls", "~/Pictures/Wallpapers"]
+    },
+    // "wh <search>": wallhaven.cc's own search parameters. categories is
+    // general/anime/people as 1s and 0s, purity sfw/sketchy/nsfw likewise.
+    // The API key lives in ~/.config/jaf/wallhaven-key, outside this repo.
+    "wallhaven": {
+      "query": "",
+      "categories": "010",
+      "purity": "100",
+      "ratios": "16x9",
+      "sorting": "relevance",
+      "order": "desc"
+    },
+    // "news": stories with any of these words (in title or summary) are left
+    // out. A "sources" list here would replace the built-in one; see the
+    // comment at the top of providers/news/Provider.qml.
+    "news": {
+      "mute": []
+    },
+    "emoji": {
+      "enabled": false
+    }
+  },
+
+  // Your own commands. "terminal": true runs one in a terminal window;
+  // "keywords" and "icon" (a Nerd Font glyph) are optional.
+  //   { "label": "Update system", "command": "omarchy update", "terminal": true, "keywords": "upgrade pacman" }
+  "commands": [
+    // Spanned wallpaper across monitors (bin/jaf-wallspan). The short sleep
+    // lets the palette give up the keyboard before the overlay takes it.
+    { "label": "Frame wallpaper across monitors", "command": "sleep 0.25; jaf-wallspan frame",
+      "keywords": "wallpaper background span crop position zoom wallspan multi monitor infinity",
+      "description": "Move and zoom the current wallpaper behind your monitors" },
+    { "label": "Calibrate monitors for spanned wallpaper", "command": "sleep 0.25; jaf-wallspan calibrate",
+      "keywords": "wallpaper background span align bezel grid wallspan multi monitor",
+      "description": "Line a grid up across the bezels so the wallpaper continues from screen to screen" },
+    // Bar edge (bin/jaf-bar-position); the toggles also have "Bar as side rail".
+    { "label": "Bar: move to the top", "command": "jaf-bar-position top",
+      "keywords": "bar panel edge position move top horizontal",
+      "description": "Put the bar on the top edge of the screen" },
+    { "label": "Bar: move to the left", "command": "jaf-bar-position left",
+      "keywords": "bar panel edge position move left rail side vertical sidebar",
+      "description": "Put the bar on the left edge of the screen" },
+    { "label": "Bar: move to the right", "command": "jaf-bar-position right",
+      "keywords": "bar panel edge position move right side vertical",
+      "description": "Put the bar on the right edge of the screen" },
+    { "label": "Bar: move to the bottom", "command": "jaf-bar-position bottom",
+      "keywords": "bar panel edge position move bottom",
+      "description": "Put the bar on the bottom edge of the screen" },
+    // jaf.frame drawers (also SUPER + ALT + D / SUPER + CTRL + ESCAPE, or hover the edge).
+    { "label": "Dashboard", "command": "sleep 0.2; omarchy-shell jaf.frame open dashboard",
+      "keywords": "dashboard calendar clock world media weather cpu ram drawer",
+      "description": "Clock, month, media, weather and system stats, dropped from the top edge" },
+    { "label": "Session drawer", "command": "sleep 0.2; omarchy-shell jaf.frame open session",
+      "keywords": "session power lock suspend logout reboot shutdown drawer",
+      "description": "Lock, suspend, log out, reboot or shut down, from the bottom-right corner" },
+    // jaf-rice (~/Work/jaf-rice), also SUPER + ALT + R.
+    { "label": "Rice settings", "command": "omarchy-launch-or-focus dev.jaf.Rice jaf-rice",
+      "keywords": "rice settings tune glow spin frame rail drawers glass palette look jaf-rice",
+      "description": "Tune the look, the frame, rail, drawers and this palette" }
+  ]
+}

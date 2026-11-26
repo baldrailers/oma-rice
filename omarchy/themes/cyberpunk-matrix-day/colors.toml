@@ -1,0 +1,40 @@
+# Cyberpunk Matrix Day -- the green-code city printed on pale paper, as
+# Cyberpunk Day is to Cyberpunk. Deep green-black ink on a faintly green
+# off-white, all in green: a bright code-green accent and soft green shadows.
+# signal yellow survives only in the wallpapers. The cyan slot carries the
+# accent, as in every theme here.
+mode = "light"
+
+accent = "#00a832"
+selection = "#cfe3d4"
+muted = "#6f8a77"
+
+background = "#eef5ef"
+dark_background = "#e1ebe3"
+darker_background = "#d3e0d6"
+lighter_background = "#f8fbf8"
+
+foreground = "#0d2416"
+dark_foreground = "#6f8a77"
+light_foreground = "#1f3d2a"
+bright_foreground = "#020a05"
+
+red = "#d1123f"
+yellow = "#a68f00"
+orange = "#c25e00"
+green = "#008f2a"
+cyan = "#00a832"
+blue = "#00897a"
+magenta = "#8a2fd1"
+brown = "#7a4a2f"
+
+bright_red = "#ec3d6a"
+bright_yellow = "#c2a800"
+bright_green = "#00a832"
+bright_cyan = "#00c23a"
+bright_blue = "#00a693"
+bright_magenta = "#a04fe0"
+
+# Panel borders inked in deep code green (darker than the text green, so it reads as ink); inactive ones fade.
+hyprland_active_border = "rgb(0d5c2a)"
+hyprland_inactive_border = "rgba(0d5c2a40)"

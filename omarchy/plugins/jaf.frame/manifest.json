@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "jaf.frame",
+  "name": "Screen frame",
+  "version": "1.0.0",
+  "author": "jaf",
+  "description": "A thin frame round every screen that the bar flows into, with rounded inside corners",
+  "kinds": [
+    "service"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "service": "Service.qml"
+  }
+}

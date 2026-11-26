@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "jaf.bar-edge",
+  "name": "Bar edge",
+  "version": "1.0.0",
+  "author": "jaf",
+  "description": "Moves the bar to another screen edge",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Bar edge",
+    "description": "Click to move the bar to the next screen edge; right-click flips rail and top",
+    "category": "System",
+    "allowMultiple": false
+  }
+}

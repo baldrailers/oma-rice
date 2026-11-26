@@ -1,0 +1,42 @@
+# Phosphor -- an amber CRT terminal from the 80s: P3 amber phosphor glowing on
+# warm black, brightness doing the work colour usually does. Hot amber is the
+# accent (the cursor, the selection, a line of output at full drive); the ANSI
+# colours keep faint warm hue hints so errors, branches and file types still
+# tell apart. The cyan slot carries the accent, as in every theme here, so the
+# prompt and git branch light up hot. Pairs with a CRT screen shader
+# (hypr/shaders/crt.frag), toggled with SUPER + ALT + C.
+mode = "dark"
+
+accent = "#ffd480"
+selection = "#3d2600"
+muted = "#7a4d00"
+
+background = "#0c0700"
+dark_background = "#080500"
+darker_background = "#040200"
+lighter_background = "#1c1204"
+
+foreground = "#ffb000"
+dark_foreground = "#7a4d00"
+light_foreground = "#ffc640"
+bright_foreground = "#ffe4a8"
+
+red = "#ff5533"
+yellow = "#ffe066"
+orange = "#ff9a1f"
+green = "#c2cc4a"
+cyan = "#ffd480"
+blue = "#f2c46b"
+magenta = "#ff8a66"
+brown = "#8a5a1f"
+
+bright_red = "#ff7a5c"
+bright_yellow = "#fff0a8"
+bright_green = "#dde67a"
+bright_cyan = "#ffe4a8"
+bright_blue = "#ffdc9a"
+bright_magenta = "#ffad8f"
+
+# A lit amber edge; inactive windows fade to burnt amber.
+hyprland_active_border = "rgb(ffb000)"
+hyprland_inactive_border = "rgba(7a4d0088)"

@@ -1,0 +1,36 @@
+#!/bin/bash
+# Move the bar to another screen edge.
+#
+#   jaf-bar-position next|prev     cycle top -> right -> bottom -> left
+#   jaf-bar-position rail          left rail <-> top bar (the palette toggle)
+#   jaf-bar-position top|right|bottom|left
+#   jaf-bar-position               print the current edge
+#
+# Writes shell.json through `omarchy bar position`; the shell and jaf.frame
+# follow it live. The machine's default edge comes from BAR_POSITION in
+# profiles/machines/<product>.env and comes back on the next install.sh; this
+# is for switching in between.
+set -euo pipefail
+
+edges=(top right bottom left)
+current=$(omarchy bar position 2>/dev/null | tr -d '[:space:]')
+[[ -n $current ]] || current=top
+
+index_of() {
+  local i
+  for i in "${!edges[@]}"; do [[ ${edges[$i]} == "$1" ]] && { echo "$i"; return; }; done
+  echo 0
+}
+
+case "${1:-}" in
+  "") echo "$current"; exit 0 ;;
+  next) target=${edges[$(( ($(index_of "$current") + 1) % 4 ))]} ;;
+  prev) target=${edges[$(( ($(index_of "$current") + 3) % 4 ))]} ;;
+  rail) [[ $current == left ]] && target=top || target=left ;;
+  top | right | bottom | left) target=$1 ;;
+  *) sed -n '2,12p' "$0" | sed 's/^# \?//' >&2; exit 2 ;;
+esac
+
+[[ $target == "$current" ]] && exit 0
+omarchy bar position "$target" >/dev/null
+omarchy-notification-send "Bar: $target" 2>/dev/null || true

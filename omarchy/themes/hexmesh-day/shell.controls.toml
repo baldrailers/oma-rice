@@ -1,0 +1,27 @@
+# Control chrome edged in deep Hexmesh lime.
+normal-color        = "#1a2332"
+normal-fill-alpha   = 0.04
+normal-border       = "#4f8f00"
+normal-border-width = 1
+normal-border-alpha = 0.35
+
+hover-cursor-color        = "#000000"
+hover-cursor-fill-alpha   = 0.07
+hover-cursor-border       = "#4f8f00"
+hover-cursor-border-width = 1
+hover-cursor-border-alpha = 0.60
+
+focus-color        = "#000000"
+focus-fill-alpha   = 0.07
+focus-border       = "#4f8f00"
+focus-border-width = 1
+focus-border-alpha = 0.60
+
+selected-color        = "#4f8f00"
+selected-fill-alpha   = 0.16
+selected-border       = "#4f8f00"
+selected-border-width = 0
+selected-border-alpha = 1.0
+
+pressed-fill-alpha   = 0.22
+selection-fill-alpha = 0.32

@@ -1,0 +1,139 @@
+#!/bin/bash
+# Place an external monitor beside the laptop screen, and remember it per
+# monitor (the jaf.monitor panel's POSITION buttons call this).
+#
+#   jaf-monitor-position <left|right|above|below> [output]
+#   jaf-monitor-position restore <output>   # enable it at its saved side
+#   jaf-monitor-position status             # POS <output> <side> per external
+#   jaf-monitor-position align              # re-centre saved-side monitors
+#
+# The output defaults to the first enabled external display. Hyprland's
+# auto-center-<side> positions put it on that side of the laptop, centred
+# along the shared edge. The choice is saved by the monitor's EDID description
+# (make, model, serial), not its connector, so a monitor goes back to its own
+# side whichever port it's in; hypr/monitors.lua turns the saved list into
+# per-monitor rules on every reload, which also covers hot-plugging.
+# Applied live through `hyprctl eval` at the monitor's current scale.
+
+set -euo pipefail
+
+state="${XDG_STATE_HOME:-$HOME/.local/state}/jaf/monitor/positions"
+# Fixed modes from jaf-monitor-refresh: "WxH@Hz<TAB>EDID description".
+modes="${state%/*}/modes"
+
+# The monitor's fixed mode from the modes file, else "preferred".
+saved_mode() {
+  local m=""
+  [[ -f $modes ]] && m=$(awk -F '\t' -v d="$1" '$2 == d { print $1; exit }' "$modes")
+  echo "${m:-preferred}"
+}
+
+usage() { echo "Usage: jaf-monitor-position <left|right|above|below> [output] | restore <output> | status" >&2; exit 1; }
+
+monitors() { hyprctl monitors all -j; }
+
+# Lua string literal for an arbitrary value (EDID text is data, not code).
+lua_str() { jq -Rn --arg s "$1" '$s'; }
+
+hypr_side() {
+  case "$1" in
+    left) echo auto-center-left ;;
+    right) echo auto-center-right ;;
+    above) echo auto-center-up ;;
+    below) echo auto-center-down ;;
+  esac
+}
+
+saved_side() {
+  [[ -f $state ]] || return 0
+  awk -F '\t' -v d="$1" '$2 == d { print $1; exit }' "$state"
+}
+
+save_side() {
+  mkdir -p "${state%/*}"
+  local t
+  t=$(mktemp)
+  { [[ -f $state ]] && awk -F '\t' -v d="$2" '$2 != d' "$state"; printf '%s\t%s\n' "$1" "$2"; } >"$t"
+  mv "$t" "$state"
+}
+
+# name, description and scale of one output (or the first enabled external).
+pick() {
+  monitors | jq -er --arg n "${1:-}" '
+    def internal: test("^(eDP|LVDS|DSI)-");
+    [.[] | select(if $n == "" then ((.name | internal) | not) and .disabled != true and .name != "SPARE" else .name == $n end)][0]
+    | select(. != null) | [.name, .description, (.scale | tostring)] | @tsv'
+}
+
+apply() {
+  local desc=$1 side=$2 scale=$3
+  hyprctl eval "hl.monitor({ output = $(lua_str "desc:$desc"), disabled = false, mode = $(lua_str "$(saved_mode "$desc")"), position = \"$(hypr_side "$side")\", scale = $scale })" >/dev/null
+}
+
+case "${1:-}" in
+  left | right | above | below)
+    side=$1
+    IFS=$'\t' read -r name desc scale < <(pick "${2:-}") || { echo "No external monitor found" >&2; exit 1; }
+    [[ $name =~ ^(eDP|LVDS|DSI)- ]] && { echo "$name is the laptop screen; it stays put" >&2; exit 1; }
+    save_side "$side" "$desc"
+    apply "$desc" "$side" "$scale"
+    "$0" align
+    omarchy-osd -m "$name: $side of the laptop"
+    ;;
+  restore)
+    [[ -n ${2:-} ]] || usage
+    IFS=$'\t' read -r name desc scale < <(pick "$2") || { echo "No monitor $2" >&2; exit 1; }
+    side=$(saved_side "$desc")
+    if [[ -n $side ]]; then
+      apply "$desc" "$side" "$scale"
+      "$0" align
+    else
+      hyprctl eval "hl.monitor({ output = $(lua_str "$name"), disabled = false, mode = $(lua_str "$(saved_mode "$desc")"), position = \"auto\", scale = \"auto\" })" >/dev/null
+    fi
+    ;;
+  align)
+    # Hyprland's auto-center-<side> doesn't centre against an external main
+    # monitor (with the laptop shut, DP-2 ended up centred on the Dell's top
+    # edge), so put each saved-side monitor at an exact position instead:
+    # beside the laptop if it's on, otherwise beside the monitor with no saved
+    # side, centred along the shared edge. Run on hot-plug and config reload.
+    [[ -f $state ]] || exit 0
+    monitors | jq -r --rawfile saved "$state" '
+      def internal: .name | test("^(eDP|LVDS|DSI)-");
+      def lw: (if (.transform % 2) == 1 then .height else .width end) / .scale;
+      def lh: (if (.transform % 2) == 1 then .width else .height end) / .scale;
+      ($saved | split("\n") | map(select(length > 0) | split("\t") | {key: .[1], value: .[0]}) | from_entries) as $sides
+      | [.[] | select(.disabled != true and .name != "SPARE")] as $on
+      | ([$on[] | select(internal)][0] // [$on[] | select($sides[.description] == null)][0]) as $r
+      | select($r != null)
+      | $on[] | select(. != $r and $sides[.description] != null) as $m
+      | ($sides[$m.description]) as $side
+      | (if $side == "left" then [$r.x - ($m | lw), $r.y + (($r | lh) - ($m | lh)) / 2]
+         elif $side == "right" then [$r.x + ($r | lw), $r.y + (($r | lh) - ($m | lh)) / 2]
+         elif $side == "above" then [$r.x + (($r | lw) - ($m | lw)) / 2, $r.y - ($m | lh)]
+         else [$r.x + (($r | lw) - ($m | lw)) / 2, $r.y + ($r | lh)] end) as $p
+      | [$m.description, "\($p[0] | floor)x\($p[1] | floor)", ($m.scale | tostring), ($m.x | tostring), ($m.y | tostring)] | @tsv' |
+      while IFS=$'\t' read -r desc pos scale x y; do
+        [[ $pos == "${x}x$y" ]] && continue
+        hyprctl eval "hl.monitor({ output = $(lua_str "desc:$desc"), mode = $(lua_str "$(saved_mode "$desc")"), position = \"$pos\", scale = $scale })" >/dev/null
+      done
+    ;;
+  status)
+    # The side each enabled external actually sits on now, from geometry in
+    # logical pixels; "overlap" when mirrored or stacked on the laptop.
+    monitors | jq -r '
+      def internal: test("^(eDP|LVDS|DSI)-");
+      def lw: (if (.transform % 2) == 1 then .height else .width end) / .scale;
+      def lh: (if (.transform % 2) == 1 then .width else .height end) / .scale;
+      ([.[] | select((.name | internal) and .disabled != true)][0]) as $i
+      | .[] | select(((.name | internal) | not) and .disabled != true and .name != "SPARE")
+      | "POS \(.name) \(
+          if $i == null then "alone"
+          elif .x >= $i.x + ($i | lw) - 1 then "right"
+          elif .x + lw <= $i.x + 1 then "left"
+          elif .y + lh <= $i.y + 1 then "above"
+          elif .y >= $i.y + ($i | lh) - 1 then "below"
+          else "overlap" end)"'
+    ;;
+  *) usage ;;
+esac

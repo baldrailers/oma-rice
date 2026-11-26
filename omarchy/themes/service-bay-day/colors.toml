@@ -1,0 +1,41 @@
+# Service Bay Day -- Service Bay by daylight: the shop's signboard. Coverall-navy ink on
+# the pale grey of service-bay.ph's pages, the wordmark's red as the accent (dark
+# enough to read as text), signage yellow kept for fills only -- the bar, the
+# text selection and the hard shadow under every window. ANSI colours are
+# deepened for the light ground. The cyan slot carries the accent, as in every
+# theme here, so the prompt and git branch go red.
+mode = "light"
+
+accent = "#d4000a"
+selection = "#f7e332"
+muted = "#8d93a3"
+
+background = "#f4f4f1"
+dark_background = "#e8e8e4"
+darker_background = "#dbdbd6"
+lighter_background = "#ffffff"
+
+foreground = "#141b2e"
+dark_foreground = "#6b7180"
+light_foreground = "#2c3554"
+bright_foreground = "#0a0f1b"
+
+red = "#d4000a"
+yellow = "#a68c00"
+orange = "#c25400"
+green = "#18823a"
+cyan = "#d4000a"
+blue = "#2450b8"
+magenta = "#b8245e"
+brown = "#7a5a1a"
+
+bright_red = "#ff1a24"
+bright_yellow = "#c4a700"
+bright_green = "#22a04a"
+bright_cyan = "#ff1a24"
+bright_blue = "#3a66d6"
+bright_magenta = "#d63a78"
+
+# Navy ink frames; the hard yellow shadow is set in hyprland.lua.
+hyprland_active_border = "rgb(141b2e)"
+hyprland_inactive_border = "rgba(141b2e40)"

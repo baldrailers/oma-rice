@@ -1,0 +1,1 @@
+{ "id": "processes", "name": "Processes", "words": ["kill", "ps"], "preview": "always", "searchAll": false, "recent": false }

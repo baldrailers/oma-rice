@@ -1,0 +1,50 @@
+/* Service Bay Day -- pale grey page, navy text, Service Bay red accent,
+ * for GTK 3 and GTK 4/libadwaita. Copied into ~/.config/gtk-{3,4}.0/gtk.css by
+ * hooks/theme-set.d/gtk-colors. */
+
+/* libadwaita 1.6+ reads CSS variables. */
+:root {
+  --accent-bg-color: #d4000a;
+  --accent-fg-color: #ffffff;
+  --accent-color: #b30007;
+  --window-bg-color: #f4f4f1;
+  --window-fg-color: #141b2e;
+  --view-bg-color: #ffffff;
+  --view-fg-color: #141b2e;
+  --headerbar-bg-color: #e8e8e4;
+  --headerbar-fg-color: #141b2e;
+  --headerbar-backdrop-color: #f4f4f1;
+  --headerbar-shade-color: rgba(20, 27, 46, 0.25);
+  --sidebar-bg-color: #e8e8e4;
+  --sidebar-fg-color: #141b2e;
+  --sidebar-backdrop-color: #eeeeea;
+  --card-bg-color: #ffffff;
+  --card-fg-color: #141b2e;
+  --dialog-bg-color: #f4f4f1;
+  --dialog-fg-color: #141b2e;
+  --popover-bg-color: #ffffff;
+  --popover-fg-color: #141b2e;
+}
+
+/* Older libadwaita and GTK 3 (Adwaita) use named colours. */
+@define-color accent_bg_color #d4000a;
+@define-color accent_fg_color #ffffff;
+@define-color accent_color #b30007;
+@define-color window_bg_color #f4f4f1;
+@define-color window_fg_color #141b2e;
+@define-color view_bg_color #ffffff;
+@define-color view_fg_color #141b2e;
+@define-color headerbar_bg_color #e8e8e4;
+@define-color headerbar_fg_color #141b2e;
+@define-color sidebar_bg_color #e8e8e4;
+@define-color card_bg_color #ffffff;
+@define-color dialog_bg_color #f4f4f1;
+@define-color popover_bg_color #ffffff;
+
+@define-color theme_bg_color #f4f4f1;
+@define-color theme_fg_color #141b2e;
+@define-color theme_base_color #ffffff;
+@define-color theme_text_color #141b2e;
+@define-color theme_selected_bg_color #d4000a;
+@define-color theme_selected_fg_color #ffffff;
+@define-color borders #dbdbd6;

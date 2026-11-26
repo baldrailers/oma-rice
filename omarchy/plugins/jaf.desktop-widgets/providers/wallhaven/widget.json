@@ -1,0 +1,22 @@
+{
+  "id": "wallhaven",
+  "name": "Wallhaven",
+  "description": "The latest, hottest or top wallpapers on wallhaven.cc; click one to open it",
+  "size": [300, 260],
+  "order": 100,
+  "default": false,
+  "interval": 1800,
+  "command": "./wallhaven.sh",
+  "settings": [
+    { "key": "sorting", "type": "choice", "label": "Show", "default": "hot",
+      "options": [
+        { "value": "hot", "label": "Hottest" },
+        { "value": "latest", "label": "Latest" },
+        { "value": "toplist", "label": "Top this week" },
+        { "value": "random", "label": "Random" }
+      ] },
+    { "key": "count", "type": "number", "label": "How many", "min": 1, "max": 24, "step": 1, "default": 6 },
+    { "key": "columns", "type": "number", "label": "Columns", "min": 1, "max": 6, "step": 1, "default": 3 },
+    { "key": "sketchy", "type": "bool", "label": "Include sketchy", "description": "SFW only when off", "default": false }
+  ]
+}

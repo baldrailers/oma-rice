@@ -1,0 +1,40 @@
+# Hexmesh Day -- the Hexmesh board by daylight: node-navy ink on pale slate,
+# the signature lime deepened so it reads on light, aquamarine kept in the
+# border gradient. Light theme: ANSI colours are darkened so they read on paper.
+# The cyan slot carries the deep lime (the accent), so the shell prompt and git
+# branch (starship styles them cyan) light up in the theme colour.
+mode = "light"
+
+accent = "#4f8f00"
+selection = "#d8ebbd"
+muted = "#7d8aa0"
+
+background = "#f2f5f9"
+dark_background = "#e6ebf2"
+darker_background = "#dae1ea"
+lighter_background = "#cbd4e0"
+
+foreground = "#1a2332"
+dark_foreground = "#7d8aa0"
+light_foreground = "#111927"
+bright_foreground = "#000000"
+
+red = "#d42a2a"
+yellow = "#a87400"
+orange = "#c85a0c"
+green = "#4f8f00"
+cyan = "#4f8f00"
+blue = "#1f6fc4"
+magenta = "#8a3fd1"
+brown = "#7a5a12"
+
+bright_red = "#e85454"
+bright_yellow = "#c98a00"
+bright_green = "#5fa800"
+bright_cyan = "#5fa800"
+bright_blue = "#3a86d8"
+bright_magenta = "#a05fe0"
+
+# Hexmesh's brand gradient, deepened: lime running into aquamarine.
+hyprland_active_border = "rgb(5fa800) rgb(0e9c78) 45deg"
+hyprland_inactive_border = "rgba(1a233240)"
