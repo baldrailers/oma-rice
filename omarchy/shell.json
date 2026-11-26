@@ -122,11 +122,6 @@
           "island": "controls"
         },
         {
-          "id": "jaf.charge-limit",
-          "island": "controls",
-          "rail": false
-        },
-        {
           "id": "jaf.power",
           "island": "controls",
           "showPercentage": true

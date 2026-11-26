@@ -9,7 +9,7 @@
 #
 # GTK reads gtk.css at startup: running apps pick it up when relaunched.
 
-MARKER="/* omarchy-config: theme gtk.css -- managed by hooks/theme-set.d/gtk-colors */"
+MARKER="/* oma-rice: theme gtk.css -- managed by hooks/theme-set.d/gtk-colors */"
 SRC="$HOME/.local/state/omarchy/current/theme/gtk.css"
 
 for dir in "$HOME/.config/gtk-3.0" "$HOME/.config/gtk-4.0"; do

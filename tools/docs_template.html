@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>omarchy-config</title>
+<title>oma-rice</title>
 <meta name="theme-color" content="#0b0b0b">
 <!-- Page template for tools/gen_docs.py, which fills in the data and font placeholders at build time. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -186,7 +186,7 @@ footer { margin-top: 48px; font-size: 13px; color: var(--muted); }
 <body>
 <header class="bar">
   <div class="island"><button class="menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false">☰</button>
-    <button class="home" id="homeBtn" aria-label="Overview"><span id="logo"></span><span class="name">omarchy-config</span></button></div>
+    <button class="home" id="homeBtn" aria-label="Overview"><span id="logo"></span><span class="name">oma-rice</span></button></div>
   <div class="island ws" aria-hidden="true"><i></i><i class="on"></i><i></i><i></i><i></i></div>
   <div class="spacer"></div>
   <div class="island"><label for="themeSel" class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Theme</label><select id="themeSel"></select></div>
@@ -266,7 +266,7 @@ function pluginCard(p) {
 
 function pageOverview() {
   const proposed = D.themes.filter(t => t.proposed);
-  return `<h1>omarchy-config</h1><div class="prose lede">${md(D.meta.intro)}</div>
+  return `<h1>oma-rice</h1><div class="prose lede">${md(D.meta.intro)}</div>
   <div class="tiles">${[["#/themes", D.themes.length, "themes"], ["#/plugins", D.plugins.length, "plugins"], ["#/keys", D.keys.length, "keybindings"],
     ["#/scripts", D.scripts.length, "scripts & hooks"], ["#/components", D.components.length, "documented parts"], ["#/guides/" + (D.guides[0] || {}).id, D.guides.length, "guides"]]
     .map(([h, n, l]) => `<a class="win tile" href="${h}"><b>${n}</b><span>${l}</span></a>`).join("")}</div>
@@ -399,12 +399,12 @@ function render(fromSearch) {
   else if (sec === "components") html = pageComponents();
   else if (sec === "guides") html = pageGuide(arg);
   else html = notFound();
-  $("main").innerHTML = html + `<footer>Generated ${D.meta.date} from <code>omarchy-config</code> @ <code>${D.meta.commit}</code> by <code>tools/gen_docs.py</code>.</footer>`;
+  $("main").innerHTML = html + `<footer>Generated ${D.meta.date} from <code>oma-rice</code> @ <code>${D.meta.commit}</code> by <code>tools/gen_docs.py</code>.</footer>`;
   if (!fromSearch) { nav(route); window.scrollTo(0, 0); $("side").classList.remove("open"); $("menuBtn").setAttribute("aria-expanded", "false"); }
   else document.querySelectorAll("#side a").forEach(a => a.removeAttribute("aria-current"));
   const title = { "": "Overview", themes: arg ? (D.themes.find(t => t.slug === arg) || {}).title : "Themes", plugins: arg || "Plugins", keys: "Keybindings",
     scripts: "Scripts & hooks", components: "Everything", guides: (D.guides.find(g => g.id === arg) || {}).title }[sec || ""];
-  document.title = (title ? title + " · " : "") + "omarchy-config";
+  document.title = (title ? title + " · " : "") + "oma-rice";
 }
 
 document.addEventListener("click", e => {

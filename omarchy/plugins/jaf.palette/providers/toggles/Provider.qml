@@ -114,7 +114,7 @@ Item {
       "command -v jaf-pointer-toggle >/dev/null && jaf-pointer-toggle status | sed 's/^/pointer-/'; " +
       "echo \"theme $(cat \"$st/omarchy/current/theme.name\" 2>/dev/null)\"; " +
       "echo \"crt $([ -e \"$st/jaf/crt-off\" ] && echo off || echo on)\"; " +
-      "echo \"translucent $([ -e \"$st/omarchy-config/inactive-translucent\" ] && echo on || echo off)\"; " +
+      "echo \"translucent $([ -e \"$st/oma-rice/inactive-translucent\" ] && echo on || echo off)\"; " +
       "echo \"autohide $(jq -r '.bar.autoHide // false' \"$HOME/.config/omarchy/shell.json\" 2>/dev/null)\"; " +
       "echo \"rail $([ \"$(jq -r .bar.position \"$HOME/.config/omarchy/shell.json\" 2>/dev/null)\" = left ] && echo on || echo off)\""]
     stdout: StdioCollector {

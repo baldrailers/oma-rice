@@ -40,7 +40,7 @@ o.bind("SUPER + ALT + SPACE", "Omarchy menu", "omarchy-menu toggle root")
 -- Complements SUPER + BACKSPACE, which toggles just the focused window.
 -- The flag file is read by looknfeel.lua.
 o.bind("SUPER + ALT + BACKSPACE", "Toggle unfocused window transparency",
-  "f=${XDG_STATE_HOME:-$HOME/.local/state}/omarchy-config/inactive-translucent; "
+  "f=${XDG_STATE_HOME:-$HOME/.local/state}/oma-rice/inactive-translucent; "
   .. "if [ -e \"$f\" ]; then rm \"$f\"; m='Unfocused windows: opaque'; "
   .. "else mkdir -p \"${f%/*}\" && touch \"$f\"; m='Unfocused windows: translucent'; fi; "
   .. "hyprctl reload >/dev/null; omarchy-notification-send \"$m\"")

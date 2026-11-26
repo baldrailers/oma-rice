@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""omarchy-config docs: one static site documenting everything in this repo.
+"""oma-rice docs: one static site documenting everything in this repo.
 
 Everything is read from the repo at build time, so the site can't drift from it:
 

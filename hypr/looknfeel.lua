@@ -66,7 +66,7 @@
 -- While translucency is on, SUPER + BACKSPACE exempts the focused window from
 -- it (its `opaque` property), i.e. "pin this window opaque".
 local state_home = os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")
-local translucent_flag = io.open(state_home .. "/omarchy-config/inactive-translucent", "r")
+local translucent_flag = io.open(state_home .. "/oma-rice/inactive-translucent", "r")
 if translucent_flag then translucent_flag:close() end
 
 -- This file loads after the theme's hyprland.lua, so theme-specific corner

@@ -79,7 +79,6 @@ break one; open an issue if it does.
 | `omarchy/plugins/jaf.hud-bracket/` | Bracket accents framing a bar cluster |
 | `omarchy/plugins/jaf.workspaces/` (rail) | On a side rail an occupied workspace shows the icons of its apps (`railIcons`, default two; 0 keeps pips) on a small tile, accent when focused; apps without an icon (Chrome web apps, herdr) get a letter. Empty workspaces keep their pip |
 | `omarchy/plugins/jaf.sysmon/` | CPU / RAM / GPU load in the bar; click for details incl. temperatures and fans. On a side rail only `railMetrics` (default CPU and RAM) show, each a ring gauge round its glyph (accent, alert colour past the threshold; temperatures read 30-100 C) instead of a figure; the tooltip has the numbers |
-| `omarchy/plugins/jaf.charge-limit/` | Battery charge limit (UPower charge threshold). Click for a panel with the switch, charge state and battery health; right-click toggles; hidden without a capable battery |
 | `omarchy/plugins/jaf.power/` + `bin/jaf-idle-set` | Clone of `omarchy.power` (the battery widget) with a **Screensaver & lock** section in its panel: preset buttons set `idle.screensaver` / `idle.lock` in `shell.json` (through `jaf-idle-set`, which also works from a terminal), with a warning when the lock would come before the screensaver. IPC stays `omarchy.power`, so the stock keybindings still open it |
 | `omarchy/plugins/jaf.indicators/` | Clone of `omarchy.indicators` (same icon row: recording, reminders, night light, DND, stay awake, dictation). Left click opens a quick-settings panel with switches and actions; right click on an icon is its quick action. The bar shows one cog (`indicators/QuickSettings.qml`) that opens the panel; the other icons appear beside it only while on, and no longer slide out on hover (`"alwaysShow": true` brings the full row back). The panel also has the pointing-device switches (see `bin/jaf-pointer-toggle`). Night light, DND and stay awake go through Omarchy's public commands (`omarchy toggle ...`, `omarchy-shell notifications ...`): Omarchy only gives an indicators clone its service objects under the stock bar, and this bar is `jaf.bar` |
 | `omarchy/plugins/jaf.bar/` | Clone of `omarchy.bar` that floats modules on island pills: entries sharing an `"island"` name in shell.json share a pill (`"islands": false` for the flat bar). Pill look per theme via `islands.style`. A pet hamster (`hamster/`) lives in the empty stretches between islands and burrows from gap to gap (`"hamster": false` to turn it off). `"fused"` joins it to `jaf.frame`: `true` always, `"rail"` only as a side rail (the default; a top bar keeps floating islands and no desktop frame), `false` never; the frame follows the same rule. `"background"` is `opaque`, `glassy` (see-through by `"glassOpacity"`, default 0.35, blurred by Hyprland through Omarchy's bar-glassy toggle; the frame, drawers and joints wear the same glass) or `none`, as upstream `omarchy bar background`. On a fused side rail the centre section sits in the gap between the end sections, entries with `"rail": false` stay off the rail (weather, keyboard layout, Omagen, Tailscale, charge limit and display: the dashboard and panels cover them), and open panels (Wi-Fi, audio, …) get a **joint**: a neck in the bar colour from the bar into the panel's card, tucked under its corners, with inward-curving corners where it leaves the bar (panels report their card through `notePopoutCard`, as in upstream `omarchy.bar`), and tooltips become **rail popouts**: they slide out of the rail in the bar colour with inward-curving joins (after Caelestia), so the rail can stay icons-only while hover shows the text. Re-clone + reapply after Omarchy bar updates |
@@ -157,7 +156,7 @@ Note: `omarchy-hook` runs every file in a `hooks/*.d` directory except
 a plain `.bak` would run after the real hook and undo it. Plugins have the same
 problem in another form: the shell loads every directory under `plugins/`, so a
 backup left there runs alongside the real plugin. Plugin backups therefore go to
-`~/.local/state/omarchy-config/backups/plugins/` instead, and theme backups
+`~/.local/state/oma-rice/backups/plugins/` instead, and theme backups
 (which the theme picker would list) to `.../backups/themes/`.
 
 ## Tuning: rice.json, shell.json and jaf-rice
@@ -428,7 +427,7 @@ by tapping both Shifts (`shift:both_capslock_cancel`).
 `hypr/looknfeel.lua` — windows are **opaque by default**, focused or not.
 `SUPER+ALT+BACKSPACE` (or "Translucent unfocused windows" in the palette's
 toggles) switches unfocused windows to `0.70` opacity and back; the choice is a
-per-machine flag file, `~/.local/state/omarchy-config/inactive-translucent`,
+per-machine flag file, `~/.local/state/oma-rice/inactive-translucent`,
 not part of the repo. While translucency is on, `SUPER+BACKSPACE` flips the
 focused window's `opaque` property, which exempts it from fading when it loses
 focus ("pin this window opaque"). `fullscreen_opacity` stays `1.0`.

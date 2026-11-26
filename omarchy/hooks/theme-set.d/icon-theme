@@ -12,7 +12,7 @@
 #
 # $1 is the theme slug, as passed by omarchy-hook theme-set.
 
-STATE="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy-config/shell-icon-theme"
+STATE="${XDG_STATE_HOME:-$HOME/.local/state}/oma-rice/shell-icon-theme"
 
 # Tela-circle-orange-dark -> Tela-circle, Yaru-purple -> Yaru
 icon_family() {
