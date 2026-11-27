@@ -30,6 +30,9 @@ BorderSurface {
   // Cut-corner card (top-left and bottom-right at 45 degrees), drawn as a
   // polygon behind the content instead of the rounded BorderSurface fill.
   property bool chamfer: false
+  // On zen's attached toast sheet (Service.qml): no border of its own and a
+  // light wash on the sheet's colour, like the dashboard's inner cards.
+  property bool inSheet: false
   readonly property real chamferCut: Style.space(12)
   readonly property real chamferStroke: Math.max(1, Style.space(2))
 
@@ -80,13 +83,13 @@ BorderSurface {
   // Add vertical border insets so mainColumn (inset by border on top/left/right)
   // doesn't push content under the bottom edge.
   implicitHeight: mainColumn.implicitHeight + borderTop + borderBottom
-  radius: chamfer ? 0 : cornerRadius
-  color: chamfer ? "transparent" : Color.notifications.background
-  borderSpec: chamfer ? Border.none() : cardBorderSpec
+  radius: inSheet ? Math.round(cornerRadius * 0.7) : (chamfer ? 0 : cornerRadius)
+  color: inSheet ? Qt.alpha(Color.bar.text, 0.07) : (chamfer ? "transparent" : Color.notifications.background)
+  borderSpec: inSheet || chamfer ? Border.none() : cardBorderSpec
   clip: true
 
   Shape {
-    visible: root.chamfer
+    visible: root.chamfer && !root.inSheet
     anchors.fill: parent
     z: -1
     preferredRendererType: Shape.CurveRenderer

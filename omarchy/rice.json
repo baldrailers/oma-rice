@@ -13,5 +13,8 @@
   },
   "bar": {
     "position": "top"
+  },
+  "zen": {
+    "all": true
   }
 }

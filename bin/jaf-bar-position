@@ -33,4 +33,13 @@ esac
 
 [[ $target == "$current" ]] && exit 0
 omarchy bar position "$target" >/dev/null
-omarchy-notification-send "Bar: $target" 2>/dev/null || true
+# Say it with jaf.frame's centred card (as SUPER + Z does): an arrow at the
+# new edge. A plain toast if the shell isn't answering.
+case $target in
+  top) glyph=$'\U000F005D' label="Top" ;;           # md-arrow-up
+  right) glyph=$'\U000F0054' label="Right rail" ;;   # md-arrow-right
+  bottom) glyph=$'\U000F0045' label="Bottom" ;;     # md-arrow-down
+  left) glyph=$'\U000F004D' label="Left rail" ;;     # md-arrow-left
+esac
+omarchy-shell jaf.frame osd "$glyph" "Bar" "$label" >/dev/null 2>&1 \
+  || omarchy-notification-send "Bar: $target" 2>/dev/null || true

@@ -21,7 +21,8 @@ import qs.Commons as Commons
 // shell.json:  { "id": "jaf.frame", "width": 6 }  (optional "radius": N, and
 // the drawer settings: "dashboard"/"session" false turns one off,
 // "hoverDelay"/"closeDelay" ms, "hotCorner" px, "topSpan" 0.1-1 of the top
-// edge, "dashboardWidth" px)
+// edge, "edgeSpan" the same for the other edges, "dashboardWidth" px, and
+// "zones" / "zoneCommands": what each edge and corner does, see below)
 // The inside corners follow the theme's window rounding (Style.cornerRadius,
 // which mirrors Hyprland's decoration:rounding), so square themes get a
 // square frame; "radius" overrides that.
@@ -67,7 +68,104 @@ Item {
   readonly property int closeDelay: num(config.closeDelay, 350, 0, 5000)
   readonly property int hotCorner: num(config.hotCorner, 14, 2, 80)
   readonly property real topSpan: { var n = Number(config.topSpan); return isFinite(n) && n >= 0.1 && n <= 1 ? n : 0.5 }
+  readonly property real edgeSpan: { var n = Number(config.edgeSpan); return isFinite(n) && n >= 0.1 && n <= 1 ? n : 0.5 }
+
+  // ---- hot edges and corners ----
+  // "zones": { "<zone>": "<action>" } for the four edges and four corners
+  // ("zenZones" overrides them on a zen screen, where the bar's edge peeks
+  // the folded-away bar by default: "bar").
+  // A zone left out keeps its default (the dashboard on the top edge, the
+  // session drawer in the bottom-right corner); "none" switches one off.
+  // Drawers open in their own place whichever zone calls them; the other
+  // actions run once per visit. "command" runs zoneCommands.<zone>.
+  // jaf-rice's "Edges & corners" section edits all of this.
+  readonly property var zoneIds: ["top", "bottom", "left", "right", "top-left", "top-right", "bottom-left", "bottom-right"]
+  readonly property var zoneDefaults: ({ "top": "dashboard", "bottom-right": "session" })
+  readonly property var actionCommands: ({
+    "palette": "omarchy-shell shell toggle jaf.palette '{}'",
+    "quick-settings": "omarchy-shell jaf.indicators toggle",
+    "power": "omarchy-shell omarchy.power toggle",
+    "system-menu": "omarchy-menu toggle system",
+    "apps": "omarchy-shell omarchy.dock apps",
+    "widgets": "omarchy-shell jaf.widgets toggleShown",
+    "lock": "omarchy-system-lock"
+  })
+  readonly property var zoneMap: config.zones && typeof config.zones === "object" ? config.zones : ({})
+  // On a zen screen (see below) "zenZones" goes over "zones": by default the
+  // bar's own edge peeks the folded-away bar ("bar").
+  readonly property var zenZoneDefaults: { var d = {}; d[barPosition] = "bar"; return d }
+  readonly property var zenZoneMap: config.zenZones && typeof config.zenZones === "object" ? config.zenZones : ({})
+  readonly property var zoneCommands: config.zoneCommands && typeof config.zoneCommands === "object" ? config.zoneCommands : ({})
+  function zoneAction(zone, screen) {
+    var a = zoneMap[zone] !== undefined ? String(zoneMap[zone]) : (zoneDefaults[zone] || "")
+    if (screen && zenActive(screen)) {
+      // "auto" (or nothing set): the bar's edge peeks the bar, the rest as outside zen.
+      if (zenZoneMap[zone] !== undefined && String(zenZoneMap[zone]) !== "auto") a = String(zenZoneMap[zone])
+      else if (zenZoneDefaults[zone] !== undefined) a = zenZoneDefaults[zone]
+    }
+    if (a === "bar") return screen && zenActive(screen) ? a : ""
+    // "bar-dashboard" peeks the bar first only where the bar is folded away.
+    if (a === "bar-dashboard") return !dashboardOn ? "" : (screen && zenActive(screen) ? a : "dashboard")
+    if (a === "dashboard") return dashboardOn ? a : ""
+    if (a === "session") return sessionOn ? a : ""
+    if (a === "command") return String(zoneCommands[zone] || "").trim() !== "" ? a : ""
+    if (isDrawer(a) || a === "glance") return a
+    return actionCommands[a] ? a : ""
+  }
+  readonly property var drawerNames: ["dashboard", "session", "overview", "notifications", "apps"]
+  function isDrawer(action) { return drawerNames.indexOf(action) !== -1 }
+  // Shell panels that hang off a bar button: on a zen screen the bar is
+  // folded away, so it peeks first and the panel has something to hang from.
+  readonly property var barPanels: ["quick-settings", "power"]
+  function screenNamed(name) {
+    var all = Quickshell.screens
+    for (var i = 0; i < all.length; i++) if (all[i].name === name) return all[i]
+    return null
+  }
+  function triggerZone(zone, screenName) {
+    var a = zoneAction(zone, screenNamed(screenName))
+    if (isDrawer(a)) { openDrawer(a, screenName, false, zone); return }
+    if (a === "bar") { peekBar(screenName); return }
+    if (a === "bar-dashboard") {
+      // Bar first; still resting on the edge a beat later, it gives way to
+      // the dashboard.
+      peekBar(screenName)
+      barThenDash.screenName = screenName
+      barThenDash.zone = zone
+      barThenDash.restart()
+      return
+    }
+    if (a === "glance") { Quickshell.execDetached(["omarchy-shell", "jaf.widgets", "glance", screenName]); return }
+    var cmd = a === "command" ? String(zoneCommands[zone]) : actionCommands[a]
+    if (!cmd) return
+    var scr = screenNamed(screenName)
+    if (barPanels.indexOf(a) !== -1 && scr && zenActive(scr))
+      cmd = "omarchy-shell omarchy.bar zenPeek " + screenName + "; sleep 0.15; " + cmd
+    Quickshell.execDetached(["sh", "-c", cmd])
+  }
+  function peekBar(screenName) {
+    Quickshell.execDetached(["omarchy-shell", "omarchy.bar", "zenPeek", String(screenName)])
+  }
+  Timer {
+    id: barThenDash
+    property string screenName: ""
+    property string zone: ""
+    interval: 700
+    onTriggered: {
+      if (root.sensorHover !== "dashboard") return
+      Quickshell.execDetached(["omarchy-shell", "omarchy.bar", "zenPeek", ""])
+      root.openDrawer("dashboard", screenName, false, zone)
+    }
+  }
   readonly property int dashboardWidth: num(config.dashboardWidth, 880, 400, 2400)
+  // A border in the theme's accent round the free area, drawn where the frame
+  // or zen is showing, which follows an open drawer out and round it so the
+  // drawer reads as part of the screen ("outline": false turns it off).
+  property var toastRects: ({})   // screen name -> {x, y, w, h} of the zen toast sheet
+  readonly property bool outline: config.outline !== false
+  readonly property int outlineWidth: num(config.outlineWidth, 4, 1, 12)
+  // A soft glow round it, in the same accent ("outlineGlow": false for none).
+  readonly property bool outlineGlow: config.outlineGlow !== false
   readonly property int radius: config.radius === undefined ? Math.max(0, Commons.Style.cornerRadius) : num(config.radius, 10, 0, 60)
   // The bar's own background rule (see jaf.bar): glassy makes the frame as
   // see-through as the bar, and Hyprland blurs behind both (looknfeel.lua's
@@ -125,7 +223,63 @@ Item {
     return picked
   }
   function barShownOn(screen) {
-    return !barHidden && barScreenNames.indexOf(screen.name) !== -1
+    return !barHidden && barScreenNames.indexOf(screen.name) !== -1 && !zenActive(screen)
+  }
+
+  // ---- zen (hypr/zen.lua) ----
+  // A zen workspace that has an app takes the whole screen: no frame strips or
+  // corners, and the bar folded away (jaf.bar reads the same file), so every
+  // edge is free for a zone. With no app it's a home screen and nothing hides.
+  property var zenWorkspaces: []   // switched on (zen.lua's "workspaces")
+  property var zenOff: []          // switched off while zen is everywhere
+  property bool zenAll: false      // rice.json zen.all, copied by zen.lua
+  property var zenAuto: []         // zen because a listed app (zen.apps) is on it
+  // Same rule as hypr/zen.lua's is_zen: never special workspaces or the spare.
+  function zenName(name) {
+    name = String(name)
+    if (name === "" || name.indexOf("special") === 0 || name === "spare" || name === "name:spare") return false
+    if (zenOff.indexOf(name) !== -1) return false
+    return zenAll || zenWorkspaces.indexOf(name) !== -1 || zenAuto.indexOf(name) !== -1
+  }
+  // The Hyprland monitor for a screen, by connector name. Not monitorFor(): it
+  // can resolve to null for a screen that just appeared (laptop <-> Dell, a
+  // resume) and the binding never asks again; this one re-runs whenever the
+  // monitor list or a monitor's active workspace changes.
+  function zenMonitorOf(screen) {
+    var name = screen && screen.name ? String(screen.name) : ""
+    var list = Hyprland.monitors.values
+    for (var i = 0; i < list.length; i++) if (list[i].name === name) return list[i]
+    return null
+  }
+  // The state file is replaced on every save; if its watch ever goes quiet,
+  // a workspace switch reads it again anyway.
+  Connections {
+    target: Hyprland
+    function onRawEvent(event) {
+      if (event.name === "workspacev2" || event.name === "focusedmonv2" || event.name === "monitoraddedv2") zenFile.reload()
+    }
+  }
+  FileView {
+    id: zenFile
+    path: Quickshell.env("HOME") + "/.local/state/jaf/zen.json"
+    watchChanges: true
+    printErrors: false
+    onFileChanged: reload()
+    onLoaded: {
+      try {
+        var z = JSON.parse(text()) || {}
+        root.zenWorkspaces = Array.isArray(z.workspaces) ? z.workspaces.map(String) : []
+        root.zenOff = Array.isArray(z.off) ? z.off.map(String) : []
+        root.zenAll = z.all === true
+        root.zenAuto = Array.isArray(z.auto) ? z.auto.map(String) : []
+      } catch (e) { /* mid-write: keep the last good list */ }
+    }
+    onLoadFailed: { root.zenWorkspaces = []; root.zenOff = []; root.zenAll = false; root.zenAuto = [] }
+  }
+  function zenActive(screen) {
+    var mon = zenMonitorOf(screen)
+    var ws = mon ? mon.activeWorkspace : null
+    return !!ws && zenName(ws.name) && ws.toplevels.values.length > 0
   }
 
   // ---- drawers (Drawers.qml) ----
@@ -133,6 +287,8 @@ Item {
   // IPC: it holds the keyboard and stays until Esc or a click outside.
   property string drawer: ""
   property string drawerScreen: ""
+  // The hot zone that opened the drawer ("" from a key: its usual place).
+  property string drawerZone: ""
   property string sensorHover: ""   // the drawer whose edge sensor has the pointer
   property bool drawerPinned: false
 
@@ -140,10 +296,11 @@ Item {
     var mon = Hyprland.focusedMonitor
     return mon ? mon.name : (Quickshell.screens.length ? Quickshell.screens[0].name : "")
   }
-  function openDrawer(name, screenName, pinned) {
+  function openDrawer(name, screenName, pinned, zone) {
     if ((name === "dashboard" && !dashboardOn) || (name === "session" && !sessionOn)) return
     // A hover never takes over a drawer someone pinned.
     if (!pinned && root.drawerPinned && root.drawer !== "") return
+    root.drawerZone = zone || ""
     root.drawerScreen = screenName || focusedScreenName()
     root.drawerPinned = !!pinned
     root.drawer = name
@@ -162,6 +319,45 @@ Item {
     function toggle(name: string): void { root.toggleDrawer(String(name)) }
     function open(name: string): void { root.openDrawer(String(name), root.focusedScreenName(), true) }
     function close(): void { root.closeDrawer() }
+    // jaf.notifications' toast sheet in zen, for the outline to wrap:
+    // JSON {x, y, w, h} in screen coordinates, or "" when it's gone.
+    function toastRect(screen: string, rect: string): void {
+      var next = Object.assign({}, root.toastRects)
+      try { next[String(screen)] = rect ? JSON.parse(rect) : null } catch (e) { next[String(screen)] = null }
+      root.toastRects = next
+    }
+    // A big card in the middle of the focused screen that fades out by
+    // itself: `omarchy-shell jaf.frame osd <glyph> <title> <subtitle>`
+    // (bin/jaf-zen uses it for SUPER + Z).
+    function osd(glyph: string, title: string, subtitle: string): void { root.showOsd(glyph, title, subtitle) }
+    // Do what a hot edge or corner does, from a key: `omarchy-shell jaf.frame zone top-left`.
+    // Drawers open pinned, as from their own keys.
+    function zone(name: string): void {
+      var a = root.zoneAction(String(name), root.screenNamed(root.focusedScreenName()))
+      if (root.isDrawer(a)) {
+        // Pinned, at that zone; the same key again closes it.
+        if (root.drawer === a && root.drawerScreen === root.focusedScreenName()) root.closeDrawer()
+        else root.openDrawer(a, root.focusedScreenName(), true, String(name))
+      } else root.triggerZone(String(name), root.focusedScreenName())
+    }
+  }
+
+  // ---- centred on-screen display ----
+  property string osdGlyph: ""
+  property string osdTitle: ""
+  property string osdSubtitle: ""
+  property string osdScreen: ""
+  property bool osdOn: false
+  property int osdSerial: 0
+  Timer { id: osdTimer; interval: 1400; onTriggered: root.osdOn = false }
+  function showOsd(glyph, title, subtitle) {
+    root.osdGlyph = String(glyph || "")
+    root.osdTitle = String(title || "")
+    root.osdSubtitle = String(subtitle || "")
+    root.osdScreen = focusedScreenName()
+    root.osdSerial++
+    root.osdOn = true
+    osdTimer.restart()
   }
 
   // World clocks: jaf.clock's own list in the bar layout, so there is one
@@ -206,14 +402,37 @@ Item {
     return Qt.formatTime(d, "HH:mm")
   }
 
-  // Weather (omarchy-weather-status, a wttr.in call) at most every ten
-  // minutes, and only while the dashboard is open.
-  property string weather: ""
+  // Weather at most every ten minutes, and only while the dashboard is open:
+  // wttr.in's JSON for Omarchy's own place (omarchy-weather-location, as
+  // omarchy-weather-status uses), boiled down to what the card shows.
+  property var weatherData: null       // {place, temp, feels, hum, wind, desc, code, days: [{date, max, min, code, rain}]}
   property real weatherAt: 0
   Process {
     id: weatherProc
-    command: ["omarchy-weather-status"]
-    stdout: StdioCollector { onStreamFinished: { var t = text.trim(); if (t) root.weather = t.replace(/\s+·\s+/g, "\n") } }
+    command: ["bash", "-c",
+      'place=$(omarchy-weather-location 2>/dev/null); [[ -n $place ]] || exit 1; ' +
+      'q=$(jq -rn --arg p "$place" \'$p | @uri\'); ' +
+      'curl -fsS --max-time 6 "https://wttr.in/${q}?format=j1" | jq -c --arg place "${place^}" \'' +
+      '{place: $place, temp: .current_condition[0].temp_C, feels: .current_condition[0].FeelsLikeC, ' +
+      'hum: .current_condition[0].humidity, wind: .current_condition[0].windspeedKmph, ' +
+      'desc: (.current_condition[0].weatherDesc[0].value | gsub("^\\\\s+|\\\\s+$"; "")), code: .current_condition[0].weatherCode, ' +
+      'days: [.weather[] | {date, max: .maxtempC, min: .mintempC, code: .hourly[4].weatherCode, ' +
+      'rain: ([.hourly[].chanceofrain | tonumber] | max)}]}\'']
+    stdout: StdioCollector {
+      onStreamFinished: { try { var w = JSON.parse(text); if (w && w.temp !== undefined) root.weatherData = w } catch (e) {} }
+    }
+  }
+  // wttr.in weather codes to Nerd Font weather glyphs (day/night for clear).
+  function weatherGlyph(code, night) {
+    var c = Number(code)
+    if (c === 113) return night ? "󰖔" : "󰖙"
+    if (c === 116) return night ? "󰼱" : "󰖕"
+    if (c === 119 || c === 122) return "󰖐"
+    if ([143, 248, 260].indexOf(c) !== -1) return "󰖑"
+    if ([200, 386, 389, 392, 395].indexOf(c) !== -1) return "󰖓"
+    if ([179, 227, 230, 323, 326, 329, 332, 335, 338, 368, 371, 374, 377, 350, 362, 365, 317, 320].indexOf(c) !== -1) return "󰖘"
+    if (c >= 176) return "󰖗"
+    return "󰖐"
   }
   // System readouts for the dashboard, sampled once a second while it's open
   // (one short sh run; nothing runs while it's closed).
@@ -371,7 +590,7 @@ Item {
             required property string modelData
             readonly property string side: modelData
             Loader {
-              active: root.frameOn && !(perScreen.hasBar && root.barPosition === side)
+              active: root.frameOn && !(perScreen.hasBar && root.barPosition === side) && !root.zenActive(perScreen.modelData)
               sourceComponent: Strip { screen: perScreen.modelData; side: parent.side }
             }
           }
@@ -382,12 +601,14 @@ Item {
           frame: root
         }
 
+        Osd { target: perScreen.modelData }
+
         Repeater {
           model: ["top-left", "top-right", "bottom-left", "bottom-right"]
           delegate: Item {
             required property string modelData
             Loader {
-              active: root.frameOn && root.radius > 0
+              active: root.frameOn && root.radius > 0 && !root.zenActive(perScreen.modelData)
               sourceComponent: Corner { screen: perScreen.modelData; corner: modelData }
             }
           }
@@ -452,6 +673,69 @@ Item {
         PathLine { x: root.radius; y: 0 }
         PathArc { x: 0; y: root.radius; radiusX: root.radius; radiusY: root.radius; direction: PathArc.Counterclockwise }
         PathLine { x: 0; y: 0 }
+      }
+    }
+  }
+
+  // The OSD card: no anchors, so the compositor centres the surface; click-
+  // through and keyboard-free, fading in and out.
+  component Osd: PanelWindow {
+    id: osdWindow
+    property var target: null
+    readonly property bool here: root.osdOn && target !== null && root.osdScreen === String(target.name)
+    screen: target
+    visible: card.opacity > 0.01
+    implicitWidth: card.width
+    implicitHeight: card.height
+    exclusionMode: ExclusionMode.Ignore
+    color: "transparent"
+    surfaceFormat.opaque: false
+    mask: Region {}
+    WlrLayershell.namespace: "jaf-osd"
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
+    Rectangle {
+      id: card
+      width: Math.max(300, column.implicitWidth + 64)
+      height: column.implicitHeight + 48
+      radius: Math.max(0, Commons.Style.cornerRadius) * 2
+      color: Qt.alpha(Commons.Color.background, 0.94)
+      border.width: 2
+      border.color: Qt.alpha(Commons.Color.accent, 0.6)
+      opacity: osdWindow.here ? 1 : 0
+      scale: osdWindow.here ? 1 : 0.94
+      Behavior on opacity { NumberAnimation { duration: osdWindow.here ? 120 : 260; easing.type: Easing.OutCubic } }
+      Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+
+      Column {
+        id: column
+        anchors.centerIn: parent
+        spacing: 6
+        Text {
+          anchors.horizontalCenter: parent.horizontalCenter
+          visible: text !== ""
+          text: root.osdGlyph
+          color: Commons.Color.accent
+          font.family: Commons.Style.font.family
+          font.pixelSize: Commons.Style.font.displayLarge * 1.6
+        }
+        Text {
+          anchors.horizontalCenter: parent.horizontalCenter
+          text: root.osdTitle
+          color: Commons.Color.foreground
+          font.family: Commons.Style.font.family
+          font.pixelSize: Commons.Style.font.displayLarge
+          font.bold: true
+        }
+        Text {
+          anchors.horizontalCenter: parent.horizontalCenter
+          visible: text !== ""
+          text: root.osdSubtitle
+          color: Qt.alpha(Commons.Color.foreground, 0.65)
+          font.family: Commons.Style.font.family
+          font.pixelSize: Commons.Style.font.title
+        }
       }
     }
   }

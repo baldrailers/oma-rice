@@ -138,6 +138,55 @@ Item {
   property var config: ({})
   readonly property string popupMonitor: String(config.monitor || "all")
   readonly property string popupPosition: String(config.position || "top-right")
+
+  // ---- zen (hypr/zen.lua) ----
+  // On a zen screen that has an app the toasts don't float: they sit on a
+  // sheet attached to the top-right corner, in the frame's colour, and
+  // jaf.frame's outline wraps it (its rectangle goes over by IPC).
+  property var zenWorkspaces: []
+  property var zenOff: []
+  property bool zenAll: false
+  property var zenAuto: []
+  function zenName(name) {
+    name = String(name)
+    if (name === "" || name.indexOf("special") === 0 || name === "spare" || name === "name:spare") return false
+    if (zenOff.indexOf(name) !== -1) return false
+    return zenAll || zenWorkspaces.indexOf(name) !== -1 || zenAuto.indexOf(name) !== -1
+  }
+  function zenMonitorOf(screen) {
+    var name = screen && screen.name ? String(screen.name) : ""
+    var list = Hyprland.monitors.values
+    for (var i = 0; i < list.length; i++) if (list[i].name === name) return list[i]
+    return null
+  }
+  function zenHere(screen) {
+    var mon = zenMonitorOf(screen)
+    var ws = mon ? mon.activeWorkspace : null
+    return !!ws && zenName(ws.name) && ws.toplevels.values.length > 0
+  }
+  Connections {
+    target: Hyprland
+    function onRawEvent(event) {
+      if (event.name === "workspacev2" || event.name === "focusedmonv2" || event.name === "monitoraddedv2") zenFile.reload()
+    }
+  }
+  FileView {
+    id: zenFile
+    path: Quickshell.env("HOME") + "/.local/state/jaf/zen.json"
+    watchChanges: true
+    printErrors: false
+    onFileChanged: reload()
+    onLoaded: {
+      try {
+        var z = JSON.parse(text()) || {}
+        service.zenWorkspaces = Array.isArray(z.workspaces) ? z.workspaces.map(String) : []
+        service.zenOff = Array.isArray(z.off) ? z.off.map(String) : []
+        service.zenAll = z.all === true
+        service.zenAuto = Array.isArray(z.auto) ? z.auto.map(String) : []
+      } catch (e) {}
+    }
+    onLoadFailed: { service.zenWorkspaces = []; service.zenOff = []; service.zenAll = false; service.zenAuto = [] }
+  }
   readonly property var popupOffset: config.offset || ({})
 
   FileView {
@@ -1034,6 +1083,10 @@ Item {
       exclusionMode: ExclusionMode.Ignore
       color: "transparent"
 
+      // Zen: attached to the top-right corner on a sheet (see above).
+      readonly property bool attached: service.zenHere(modelData)
+      readonly property int sheetPad: 10
+      readonly property int sheetRound: Math.max(0, Style.cornerRadius)
       readonly property var popupPlacement: NotificationLogic.popupPlacement(
         service.barPosition, service.barClearance, Style.gapsOut, service.popupPosition, service.popupOffset)
       readonly property int popupAlign: popupPlacement.center ? Qt.AlignHCenter
@@ -1047,7 +1100,31 @@ Item {
 
       // Keep the surface click-through except over the toast column, so the
       // rest of the (invisible) full-screen overlay never eats input.
-      mask: Region { item: popupColumn }
+      mask: Region { item: popupWindow.attached ? sheet : popupColumn }
+
+      // The sheet the toasts sit on in zen: flush in the corner, square
+      // where it meets the screen, its free corner rounded like a drawer.
+      Rectangle {
+        id: sheet
+        visible: popupWindow.attached && popupModel.count > 0
+        x: popupColumn.x - popupWindow.sheetPad
+        y: 0
+        width: parent.width - x
+        height: popupColumn.y + popupColumn.height + popupWindow.sheetPad
+        color: Color.bar.background
+        bottomLeftRadius: popupWindow.sheetRound
+        onXChanged: sheetSync.restart()
+        onHeightChanged: sheetSync.restart()
+        onVisibleChanged: sheetSync.restart()
+      }
+      // Tell jaf.frame where the sheet is, so its outline wraps it.
+      Timer {
+        id: sheetSync
+        interval: 40
+        onTriggered: Quickshell.execDetached(["omarchy-shell", "jaf.frame", "toastRect", popupWindow.modelData.name,
+          sheet.visible ? JSON.stringify({ x: sheet.x, y: 0, w: sheet.width, h: sheet.height }) : ""])
+      }
+      onAttachedChanged: sheetSync.restart()
 
       ColumnLayout {
         id: popupColumn
@@ -1055,9 +1132,11 @@ Item {
         // the shell runs, and an anchor switched off by a binding stays
         // attached, stretching the column between both edges.
         readonly property var place: popupWindow.popupPlacement
-        x: place.center ? Math.round((parent.width - width) / 2)
+        x: popupWindow.attached ? parent.width - width - popupWindow.sheetPad
+          : place.center ? Math.round((parent.width - width) / 2)
           : place.anchors.left ? place.margins.left : parent.width - width - place.margins.right
-        y: place.anchors.bottom ? parent.height - height - place.margins.bottom : place.margins.top
+        y: popupWindow.attached ? popupWindow.sheetPad
+          : place.anchors.bottom ? parent.height - height - place.margins.bottom : place.margins.top
         spacing: Style.space(8)
 
         Repeater {
@@ -1125,6 +1204,7 @@ Item {
               timestamp: cardSlot.timestamp
               cornerRadius: service.cornerRadius
               chamfer: service.cardChamfer
+              inSheet: popupWindow.attached
               fontFamily: service.shell && service.shell.bar ? service.shell.bar.fontFamily : ""
               glyph: cardSlot.glyph
 

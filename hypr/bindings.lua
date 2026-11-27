@@ -77,6 +77,12 @@ o.bind("SUPER + CTRL + ALT + SPACE", "Move bar to next edge", "jaf-bar-position 
 o.bind("SUPER + ALT + D", "Dashboard", "omarchy-shell jaf.frame toggle dashboard")
 o.bind("SUPER + CTRL + ESCAPE", "Session drawer", "omarchy-shell jaf.frame toggle session")
 
+-- Zen mode (hypr/zen.lua, bin/jaf-zen): one app at a time, edge to edge, the
+-- bar and frame folded away until a hot edge or corner calls them. SUPER + Z
+-- everywhere on this machine; SUPER + SHIFT + Z just this workspace.
+o.bind("SUPER + Z", "Zen mode", "jaf-zen")
+o.bind("SUPER + SHIFT + Z", "Zen mode for this workspace", "jaf-zen here")
+
 -- jaf-rice: the look's tunables and the palette's settings (a GTK app,
 -- ~/Work/jaf-rice). Floats, centred, so the desktop it changes stays in view.
 o.bind("SUPER + ALT + R", "Rice settings", "omarchy-launch-or-focus dev.jaf.Rice jaf-rice")

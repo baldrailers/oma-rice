@@ -35,6 +35,8 @@ require("hypr.input")
 require("hypr.bindings")
 require("hypr.quake")
 require("hypr.looknfeel")
+-- Zen mode (SUPER + Z): one app at a time, edge to edge, per workspace.
+require("hypr.zen")
 require("hypr.autostart")
 
 -- Toggle config flags dynamically.

@@ -2,6 +2,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
+import Quickshell.Services.UPower
 import QtQuick
 import QtQuick.Shapes
 import QtQuick.Layouts
@@ -833,6 +834,7 @@ Item {
     }
     islands = config.islands !== false
     fusedSetting = config.fused === undefined ? "rail" : config.fused
+    zenAmbient = config.zenAmbient !== false
     hamster = config.hamster !== false
     var monitors = Array.isArray(config.monitors) ? config.monitors : []
     if (JSON.stringify(monitors) !== JSON.stringify(barMonitors)) barMonitors = monitors
@@ -1443,6 +1445,81 @@ Item {
     onLoadFailed: root.islandStyle = "soft"
   }
 
+  // Zen mode (hypr/zen.lua): on a zen workspace that has an app, this screen's
+  // bar folds away (parked, and never reserving space) until jaf.frame's top
+  // edge asks for a peek; with no app the workspace is a home screen and the
+  // bar stays. The zen workspaces come from zen.lua's state file.
+  property var zenWorkspaces: []   // switched on (zen.lua's "workspaces")
+  property var zenOff: []          // switched off while zen is everywhere
+  property bool zenAll: false      // rice.json zen.all, copied by zen.lua
+  property var zenAuto: []         // zen because a listed app (zen.apps) is on it
+  // Same rule as hypr/zen.lua's is_zen: never special workspaces or the spare.
+  function zenName(name) {
+    name = String(name)
+    if (name === "" || name.indexOf("special") === 0 || name === "spare" || name === "name:spare") return false
+    if (zenOff.indexOf(name) !== -1) return false
+    return zenAll || zenWorkspaces.indexOf(name) !== -1 || zenAuto.indexOf(name) !== -1
+  }
+  // The Hyprland monitor for a screen, by connector name. Not monitorFor(): it
+  // can resolve to null for a screen that just appeared (laptop <-> Dell, a
+  // resume) and the binding never asks again; this one re-runs whenever the
+  // monitor list or a monitor's active workspace changes.
+  function zenMonitorOf(screen) {
+    var name = screen && screen.name ? String(screen.name) : ""
+    var list = Hyprland.monitors.values
+    for (var i = 0; i < list.length; i++) if (list[i].name === name) return list[i]
+    return null
+  }
+  // The state file is replaced on every save; if its watch ever goes quiet,
+  // a workspace switch reads it again anyway.
+  Connections {
+    target: Hyprland
+    function onRawEvent(event) {
+      if (event.name === "workspacev2" || event.name === "focusedmonv2" || event.name === "monitoraddedv2") zenFile.reload()
+    }
+  }
+  FileView {
+    id: zenFile
+    path: root.home + "/.local/state/jaf/zen.json"
+    watchChanges: true
+    printErrors: false
+    onFileChanged: reload()
+    onLoaded: {
+      try {
+        var z = JSON.parse(text()) || {}
+        root.zenWorkspaces = Array.isArray(z.workspaces) ? z.workspaces.map(String) : []
+        root.zenOff = Array.isArray(z.off) ? z.off.map(String) : []
+        root.zenAll = z.all === true
+        root.zenAuto = Array.isArray(z.auto) ? z.auto.map(String) : []
+      } catch (e) { /* mid-write: keep the last good list */ }
+    }
+    onLoadFailed: { root.zenWorkspaces = []; root.zenOff = []; root.zenAll = false; root.zenAuto = [] }
+  }
+  function zenWorkspaceOf(screen) {
+    var mon = zenMonitorOf(screen)
+    var ws = mon ? mon.activeWorkspace : null
+    return ws && root.zenName(ws.name) ? ws : null
+  }
+  function zenHides(screen) {
+    var ws = zenWorkspaceOf(screen)
+    return ws !== null && ws.toplevels.values.length > 0
+  }
+  // The screen whose bar is peeking (jaf.frame's "bar" zone action). It stays
+  // while the pointer is on the bar or one of its panels is open.
+  property string zenPeekScreen: ""
+  // Ambient pill on a zen screen while its bar is folded away: the time and
+  // the battery, faint and click-through, at the bar's end of the screen.
+  // shell.json bar block "zenAmbient": false turns it off (jaf-rice: In zen).
+  property bool zenAmbient: true
+  Timer {
+    id: zenPeekTimer
+    interval: 900
+    onTriggered: {
+      if (root.barHovered || root.activePopout) restart()
+      else root.zenPeekScreen = ""
+    }
+  }
+
   // Presence of the `bar-off` flag = bar hidden. Watching the parent toggles
   // directory because FileView can't observe a file that doesn't exist yet,
   // and the flag is created/removed by `omarchy-toggle-bar`.
@@ -1471,6 +1548,12 @@ Item {
     // killing it here can swallow the result entirely.
     function syncHidden(): void {
       barHiddenProbe.running = true
+    }
+
+    // Zen: show this screen's folded-away bar until the pointer leaves it.
+    function zenPeek(screen: string): void {
+      root.zenPeekScreen = String(screen)
+      zenPeekTimer.restart()
     }
   }
 
@@ -1524,6 +1607,97 @@ Item {
     }
   }
 
+  Variants {
+    model: root.barScreens
+
+    delegate: Component {
+      ZenAmbient {
+        required property var modelData
+
+        target: modelData
+        screen: modelData
+      }
+    }
+  }
+
+  component ZenAmbient: PanelWindow {
+    id: ambient
+    // The screen from the delegate, not `screen`: reading the window's own
+    // screen in the binding that maps it loops.
+    property var target: null
+    readonly property bool shown: root.zenAmbient && !root.barHidden && target !== null
+      && root.zenHides(target) && root.zenPeekScreen !== String(target.name)
+    readonly property var battery: UPower.displayDevice
+    readonly property bool hasBattery: !!battery && battery.isPresent
+    readonly property real level: hasBattery ? Math.max(0, Math.min(1, battery.percentage)) : 0
+    readonly property bool low: hasBattery && UPower.onBattery && level < 0.2
+    // Charging right now (not plugged in and holding at a charge limit).
+    readonly property bool charging: hasBattery && battery.state === UPowerDeviceState.Charging
+    property date now: new Date()
+
+    visible: shown
+    // At the bar's end of the screen: top-right under a top bar, bottom-right
+    // for a bottom one, the bottom of a side rail.
+    anchors {
+      top: root.position === "top"
+      bottom: root.position !== "top"
+      right: root.position !== "left"
+      left: root.position === "left"
+    }
+    // Clear of the frame's outline (and its glow) along the screen edge.
+    margins { top: 14; bottom: 14; left: 16; right: 16 }
+    implicitWidth: pill.implicitWidth
+    implicitHeight: pill.implicitHeight
+    exclusionMode: ExclusionMode.Ignore
+    color: "transparent"
+    surfaceFormat.opaque: false
+    mask: Region {}
+    WlrLayershell.namespace: "jaf-zen-ambient"
+    WlrLayershell.layer: WlrLayer.Top
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
+    Timer {
+      interval: 15000
+      repeat: true
+      running: ambient.shown
+      triggeredOnStart: true
+      onTriggered: ambient.now = new Date()
+    }
+
+    Rectangle {
+      id: pill
+      implicitWidth: row.implicitWidth + 22
+      implicitHeight: row.implicitHeight + 10
+      radius: Math.min(height / 2, Math.max(0, Style.cornerRadius))
+      color: Qt.alpha(Commons.Color.bar.background, 0.55)
+      opacity: 0.8
+
+      // Plain text only, time and percentage on one baseline: a battery
+      // glyph (a taller Nerd Font icon) never sat level with them.
+      Row {
+        id: row
+        anchors.centerIn: parent
+        spacing: 8
+        Text {
+          id: time
+          text: Qt.formatTime(ambient.now, "HH:mm")
+          color: root.foreground
+          font.family: root.fontFamily
+          font.pixelSize: Style.font.body
+          font.bold: true
+        }
+        Text {
+          visible: ambient.hasBattery
+          anchors.baseline: time.baseline
+          text: Math.round(ambient.level * 100) + "%" + (ambient.charging ? "+" : "")
+          color: ambient.low ? Commons.Color.urgent : root.foreground
+          font.family: root.fontFamily
+          font.pixelSize: Style.font.body
+        }
+      }
+    }
+  }
+
   component BarPanel: PanelWindow {
     id: barWindow
 
@@ -1533,7 +1707,10 @@ Item {
     // textures — which measures ~150ms against ~20ms to tear down. Parking
     // keeps the surface alive, so showing is only a margin change.
     visible: !remapGuard.remapping
-    exclusionMode: root.barHidden ? ExclusionMode.Ignore : ExclusionMode.Auto
+    // Zen: over the app, never pushing it; parked unless peeking.
+    readonly property bool zenHere: root.zenHides(barWindow.screen)
+    readonly property bool parked: root.barHidden || (zenHere && root.zenPeekScreen !== barWindow.screen.name)
+    exclusionMode: root.barHidden || zenHere ? ExclusionMode.Ignore : ExclusionMode.Auto
 
     ScreenMoveRemap {
       id: remapGuard
@@ -1541,10 +1718,10 @@ Item {
     }
 
     margins {
-      top: root.barHidden && root.position === "top" ? -(root.barSize + root.islandGap + root.islandExtra) : 0
-      bottom: root.barHidden && root.position === "bottom" ? -(root.barSize + root.islandGap + root.islandExtra) : 0
-      left: root.barHidden && root.position === "left" ? -root.barSize : 0
-      right: root.barHidden && root.position === "right" ? -root.barSize : 0
+      top: barWindow.parked && root.position === "top" ? -(root.barSize + root.islandGap + root.islandExtra) : 0
+      bottom: barWindow.parked && root.position === "bottom" ? -(root.barSize + root.islandGap + root.islandExtra) : 0
+      left: barWindow.parked && root.position === "left" ? -root.barSize : 0
+      right: barWindow.parked && root.position === "right" ? -root.barSize : 0
     }
 
     anchors {

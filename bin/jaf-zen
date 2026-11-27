@@ -1,0 +1,49 @@
+#!/bin/bash
+# Zen mode switches (hypr/zen.lua), with a big centred card saying what
+# happened.
+#
+#   jaf-zen          SUPER + Z: zen everywhere on or off, on this machine.
+#                    Saved as rice.json's machines.<host>.zen.all (jaf-rice's
+#                    "Zen everywhere"), so it survives reloads. Either way it
+#                    clears the single-workspace exceptions below.
+#   jaf-zen here     SUPER + SHIFT + Z: just the workspace you're on, as an
+#                    exception to the above.
+
+set -euo pipefail
+
+# Say it big in the middle of the screen (jaf.frame's OSD); a plain toast if
+# the shell isn't answering.
+say() {
+  omarchy-shell jaf.frame osd "$1" "Zen" "$2" >/dev/null 2>&1 || omarchy-notification-send "Zen: $2"
+}
+on_glyph=$'\U000F0293'    # md-fullscreen
+off_glyph=$'\U000F0294'   # md-fullscreen-exit
+
+state="${XDG_STATE_HOME:-$HOME/.local/state}/jaf/zen.json"
+all=$(jq -r '.all // false' "$state" 2>/dev/null || echo false)
+
+if [[ ${1:-} == here ]]; then
+  ws=$(hyprctl activeworkspace -j | jq -r '.name')
+  hyprctl eval 'jaf_zen_toggle()' >/dev/null
+  if jq -e --arg w "$ws" '(.off | index($w)) == null and ((.all == true) or (.workspaces | index($w)) != null or (.auto | index($w)) != null)' "$state" >/dev/null 2>&1; then
+    say "$on_glyph" "On for workspace $ws"
+  else
+    say "$off_glyph" "Off for workspace $ws"
+  fi
+  exit 0
+fi
+
+if [[ $all == true ]]; then next=false; else next=true; fi
+
+# Live first (and the exceptions cleared), then saved for this machine;
+# jaf-rice's write re-applies through jaf_rice_apply, to the same value.
+hyprctl eval "jaf_zen_all($next)" >/dev/null
+if command -v jaf-rice >/dev/null; then
+  jaf-rice set --machine zen.all "$next" >/dev/null 2>&1 || true
+fi
+
+if [[ $next == true ]]; then
+  say "$on_glyph" "On everywhere"
+else
+  say "$off_glyph" "Off"
+fi

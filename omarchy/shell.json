@@ -118,18 +118,9 @@
           "rail": false
         },
         {
-          "id": "jaf.bar-edge",
-          "island": "controls"
-        },
-        {
           "id": "jaf.power",
           "island": "controls",
           "showPercentage": true
-        },
-        {
-          "id": "jaf.power-menu",
-          "island": "controls",
-          "rail": false
         }
       ],
       "tray": []
@@ -201,7 +192,20 @@
       "radius": 0,
       "session": true,
       "topSpan": 0.5,
-      "width": 3
+      "width": 3,
+      "zenZones": {
+        "bottom": "palette",
+        "bottom-left": "glance",
+        "bottom-right": "session",
+        "left": "apps",
+        "right": "overview",
+        "top": "dashboard",
+        "top-left": "bar",
+        "top-right": "notifications"
+      },
+      "zones": {
+        "top": "none"
+      }
     },
     {
       "id": "jaf.border-spin"

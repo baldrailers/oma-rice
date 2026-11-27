@@ -148,6 +148,7 @@ Panel {
     if (!batteryProc.running) batteryProc.running = true
     if (!profilesProc.running) profilesProc.running = true
     if (!systemProc.running) systemProc.running = true
+    if (!limitProc.running && !limitToggleProc.running) limitProc.running = true
   }
 
   function updateKeyValue(raw, targetName) {
@@ -242,6 +243,98 @@ Panel {
   }
 
   Timer { interval: 5000; running: root.opened; repeat: true; onTriggered: root.refresh() }
+
+  // ---------- Charge limit ----------
+  // UPower owns the limit: EnableChargeThreshold writes the hwdb CHARGE_LIMIT
+  // (75,80 on the T14) to charge_control_{start,end}_threshold and remembers it
+  // across boots, with no root (polkit allows the active session).
+  //
+  // On/off is read from sysfs, i.e. what the battery is actually doing: on
+  // when the end threshold is below 100. A ThinkPad's EC takes a second or two
+  // to settle after a write, so a switch re-reads a few seconds later.
+  //
+  // Switching on does NOT rely on UPower alone. UPower takes its start value
+  // from sysfs when it starts, which after a battery swap -- or a reboot with
+  // the limit off -- is the firmware default 95; enabling then writes start 95
+  // / end 80, the EC rejects an end below the start, and the limit silently
+  // never applies. So after telling UPower, the panel writes limitStart then
+  // limitEnd itself, an order the EC always accepts. That needs a udev rule
+  // letting you write the two files; without it the panel says so. Switching
+  // off goes through UPower, which handles that direction fine.
+  //
+  // The section only shows with a threshold-capable battery.
+  readonly property string limitDevice: setting("limitDevice", "/org/freedesktop/UPower/devices/battery_BAT0")
+  readonly property string limitBattery: setting("limitBattery", "BAT0")
+  readonly property int limitStart: Number(setting("limitStart", 75))
+  readonly property int limitEnd: Number(setting("limitEnd", 80))
+  property bool limitSupported: false
+  property bool limitOn: false
+  property bool limitBusy: false
+  property bool limitWritable: true
+  property int limitStartPct: 0
+  property int limitEndPct: 0
+  property real fullWh: 0
+  property real designWh: 0
+  readonly property real healthPct: designWh > 0 ? fullWh / designWh * 100 : 0
+
+  function handleLimitLine(line) {
+    var f = line.trim().split(/\s+/)
+    if (f[0] === "STATE" && f.length >= 6) {
+      root.limitSupported = f[1] === "true"
+      root.limitStartPct = Number(f[3])
+      root.limitEndPct = Number(f[4])
+      // The battery's own end threshold decides, not UPower's flag (f[2]).
+      root.limitOn = root.limitEndPct > 0 && root.limitEndPct < 100
+      root.limitWritable = f[5] === "1"
+    } else if (f[0] === "HEALTH" && f.length >= 3) {
+      root.fullWh = Number(f[1]) / 1e6
+      root.designWh = Number(f[2]) / 1e6
+    }
+  }
+
+  readonly property string limitReadScript:
+    'p() { busctl get-property org.freedesktop.UPower "$1" org.freedesktop.UPower.Device "$2" 2>/dev/null | cut -d" " -f2; }; ' +
+    'b=/sys/class/power_supply/' + root.limitBattery + '; ' +
+    'r() { cat "$b/$1" 2>/dev/null || echo 0; }; ' +
+    'printf "STATE %s %s %s %s %s\\n" "$(p ' + root.limitDevice + ' ChargeThresholdSupported)" ' +
+    '"$(p ' + root.limitDevice + ' ChargeThresholdEnabled)" ' +
+    '"$(r charge_control_start_threshold)" "$(r charge_control_end_threshold)" ' +
+    '"$([ -w "$b/charge_control_end_threshold" ] && echo 1 || echo 0)"; ' +
+    'printf "HEALTH %s %s\\n" "$(r energy_full)" "$(r energy_full_design)"'
+
+  Process {
+    id: limitProc
+    running: true
+    command: ["sh", "-c", root.limitReadScript]
+    stdout: SplitParser { onRead: function(data) { root.handleLimitLine(data) } }
+  }
+
+  Process {
+    id: limitToggleProc
+    command: ["sh", "-c",
+      "busctl call org.freedesktop.UPower " + root.limitDevice +
+      " org.freedesktop.UPower.Device EnableChargeThreshold b " + (!root.limitOn) + "; " +
+      (root.limitOn ? "" :
+        // Switching on: overwrite whatever UPower wrote with the real limit,
+        // start before end so the EC never sees end <= start.
+        "sleep 1; b=/sys/class/power_supply/" + root.limitBattery + "; " +
+        "echo " + root.limitStart + " > $b/charge_control_start_threshold && " +
+        "echo " + root.limitEnd + " > $b/charge_control_end_threshold; ") +
+      "sleep 3; " + root.limitReadScript]
+    stdout: SplitParser { onRead: function(data) { root.handleLimitLine(data) } }
+    onExited: {
+      root.limitBusy = false
+      root.refresh()
+    }
+  }
+
+  function toggleLimit() {
+    if (root.limitBusy || !root.limitSupported) return
+    // Switching on needs the threshold files writable; the panel explains.
+    if (!root.limitOn && !root.limitWritable) return
+    root.limitBusy = true
+    limitToggleProc.running = true
+  }
 
   // ---------- Idle timers ----------
   // Plugins aren't handed shellConfig, so read idle.* from shell.json
@@ -480,6 +573,16 @@ Panel {
               NumberAnimation { from: 0.55; to: 1.0; duration: Style.duration(950); easing.type: Easing.InOutSine }
             }
           }
+
+          // Where charging stops while the charge limit is on.
+          Rectangle {
+            visible: root.limitOn && root.limitEndPct > 0 && root.limitEndPct < 100
+            x: barTrack.width * root.limitEndPct / 100 - width / 2
+            anchors.verticalCenter: barTrack.verticalCenter
+            width: Math.max(2, Style.space(2))
+            height: barTrack.height * 2
+            color: Commons.Color.bar.active
+          }
         }
 
         // ---------- Stats ----------
@@ -511,6 +614,84 @@ Panel {
               label: root.chargeThresholdActive ? Commons.I18n.t("power.batteryState") : (root.discharging ? Commons.I18n.t("power.discharging") : Commons.I18n.t("power.charging"))
               value: root.chargeThresholdActive ? Commons.I18n.t("power.holding") : (root.batteryFull ? "-" : root.reading(root.batteryInfo.rate))
             }
+          }
+        }
+
+        // ---------- Charge limit ----------
+        PanelSeparator {
+          visible: root.limitSupported
+          foreground: root.bar.foreground
+        }
+
+        Column {
+          visible: root.limitSupported
+          width: parent.width
+          spacing: Style.space(10)
+
+          Item {
+            width: parent.width
+            implicitHeight: Math.max(limitTitle.implicitHeight, limitSwitch.implicitHeight)
+
+            PanelSectionHeader {
+              id: limitTitle
+              anchors.left: parent.left
+              anchors.verticalCenter: parent.verticalCenter
+              text: "CHARGE LIMIT"
+              foreground: root.bar.foreground
+              fontFamily: root.bar.fontFamily
+            }
+
+            ToggleSwitch {
+              id: limitSwitch
+              anchors.right: parent.right
+              anchors.verticalCenter: parent.verticalCenter
+              checked: root.limitOn
+              busy: root.limitBusy
+              interactive: root.limitOn || root.limitWritable
+              foreground: root.bar.foreground
+              onToggled: root.toggleLimit()
+            }
+          }
+
+          Column {
+            width: parent.width
+            spacing: Style.spacing.labelGap
+            InfoPair {
+              label: "Limit"
+              value: root.limitBusy ? "switching..."
+                : root.limitOn ? "holds at " + root.limitEndPct + "%, recharges below " + root.limitStartPct + "%"
+                : "off, charges to 100%"
+            }
+            InfoPair {
+              label: "Health"
+              value: root.healthPct > 0
+                ? root.healthPct.toFixed(0) + "% of new (" + root.fullWh.toFixed(1) + " / " + root.designWh.toFixed(1) + " Wh)"
+                : "—"
+            }
+          }
+
+          Text {
+            visible: !root.limitOn && !root.limitWritable
+            width: parent.width
+            wrapMode: Text.WordWrap
+            textFormat: Text.PlainText
+            text: "Switching the limit on needs write access to the battery's charge_control_*_threshold files (a udev rule for the wheel group)."
+            color: Commons.Color.bar.active
+            font.family: root.bar.fontFamily
+            font.pixelSize: Style.font.caption
+          }
+
+          Text {
+            width: parent.width
+            wrapMode: Text.WordWrap
+            textFormat: Text.PlainText
+            text: root.limitOn
+              ? "Holding below full slows wear while plugged in. Switch off before a trip to charge to 100%."
+              : "Charging to 100%. Switch the limit back on once you're plugged in for the day."
+            color: root.bar.foreground
+            opacity: 0.6
+            font.family: root.bar.fontFamily
+            font.pixelSize: Style.font.caption
           }
         }
 

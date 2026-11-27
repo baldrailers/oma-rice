@@ -71,7 +71,8 @@ Item {
   readonly property bool shown: root.state.shown !== false
   readonly property bool hideOnBattery: root.state.hideOnBattery !== false
   readonly property bool onBattery: UPower.onBattery
-  readonly property bool active: shown && !(hideOnBattery && onBattery)
+  // A glance asks for them, so it brings them out on battery too.
+  readonly property bool active: shown && (!(hideOnBattery && onBattery) || glanceScreen !== "")
   onActiveChanged: syncSources()
 
   // ---------------------------------------------------------------- frames
@@ -574,9 +575,31 @@ Item {
     onFileChanged: reload()
   }
 
+  // Glance (jaf.frame's "glance" zone action, zen's bottom-left corner): this
+  // screen's widgets come forward over the app, on a dimmed backdrop, for as
+  // long as the pointer is on one of them (a moment to reach them first).
+  property string glanceScreen: ""
+  property int glanceHover: 0
+  Timer {
+    id: glanceTimer
+    interval: 700
+    onTriggered: {
+      if (root.glanceHover > 0) restart()
+      else root.glanceScreen = ""
+    }
+  }
+  function glance(screenName) {
+    if (!root.shown) return
+    root.glanceScreen = String(screenName)
+    glanceTimer.interval = 1600   // time to reach a widget
+    glanceTimer.restart()
+  }
+
   IpcHandler {
     target: "jaf.widgets"
     function edit(): void { root.editing = !root.editing }
+    function glance(screen: string): void { root.glance(screen) }
+    function unglance(): void { root.glanceScreen = "" }
     // The widgets as a whole: on, off, or the other way round.
     function show(): void { root.setShown(true) }
     function hide(): void { root.setShown(false) }
@@ -639,7 +662,14 @@ Item {
           color: "transparent"
           exclusionMode: ExclusionMode.Ignore
           WlrLayershell.namespace: "jaf-widgets"
-          WlrLayershell.layer: WlrLayer.Bottom
+          WlrLayershell.layer: root.glanceScreen === perScreen.screen.name ? WlrLayer.Overlay : WlrLayer.Bottom
+
+          HoverHandler {
+            onHoveredChanged: {
+              root.glanceHover = Math.max(0, root.glanceHover + (hovered ? 1 : -1))
+              if (root.glanceScreen !== "" && !hovered) { glanceTimer.interval = 700; glanceTimer.restart() }
+            }
+          }
           WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
           anchors { top: true; left: true }
           margins { top: desk.pos.y; left: desk.pos.x }
@@ -652,6 +682,20 @@ Item {
             host: root
           }
         }
+      }
+
+      // The glance backdrop: dims the app under the widgets brought forward.
+      // Click-through; the widgets sit above it on the Overlay layer.
+      PanelWindow {
+        screen: perScreen.screen
+        visible: root.glanceScreen === perScreen.screen.name && !root.editing
+        color: Util.alpha(Color.background, 0.6)
+        exclusionMode: ExclusionMode.Ignore
+        mask: Region {}
+        WlrLayershell.namespace: "jaf-widgets-glance"
+        WlrLayershell.layer: WlrLayer.Top
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+        anchors { top: true; bottom: true; left: true; right: true }
       }
 
       // The edit overlay: everything forward, draggable, with the toolbar.

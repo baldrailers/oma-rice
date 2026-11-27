@@ -4,7 +4,7 @@
   "name": "Power",
   "version": "1.0.0",
   "author": "jaf",
-  "description": "Battery, power profile, and screensaver and lock timers",
+  "description": "Battery, charge limit, power profile, and screensaver and lock timers",
   "kinds": [
     "bar-widget"
   ],
@@ -13,7 +13,7 @@
   },
   "barWidget": {
     "displayName": "Power",
-    "description": "Battery, power profile, and screensaver and lock timers",
+    "description": "Battery, charge limit, power profile, and screensaver and lock timers",
     "category": "System",
     "allowMultiple": false
   },

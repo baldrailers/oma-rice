@@ -294,6 +294,8 @@ function jaf_rice_apply()
 
   hl.config({ decoration = { dim_inactive = rice.dim > 0, dim_strength = clamp(rice.dim, 0, 1) } })
   jaf_border_spin()
+  -- rice.json's zen.all (hypr/zen.lua, loaded after this file; nil at load).
+  if jaf_zen_refresh then jaf_zen_refresh() end
   return "applied"
 end
 jaf_rice_apply()
