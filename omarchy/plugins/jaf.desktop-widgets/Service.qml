@@ -595,6 +595,15 @@ Item {
     glanceTimer.restart()
   }
 
+  // The Widgets settings app (jaf-widgets) is a separate install: its buttons
+  // only show where it's on PATH.
+  property bool hasApp: false
+  Process {
+    running: true
+    command: ["sh", "-c", "command -v jaf-widgets >/dev/null"]
+    onExited: function(code) { root.hasApp = code === 0 }
+  }
+
   IpcHandler {
     target: "jaf.widgets"
     function edit(): void { root.editing = !root.editing }
@@ -775,7 +784,7 @@ Item {
               // Its settings, in the Widgets app (only for a widget that has some).
               Rectangle {
                 readonly property var entry: root.providerById[tile.modelData]
-                visible: !!entry && Array.isArray(entry.manifest.settings) && entry.manifest.settings.length > 0
+                visible: root.hasApp && !!entry && Array.isArray(entry.manifest.settings) && entry.manifest.settings.length > 0
                 width: 22 * root.s
                 height: width
                 radius: width / 2
@@ -892,12 +901,11 @@ Item {
               Item { width: Math.round(6 * root.s); height: 1 }
 
               Repeater {
-                model: [
-                  { key: "settings", act: function () { Quickshell.execDetached(["jaf-widgets", "--tab", "widgets"]); root.editing = false } },
+                model: (root.hasApp ? [{ key: "settings", act: function () { Quickshell.execDetached(["jaf-widgets", "--tab", "widgets"]); root.editing = false } }] : []).concat([
                   { key: "folder", act: function () { root.openFolder(); root.editing = false } },
                   { key: "reset", act: function () { root.resetLayout(perScreen.screen) } },
                   { key: "done", act: function () { root.editing = false } }
-                ]
+                ])
                 Rectangle {
                   required property var modelData
                   width: btnText.implicitWidth + 2 * Math.round(12 * root.s)
