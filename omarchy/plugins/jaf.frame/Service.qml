@@ -162,6 +162,7 @@ Item {
   // or zen is showing, which follows an open drawer out and round it so the
   // drawer reads as part of the screen ("outline": false turns it off).
   property var toastRects: ({})   // screen name -> {x, y, w, h} of the zen toast sheet
+  property var notchRects: ({})   // screen name -> {x, y, w, h} of jaf.bar's zen notch
   readonly property bool outline: config.outline !== false
   readonly property int outlineWidth: num(config.outlineWidth, 4, 1, 12)
   // A soft glow round it, in the same accent ("outlineGlow": false for none).
@@ -321,6 +322,12 @@ Item {
     function close(): void { root.closeDrawer() }
     // jaf.notifications' toast sheet in zen, for the outline to wrap:
     // JSON {x, y, w, h} in screen coordinates, or "" when it's gone.
+    // jaf.bar's zen notch, the same way.
+    function notchRect(screen: string, rect: string): void {
+      var next = Object.assign({}, root.notchRects)
+      try { next[String(screen)] = rect ? JSON.parse(rect) : null } catch (e) { next[String(screen)] = null }
+      root.notchRects = next
+    }
     function toastRect(screen: string, rect: string): void {
       var next = Object.assign({}, root.toastRects)
       try { next[String(screen)] = rect ? JSON.parse(rect) : null } catch (e) { next[String(screen)] = null }

@@ -83,9 +83,8 @@ o.bind("SUPER + CTRL + ESCAPE", "Session drawer", "omarchy-shell jaf.frame toggl
 o.bind("SUPER + Z", "Zen mode", "jaf-zen")
 o.bind("SUPER + SHIFT + Z", "Zen mode for this workspace", "jaf-zen here")
 
--- jaf-rice: the look's tunables and the palette's settings (a GTK app,
--- ~/Work/jaf-rice). Floats, centred, so the desktop it changes stays in view.
-o.bind("SUPER + ALT + R", "Rice settings", "omarchy-launch-or-focus dev.jaf.Rice jaf-rice")
+-- SUPER + ALT + R opens jaf-rice (the settings app for rice.json and the
+-- shell.json entries) in the author's setup; it isn't published yet.
 o.window({ class = "dev\\.jaf\\.Rice" }, { float = true, center = true, size = { 900, 640 } })
 
 -- Close window, confirming YouTube Music's "Leave site?" prompt, which Chrome

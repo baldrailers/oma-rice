@@ -1080,7 +1080,9 @@ Item {
       WlrLayershell.namespace: "omarchy-notifications"
       WlrLayershell.layer: WlrLayer.Overlay
       WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-      exclusionMode: ExclusionMode.Ignore
+      // Zen's sheet sits in the free area (under zen's status bar), the same
+      // space jaf.frame's outline is drawn in, so its rectangle lines up.
+      exclusionMode: popupWindow.attached ? ExclusionMode.Normal : ExclusionMode.Ignore
       color: "transparent"
 
       // Zen: attached to the top-right corner on a sheet (see above).

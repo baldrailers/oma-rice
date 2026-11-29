@@ -5,6 +5,7 @@ import Quickshell.Wayland
 import Quickshell.Services.UPower
 import QtQuick
 import QtQuick.Shapes
+import QtQuick.Effects
 import QtQuick.Layouts
 import qs.Commons
 import qs.Commons as Commons
@@ -1620,6 +1621,12 @@ Item {
     }
   }
 
+  // Zen's notch: while a zen screen's bar is folded away, the time, the
+  // status icons and the battery sit in a notch hanging from the middle of
+  // the top edge, in the bar's colour, rounded at the bottom and joined to the
+  // edge by inward curves like jaf.frame's drawers (whose outline wraps it:
+  // its rectangle goes over by IPC). Click-through; it steps aside while the
+  // bar peeks.
   component ZenAmbient: PanelWindow {
     id: ambient
     // The screen from the delegate, not `screen`: reading the window's own
@@ -1634,21 +1641,27 @@ Item {
     // Charging right now (not plugged in and holding at a charge limit).
     readonly property bool charging: hasBattery && battery.state === UPowerDeviceState.Charging
     property date now: new Date()
+    // From the status read below.
+    property int wifi: -1          // signal %, -1 without Wi-Fi
+    property bool ethernet: false
+    property int btDevices: 0
+    property bool dnd: false
+    property bool recording: false
+    property real recSince: 0      // when the recording started (ms)
+    property date tick: new Date() // a second's tick while recording
 
     visible: shown
-    // At the bar's end of the screen: top-right under a top bar, bottom-right
-    // for a bottom one, the bottom of a side rail.
-    anchors {
-      top: root.position === "top"
-      bottom: root.position !== "top"
-      right: root.position !== "left"
-      left: root.position === "left"
-    }
-    // Clear of the frame's outline (and its glow) along the screen edge.
-    margins { top: 14; bottom: 14; left: 16; right: 16 }
-    implicitWidth: pill.implicitWidth
-    implicitHeight: pill.implicitHeight
+    // Anchored to the top only: layer-shell centres it along the edge, and
+    // the surface is the notch plus its two joins.
+    anchors { top: true }
+    readonly property int fillet: Math.max(Math.max(0, Style.cornerRadius), 8)   // as jaf.frame's fillet0
+    readonly property int round: Math.max(0, Style.cornerRadius)
+    readonly property real notchW: statusRow.implicitWidth + 28
+    readonly property real notchH: 30
+    implicitWidth: notchW + fillet * 2
+    implicitHeight: notchH
     exclusionMode: ExclusionMode.Ignore
+    exclusiveZone: 0
     color: "transparent"
     surfaceFormat.opaque: false
     mask: Region {}
@@ -1663,36 +1676,225 @@ Item {
       triggeredOnStart: true
       onTriggered: ambient.now = new Date()
     }
+    Process {
+      id: statusProc
+      command: ["bash", "-c",
+        "nmcli -t -f TYPE,STATE dev 2>/dev/null | grep -q '^ethernet:connected' && echo ETH; " +
+        "nmcli -t -f IN-USE,SIGNAL dev wifi list --rescan no 2>/dev/null | awk -F: '$1==\"*\" {print \"WIFI \" $2; exit}'; " +
+        "echo \"BT $(bluetoothctl devices Connected 2>/dev/null | grep -c '^Device')\"; " +
+        "echo \"DND $(omarchy-shell notifications isDnd 2>/dev/null)\"; " +
+        "if omarchy-capture-screenrecording --status >/dev/null 2>&1; then " +
+        "p=$(cat \"${XDG_RUNTIME_DIR:-/tmp}/omarchy-screenrecord-pid\" 2>/dev/null); " +
+        "echo \"REC $(ps -o etimes= -p \"${p:-0}\" 2>/dev/null | tr -d ' ')\"; fi; true"]
+      stdout: StdioCollector {
+        onStreamFinished: {
+          var wifi = -1, eth = false, bt = 0, dnd = false, rec = false
+          text.split("\n").forEach(function(line) {
+            var f = line.trim().split(" ")
+            if (f[0] === "ETH") eth = true
+            else if (f[0] === "WIFI") wifi = parseInt(f[1]) || 0
+            else if (f[0] === "BT") bt = parseInt(f[1]) || 0
+            else if (f[0] === "DND") dnd = f[1] === "on"
+            else if (f[0] === "REC") {
+              rec = true
+              // The start from the recorder's own age, read every time.
+              var secs = parseInt(f[1])
+              if (isFinite(secs)) ambient.recSince = Date.now() - secs * 1000
+              else if (ambient.recSince === 0) ambient.recSince = Date.now()
+            }
+          })
+          if (!rec) ambient.recSince = 0
+          ambient.wifi = wifi; ambient.ethernet = eth; ambient.btDevices = bt; ambient.dnd = dnd; ambient.recording = rec
+        }
+      }
+    }
+    Timer {
+      interval: 5000
+      repeat: true
+      running: ambient.shown
+      triggeredOnStart: true
+      onTriggered: if (!statusProc.running) statusProc.running = true
+    }
 
-    Rectangle {
-      id: pill
-      implicitWidth: row.implicitWidth + 22
-      implicitHeight: row.implicitHeight + 10
-      radius: Math.min(height / 2, Math.max(0, Style.cornerRadius))
-      color: Qt.alpha(Commons.Color.bar.background, 0.55)
-      opacity: 0.8
+    Timer {
+      interval: 1000
+      repeat: true
+      running: ambient.shown && ambient.recording
+      onTriggered: ambient.tick = new Date()
+    }
+    function elapsed() {
+      if (!ambient.recording || ambient.recSince <= 0) return "0:00"
+      var t = Math.max(0, Math.floor((ambient.tick.getTime() - ambient.recSince) / 1000))
+      var h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), sec = t % 60
+      return (h > 0 ? h + ":" + (m < 10 ? "0" : "") : "") + m + ":" + (sec < 10 ? "0" : "") + sec
+    }
 
-      // Plain text only, time and percentage on one baseline: a battery
-      // glyph (a taller Nerd Font icon) never sat level with them.
+    readonly property real iconSize: Style.font.body + 1
+
+    // The notch: body, rounded bottom corners and the two joins in one shape.
+    Shape {
+      anchors.fill: parent
+      preferredRendererType: Shape.CurveRenderer
+      ShapePath {
+        readonly property real pw: ambient.width
+        readonly property real ph: ambient.notchH
+        readonly property real pf: ambient.fillet
+        readonly property real pr: Math.min(ambient.round > 0 ? ambient.round : 4, ph / 2)
+        strokeWidth: -1
+        // Solid: the bar's own fill is see-through in island mode.
+        fillColor: Commons.Color.bar.background
+        PathSvg {
+          path: {
+            var W = parent.pw, H = parent.ph, f = parent.pf, r = parent.pr
+            return "M 0 0 L " + W + " 0 A " + f + " " + f + " 0 0 0 " + (W - f) + " " + f
+              + " L " + (W - f) + " " + (H - r) + " A " + r + " " + r + " 0 0 1 " + (W - f - r) + " " + H
+              + " L " + (f + r) + " " + H + " A " + r + " " + r + " 0 0 1 " + f + " " + (H - r)
+              + " L " + f + " " + f + " A " + f + " " + f + " 0 0 0 0 0 Z"
+          }
+        }
+      }
+    }
+
+    // Tell jaf.frame where the notch body is, for its outline.
+    Timer {
+      id: notchSync
+      interval: 60
+      onTriggered: Quickshell.execDetached(["omarchy-shell", "jaf.frame", "notchRect", String(ambient.target ? ambient.target.name : ""),
+        ambient.shown ? JSON.stringify({ x: Math.round((ambient.screen.width - ambient.notchW) / 2), y: 0, w: ambient.notchW, h: ambient.notchH }) : ""])
+    }
+    onShownChanged: notchSync.restart()
+    onNotchWChanged: notchSync.restart()
+
+    Item {
+      id: statusContent
+      anchors.fill: parent
+
+      // The time, a dot, then recording, do not disturb, Bluetooth, network
+      // and the battery, all on one line: the texts share a baseline, and the
+      // drawn shapes and the Nerd Font glyphs are centred on the middle of the
+      // digits (their cap height) by their measured ink, not their line box,
+      // which centres too high for text and anywhere at all for glyphs.
+      FontMetrics { id: statusFont; font.family: root.fontFamily; font.pixelSize: Style.font.body; font.bold: true }
+      // The digits' ink (FontMetrics has no cap height here): how far their
+      // tops stand above the baseline.
+      TextMetrics { id: digitInk; font: statusFont.font; text: "0" }
+      TextMetrics { id: iconInk; font.family: root.fontFamily; font.pixelSize: ambient.iconSize; text: "󰤨" }
       Row {
-        id: row
-        anchors.centerIn: parent
-        spacing: 8
+        id: statusRow
+        anchors.horizontalCenter: parent.horizontalCenter
+        height: parent.height
+        spacing: 9
+        // The shared baseline, and the middle of the digits above it.
+        readonly property real capH: -digitInk.tightBoundingRect.y
+        readonly property real base: Math.round(height / 2 + capH / 2)
+        readonly property real mid: base - capH / 2
+        // Where a glyph Text's top goes so its ink is centred on `mid`.
+        function glyphY(t, ink) { return Math.round(mid - (ink.tightBoundingRect.y + ink.tightBoundingRect.height / 2) - t.baselineOffset) }
+
         Text {
-          id: time
+          id: clock
+          y: statusRow.base - baselineOffset
           text: Qt.formatTime(ambient.now, "HH:mm")
           color: root.foreground
+          font: statusFont.font
+        }
+        Item {
+          width: 3; height: parent.height
+          Rectangle {
+            y: Math.round(statusRow.mid - 1.5)
+            width: 3; height: 3; radius: 1.5
+            color: root.foreground
+            opacity: 0.6
+          }
+        }
+        // Recording: a red dot and the time it has run.
+        Item {
+          visible: ambient.recording
+          width: recTime.x + recTime.implicitWidth
+          height: parent.height
+          Rectangle {
+            y: Math.round(statusRow.mid - 4)
+            width: 8; height: 8; radius: 4
+            color: Commons.Color.urgent
+          }
+          Text {
+            id: recTime
+            x: 13
+            y: statusRow.base - baselineOffset
+            text: ambient.elapsed()
+            color: Commons.Color.urgent
+            font: statusFont.font
+          }
+        }
+        Text {
+          id: dndGlyph
+          visible: ambient.dnd
+          y: statusRow.glyphY(dndGlyph, dndInk)
+          text: "󰂛"
+          color: root.foreground
           font.family: root.fontFamily
-          font.pixelSize: Style.font.body
-          font.bold: true
+          font.pixelSize: ambient.iconSize
+          TextMetrics { id: dndInk; font: dndGlyph.font; text: dndGlyph.text }
+        }
+        Text {
+          id: btGlyph
+          visible: ambient.btDevices > 0
+          y: statusRow.glyphY(btGlyph, btInk)
+          text: "󰂱"
+          color: root.foreground
+          font.family: root.fontFamily
+          font.pixelSize: ambient.iconSize
+          TextMetrics { id: btInk; font: btGlyph.font; text: btGlyph.text }
+        }
+        Text {
+          id: netGlyph
+          y: statusRow.glyphY(netGlyph, netInk)
+          text: ambient.ethernet ? "󰈀"
+            : ambient.wifi < 0 ? "󰤮"
+            : ambient.wifi >= 75 ? "󰤨" : ambient.wifi >= 50 ? "󰤥" : ambient.wifi >= 25 ? "󰤢" : "󰤟"
+          color: root.foreground
+          opacity: !ambient.ethernet && ambient.wifi < 0 ? 0.55 : 1
+          font.family: root.fontFamily
+          font.pixelSize: ambient.iconSize
+          // The full-strength glyph's ink, so weaker signals (fewer arcs,
+          // same frame) keep the same place instead of hopping.
+          TextMetrics { id: netInk; font: netGlyph.font; text: ambient.ethernet ? "󰈀" : "󰤨" }
+        }
+        // The battery, drawn rather than a font glyph so it sits level: a
+        // body filled to the charge and a nub, centred on the digits.
+        Item {
+          visible: ambient.hasBattery
+          width: 22; height: parent.height
+          Rectangle {
+            id: batBody
+            y: Math.round(statusRow.mid - height / 2)
+            width: 20; height: 11
+            radius: 2.5
+            color: "transparent"
+            border.width: 1.5
+            border.color: ambient.low ? Commons.Color.urgent : root.foreground
+            Rectangle {
+              x: 2.5; y: 2.5
+              height: parent.height - 5
+              width: Math.max(1.5, (parent.width - 5) * ambient.level)
+              radius: 1
+              color: ambient.low ? Commons.Color.urgent : (ambient.charging ? Commons.Color.accent : root.foreground)
+            }
+          }
+          Rectangle {
+            x: batBody.width
+            y: Math.round(statusRow.mid - height / 2)
+            width: 2; height: 5
+            radius: 1
+            color: ambient.low ? Commons.Color.urgent : root.foreground
+          }
         }
         Text {
           visible: ambient.hasBattery
-          anchors.baseline: time.baseline
+          y: statusRow.base - baselineOffset
           text: Math.round(ambient.level * 100) + "%" + (ambient.charging ? "+" : "")
           color: ambient.low ? Commons.Color.urgent : root.foreground
-          font.family: root.fontFamily
-          font.pixelSize: Style.font.body
+          font: statusFont.font
         }
       }
     }

@@ -182,28 +182,31 @@ Scope {
   }
 
   // The border path and the fillet wedges, for the free area W x H with
-  // corner radius R, half-stroke s, and drawer d (or null).
-  function outlinePaths(W, H, R, s, bulge) {
+  // corner radius R and half-stroke s, pulled out round each bulge: a list of
+  // {b: rect in free-area coordinates, f: fillet radius, fill: draw the
+  // fillet wedges here}. One bulge per edge and per corner (the first wins);
+  // one touching both ends of a side edge is a full-height column.
+  function outlinePaths(W, H, R, s, bulges) {
     var ox = 0, oy = 0, w = W, h = H
     var rad = { tl: R, tr: R, br: R, bl: R }
     var concave = { tl: false, tr: false, br: false, bl: false }
-    var corner = null, side = null, rr = round
-    // bulge: {b: rect in free-area coordinates, f: fillet radius, fill: draw
-    // the fillet wedges}, or null for the plain border.
-    var fill = !!bulge && bulge.fill
-    if (bulge) {
-      var b = bulge.b
-      if (b.w > 0.5 && b.h > 0.5) {
-        var T = b.y <= 0.5, B = b.y + b.h >= H - 0.5, L = b.x <= 0.5, Rt = b.x + b.w >= W - 0.5
-        if (T && B && (L || Rt)) {
-          var f0 = Math.min(bulge.f, b.w)
-          if (L) { ox = b.w; w = W - b.w; rad.tl = rad.bl = f0; concave.tl = concave.bl = true }
-          else { w = W - b.w; rad.tr = rad.br = f0; concave.tr = concave.br = true }
-        } else if ((T || B) && (L || Rt)) {
-          corner = { k: T ? (L ? "tl" : "tr") : (L ? "bl" : "br"), b: b }
-        } else if (T || B || L || Rt) {
-          side = { k: T ? "top" : B ? "bottom" : L ? "left" : "right", b: b }
-        }
+    var cfill = { tl: false, tr: false, br: false, bl: false }
+    var corners = {}, sides = {}, rr = round
+    var list = bulges || []
+    for (var n = 0; n < list.length; n++) {
+      var bg = list[n], b = bg ? bg.b : null
+      if (!b || !(b.w > 0.5 && b.h > 0.5)) continue
+      var T = b.y <= 0.5, B = b.y + b.h >= H - 0.5, L = b.x <= 0.5, Rt = b.x + b.w >= W - 0.5
+      if (T && B && (L || Rt)) {
+        var f0 = Math.min(bg.f, b.w)
+        if (L) { ox = b.w; w = W - b.w; rad.tl = rad.bl = f0; concave.tl = concave.bl = true; cfill.tl = cfill.bl = bg.fill }
+        else { w = W - b.w; rad.tr = rad.br = f0; concave.tr = concave.br = true; cfill.tr = cfill.br = bg.fill }
+      } else if ((T || B) && (L || Rt)) {
+        var ck = T ? (L ? "tl" : "tr") : (L ? "bl" : "br")
+        if (!corners[ck]) corners[ck] = bg
+      } else if (T || B || L || Rt) {
+        var sk = T ? "top" : B ? "bottom" : L ? "left" : "right"
+        if (!sides[sk]) sides[sk] = bg
       }
     }
     function P(k, u, v) {
@@ -216,45 +219,46 @@ Scope {
     function pt(p) { return p[0].toFixed(2) + " " + p[1].toFixed(2) }
     function L_(k, u, v) { cmds.push((cmds.length ? "L " : "M ") + pt(P(k, u, v))) }
     function A_(k, r, sweep, u, v) { cmds.push("A " + r.toFixed(2) + " " + r.toFixed(2) + " 0 0 " + sweep + " " + pt(P(k, u, v))) }
-    // A concave join (the fillet): from the edge line at u0 into the drawer's
-    // side at v... in the frame k; the wedge behind it is filled for plain drawers.
+    // The wedge behind a fillet: from the corner point (cu, cv) where the
+    // bulge meets the edge, along the edge to (du, dv), round the fillet to
+    // (eu, ev) on the bulge's side.
     function wedge(k, cu, cv, du, dv, eu, ev, f) {
-      // Corner point (cu,cv) on the edge where the drawer side meets it; the
-      // fillet runs from (du,dv) on the edge to (eu,ev) on the drawer side.
       wedges.push("M " + pt(P(k, cu, cv)) + " L " + pt(P(k, du, dv)) + " A " + f.toFixed(2) + " " + f.toFixed(2) + " 0 0 1 " + pt(P(k, eu, ev)) + " Z")
     }
     var order = [["tl", "top"], ["tr", "right"], ["br", "bottom"], ["bl", "left"]]
     for (var i = 0; i < order.length; i++) {
       var c = order[i][0], k = order[i][1]
-      if (corner && corner.k === c) {
-        var cb = corner.b
+      var cg = corners[c]
+      if (cg) {
+        var cb = cg.b
         var du = (c === "tl" || c === "br") ? cb.w : cb.h
         var dv = (c === "tl" || c === "br") ? cb.h : cb.w
-        var f = Math.min(bulge.f, du, dv), r = Math.min(rr, du / 2, dv / 2)
+        var f = Math.min(cg.f, du, dv), r = Math.min(rr, du / 2, dv / 2)
         if (f > s) { L_(k, s, dv + f); A_(k, f - s, 1, f, dv + s) } else L_(k, s, dv + s)
         L_(k, du - r, dv + s); A_(k, r + s, 0, du + s, dv - r)
         if (f > s) { L_(k, du + s, f); A_(k, f - s, 1, du + f, s) } else L_(k, du + s, s)
-        if (fill && f > 0) {
+        if (cg.fill && f > 0) {
           wedge(k, 0, dv, 0, dv + f, f, dv, f)
           wedge(k, du, 0, du, f, du + f, 0, f)
         }
       } else {
         var rc = rad[c]
         if (rc > s) { L_(k, s, rc); A_(k, rc - s, 1, rc, s) } else L_(k, s, s)
-        if (concave[c] && fill && rc > 0) wedge(k, 0, 0, 0, rc, rc, 0, rc)
+        if (concave[c] && cfill[c] && rc > 0) wedge(k, 0, 0, 0, rc, rc, 0, rc)
       }
-      if (side && side.k === k) {
-        var sb = side.b, x0, x1, depth
+      var sg = sides[k]
+      if (sg) {
+        var sb = sg.b, x0, x1, depth
         if (k === "top") { x0 = sb.x - ox; depth = sb.h; x1 = x0 + sb.w }
         else if (k === "bottom") { x0 = w - (sb.x - ox + sb.w); depth = sb.h; x1 = x0 + sb.w }
         else if (k === "right") { x0 = sb.y - oy; depth = sb.w; x1 = x0 + sb.h }
         else { x0 = h - (sb.y - oy + sb.h); depth = sb.w; x1 = x0 + sb.h }
-        var sf = Math.min(bulge.f, depth), sr = Math.min(rr, depth / 2, (x1 - x0) / 2)
+        var sf = Math.min(sg.f, depth), sr = Math.min(rr, depth / 2, (x1 - x0) / 2)
         if (sf > s) { L_(k, x0 - sf, s); A_(k, sf - s, 1, x0 - s, sf) } else L_(k, x0 - s, s)
         L_(k, x0 - s, depth - sr); A_(k, sr + s, 0, x0 + sr, depth + s)
         L_(k, x1 - sr, depth + s); A_(k, sr + s, 0, x1 + s, depth - sr)
         if (sf > s) { L_(k, x1 + s, sf); A_(k, sf - s, 1, x1 + sf, s) } else L_(k, x1 + s, s)
-        if (fill && sf > 0) {
+        if (sg.fill && sf > 0) {
           wedge(k, x0, 0, x0 - sf, 0, x0, sf, sf)
           wedge(k, x1, 0, x1, sf, x1 + sf, 0, sf)
         }
@@ -283,16 +287,24 @@ Scope {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
 
     readonly property real s: drawers.frame.outlineWidth / 2
-    // What pulls the border out: an open drawer, else the zen toast sheet
-    // (jaf.notifications sends its rectangle; in zen the free area is the
-    // whole screen, so its coordinates carry over).
+    // What pulls the border out, first come first served per edge and
+    // corner: an open drawer, then (in zen) the toast sheet in its corner and
+    // jaf.bar's notch on the top edge. Both of those send their rectangles;
+    // in zen the free area is the whole screen, so their coordinates carry
+    // over. The notch draws its own joins; the sheet's are filled here.
+    readonly property bool zen: drawers.frame.zenActive(drawers.screen)
     readonly property var toast: drawers.frame.toastRects[drawers.screen.name] || null
-    readonly property var bulge: drawers.shown
-      ? { b: drawers.bodyRect(drawers.shown, width, height), f: drawers.shown.f > 0 ? drawers.shown.f : drawers.fillet0, fill: drawers.shown.plain }
-      : (toast && drawers.frame.zenActive(drawers.screen) ? { b: toast, f: drawers.fillet0, fill: true } : null)
+    readonly property var notch: drawers.frame.notchRects[drawers.screen.name] || null
+    readonly property var bulges: {
+      var out = []
+      if (drawers.shown)
+        out.push({ b: drawers.bodyRect(drawers.shown, width, height), f: drawers.shown.f > 0 ? drawers.shown.f : drawers.fillet0, fill: drawers.shown.plain })
+      if (zen && toast) out.push({ b: toast, f: drawers.fillet0, fill: true })
+      if (zen && notch) out.push({ b: notch, f: drawers.fillet0, fill: false })
+      return out
+    }
     readonly property var paths: drawers.outlinePaths(width, height,
-      drawers.frame.frameOn && !drawers.frame.zenActive(drawers.screen) ? drawers.frame.radius : 0,
-      s, bulge)
+      drawers.frame.frameOn && !zen ? drawers.frame.radius : 0, s, bulges)
 
     Shape {
       anchors.fill: parent
@@ -397,7 +409,8 @@ Scope {
     color: "transparent"
     surfaceFormat.opaque: false
     WlrLayershell.namespace: "jaf-frame-drawer"
-    WlrLayershell.layer: WlrLayer.Top
+    // Overlay: above jaf.bar's zen notch, which a top drawer covers.
+    WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.keyboardFocus: pinned ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     // Pinned drawers close on a click anywhere else.

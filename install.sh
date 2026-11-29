@@ -49,6 +49,13 @@ if ! command -v omarchy >/dev/null 2>&1 && [[ ! -d /usr/share/omarchy ]]; then
   echo "This is a rice for Omarchy (https://omarchy.org/); Omarchy doesn't seem to be installed." >&2
   exit 1
 fi
+# Built against Omarchy 4.5: older releases lack some of the built-in bar
+# widgets the layout uses (they just don't appear), so say so up front.
+omarchy_version=$(omarchy version 2>/dev/null | grep -oE '^[0-9]+(\.[0-9]+)*' | head -1)
+if [[ -n $omarchy_version ]] && [[ $(printf '%s\n' "$omarchy_version" 4.5 | sort -V | head -1) != 4.5 ]]; then
+  echo "Note: Omarchy $omarchy_version is older than 4.5, which oma-rice is built on; some built-in bar"
+  echo "      widgets may be missing until you update (omarchy update)."
+fi
 
 # place <src> <dest>: copy, backing up whatever is there unless it's identical.
 place() {
@@ -207,3 +214,18 @@ fi
 
 echo
 echo "Done. Pick a theme with: omarchy theme set <name>   (ls ~/.config/omarchy/themes)"
+
+# Plugins Omarchy won't load because shell.json doesn't name them: installed
+# but off. The README's "Optional plugins" table says how to turn each on.
+if ((DO_PLUGINS)) && [[ -f $CONFIG/omarchy/shell.json ]]; then
+  off=()
+  for dir in "$REPO"/omarchy/plugins/*/; do
+    id=$(basename "$dir")
+    grep -q "\"$id\"" "$CONFIG/omarchy/shell.json" || off+=("$id")
+  done
+  if ((${#off[@]})); then
+    echo
+    echo "Installed but off (not named in shell.json): ${off[*]}"
+    echo "  Turn them on as the README's \"Optional plugins\" table shows, then: omarchy restart shell"
+  fi
+fi
