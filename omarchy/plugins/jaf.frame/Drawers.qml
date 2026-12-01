@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import QtQuick.Shapes
 import Quickshell
 import Quickshell.Hyprland
@@ -151,7 +152,8 @@ Scope {
   // drawer and curves back, so screen and drawer read as one shape. One SVG
   // path, rebuilt as the drawer slides. Plain drawers get their fillets filled
   // here; the frame-joined ones draw their own.
-  readonly property bool outlineOn: frame.outline && (frame.frameOn || frame.zenActive(screen))
+  // With the frame only: zen keeps a clean screen with no border.
+  readonly property bool outlineOn: frame.outline && frame.frameOn && !frame.zenActive(screen)
   readonly property var drawerList: [dash, session, overview, notes, apps]
   readonly property var shown: {
     var best = null
@@ -235,7 +237,8 @@ Scope {
         var dv = (c === "tl" || c === "br") ? cb.h : cb.w
         var f = Math.min(cg.f, du, dv), r = Math.min(rr, du / 2, dv / 2)
         if (f > s) { L_(k, s, dv + f); A_(k, f - s, 1, f, dv + s) } else L_(k, s, dv + s)
-        L_(k, du - r, dv + s); A_(k, r + s, 0, du + s, dv - r)
+        // A convex corner: round with the theme, a sharp point on square ones.
+        if (r > 0) { L_(k, du - r, dv + s); A_(k, r + s, 0, du + s, dv - r) } else L_(k, du + s, dv + s)
         if (f > s) { L_(k, du + s, f); A_(k, f - s, 1, du + f, s) } else L_(k, du + s, s)
         if (cg.fill && f > 0) {
           wedge(k, 0, dv, 0, dv + f, f, dv, f)
@@ -255,8 +258,12 @@ Scope {
         else { x0 = h - (sb.y - oy + sb.h); depth = sb.w; x1 = x0 + sb.h }
         var sf = Math.min(sg.f, depth), sr = Math.min(rr, depth / 2, (x1 - x0) / 2)
         if (sf > s) { L_(k, x0 - sf, s); A_(k, sf - s, 1, x0 - s, sf) } else L_(k, x0 - s, s)
-        L_(k, x0 - s, depth - sr); A_(k, sr + s, 0, x0 + sr, depth + s)
-        L_(k, x1 - sr, depth + s); A_(k, sr + s, 0, x1 + s, depth - sr)
+        if (sr > 0) {
+          L_(k, x0 - s, depth - sr); A_(k, sr + s, 0, x0 + sr, depth + s)
+          L_(k, x1 - sr, depth + s); A_(k, sr + s, 0, x1 + s, depth - sr)
+        } else {
+          L_(k, x0 - s, depth + s); L_(k, x1 + s, depth + s)
+        }
         if (sf > s) { L_(k, x1 + s, sf); A_(k, sf - s, 1, x1 + sf, s) } else L_(k, x1 + s, s)
         if (sg.fill && sf > 0) {
           wedge(k, x0, 0, x0 - sf, 0, x0, sf, sf)
@@ -269,7 +276,7 @@ Scope {
   }
   // The joins of drawers that have none of their own (plain ones): the theme's
   // rounding, at least a little so the curve shows on square themes too.
-  readonly property int fillet0: Math.max(round, 8)
+  readonly property int fillet0: round   // square themes get square joins
 
   PanelWindow {
     id: outlineWindow
@@ -304,7 +311,9 @@ Scope {
       return out
     }
     readonly property var paths: drawers.outlinePaths(width, height,
-      drawers.frame.frameOn && !zen ? drawers.frame.radius : 0, s, bulges)
+      // In zen the screen's corners take the window rounding, so the outline
+      // traces a zen window's rounded corners.
+      drawers.frame.frameOn && !zen ? drawers.frame.radius : (zen ? drawers.round : 0), s, bulges)
 
     Shape {
       anchors.fill: parent
@@ -320,28 +329,28 @@ Scope {
         strokeColor: drawers.frame.outlineGlow ? Qt.alpha(Commons.Color.accent, 0.06) : "transparent"
         strokeWidth: drawers.frame.outlineWidth + 16
         fillColor: "transparent"
-        joinStyle: ShapePath.RoundJoin
+        joinStyle: drawers.round > 0 ? ShapePath.RoundJoin : ShapePath.MiterJoin
         PathSvg { path: outlineWindow.paths.line }
       }
       ShapePath {
         strokeColor: drawers.frame.outlineGlow ? Qt.alpha(Commons.Color.accent, 0.11) : "transparent"
         strokeWidth: drawers.frame.outlineWidth + 9
         fillColor: "transparent"
-        joinStyle: ShapePath.RoundJoin
+        joinStyle: drawers.round > 0 ? ShapePath.RoundJoin : ShapePath.MiterJoin
         PathSvg { path: outlineWindow.paths.line }
       }
       ShapePath {
         strokeColor: drawers.frame.outlineGlow ? Qt.alpha(Commons.Color.accent, 0.2) : "transparent"
         strokeWidth: drawers.frame.outlineWidth + 4
         fillColor: "transparent"
-        joinStyle: ShapePath.RoundJoin
+        joinStyle: drawers.round > 0 ? ShapePath.RoundJoin : ShapePath.MiterJoin
         PathSvg { path: outlineWindow.paths.line }
       }
       ShapePath {
         strokeColor: Commons.Color.accent
         strokeWidth: drawers.frame.outlineWidth
         fillColor: "transparent"
-        joinStyle: ShapePath.RoundJoin
+        joinStyle: drawers.round > 0 ? ShapePath.RoundJoin : ShapePath.MiterJoin
         PathSvg { path: outlineWindow.paths.line }
       }
     }
@@ -383,6 +392,14 @@ Scope {
     readonly property bool side: at === "left" || at === "right"
     readonly property int pad: plain ? 0 : drawers.gap
     readonly property int f: plain ? 0 : drawers.fillet
+    // A plain drawer casts a soft shadow, which needs transparent room on its
+    // free sides (none on a side touching the screen). The room is outside
+    // the input mask, so it never takes a click from the app underneath.
+    readonly property int shadowPad: plain ? 22 : 0
+    readonly property int padL: onLeft ? 0 : shadowPad
+    readonly property int padR: onRight ? 0 : shadowPad
+    readonly property int padT: onTop || (side && tall) ? 0 : shadowPad
+    readonly property int padB: onBottom || (side && tall) ? 0 : shadowPad
     property real reveal: open ? 1 : 0
     Behavior on reveal { NumberAnimation { duration: Style.duration(drawer.open ? 200 : 140); easing.type: Easing.OutCubic } }
 
@@ -402,9 +419,15 @@ Scope {
     margins.top: topEdge ? drawers.gap : 0
     margins.right: edge === "corner" ? drawers.gap : 0
     margins.bottom: edge === "corner" ? drawers.gap : 0
-    implicitWidth: topEdge ? bodyWidth + f * 2 : bodyWidth + f
+    implicitWidth: topEdge ? bodyWidth + f * 2 : bodyWidth + f + padL + padR
     // A tall drawer at a side edge takes the screen's height.
-    implicitHeight: plain && side && tall ? 0 : (topEdge ? bodyHeight : bodyHeight + f)
+    implicitHeight: plain && side && tall ? 0 : (topEdge ? bodyHeight : bodyHeight + f + padT + padB)
+    // The input area: the body as it slides, not the shadow round it. The
+    // Region follows maskArea, whose own x/y move with the sheet; a Region on
+    // bodyBg itself stays where the body was before the sheet slid in (its
+    // x/y never change), so the pointer and clicks fell through to the app
+    // and a hover-opened drawer closed under the pointer.
+    mask: Region { item: maskArea }
     exclusiveZone: 0
     color: "transparent"
     surfaceFormat.opaque: false
@@ -435,6 +458,14 @@ Scope {
     onPointerHereChanged: if (!pointerHere && open && !pinned) closeTimer.restart()
 
     Item {
+      id: maskArea
+      x: sheet.x + bodyBg.x
+      y: sheet.y + bodyBg.y
+      width: bodyBg.width
+      height: bodyBg.height
+    }
+
+    Item {
       id: sheet
       width: drawer.width
       height: drawer.height
@@ -450,11 +481,20 @@ Scope {
         drawer.keyPressed(event)
       }
 
+      RectangularShadow {
+        visible: drawer.plain
+        anchors.fill: bodyBg
+        radius: drawers.round
+        blur: 24
+        spread: -2
+        offset.y: drawer.onBottom ? -3 : 3
+        color: Qt.rgba(0, 0, 0, 0.5)
+      }
       // Body: rounded only on the corners away from the frame.
       Rectangle {
         id: bodyBg
-        x: drawer.f
-        y: drawer.topEdge ? 0 : drawer.f
+        x: drawer.f + drawer.padL
+        y: drawer.topEdge ? 0 : drawer.f + drawer.padT
         width: drawer.bodyWidth
         height: drawer.bodyHeight
         radius: drawers.round
@@ -464,10 +504,6 @@ Scope {
         bottomLeftRadius: drawer.plain && (drawer.onBottom || drawer.onLeft) ? 0 : drawers.round
         bottomRightRadius: drawer.plain && (drawer.onBottom || drawer.onRight) ? 0 : drawers.round
         color: drawers.fill
-        // A plain panel lies over the app, often the same colour: a hairline
-        // keeps its edge.
-        border.width: drawer.plain && !drawers.outlineOn ? 1 : 0
-        border.color: Qt.alpha(Commons.Color.accent, 0.45)
       }
       // Square the corners that touch the frame.
       Rectangle {   // the top edge (top drawer) or the right edge (corner)
@@ -1095,7 +1131,7 @@ Scope {
                 readonly property bool main: modelData.act === "toggle"
                 width: main ? 34 : 24
                 height: width
-                radius: width / 2
+                radius: drawers.round > 0 ? width / 2 : 0
                 anchors.verticalCenter: parent.verticalCenter
                 color: main ? Commons.Color.accent : "transparent"
                 Label {
@@ -1405,7 +1441,7 @@ Scope {
               spacing: 5
               Rectangle {
                 visible: dash.recording
-                width: 8; height: 8; radius: 4
+                width: 8; height: 8; radius: drawers.round > 0 ? 4 : 0
                 anchors.verticalCenter: parent.verticalCenter
                 color: Commons.Color.urgent
                 SequentialAnimation on opacity {
@@ -2040,7 +2076,7 @@ Scope {
                       anchors.right: parent.right
                       anchors.margins: 6
                       width: 22; height: 22
-                      radius: 11
+                      radius: drawers.round > 0 ? 11 : 0
                       color: closeMouse.containsMouse ? Commons.Color.urgent : Qt.alpha(drawers.fill, 0.9)
                       Label { anchors.centerIn: parent; text: "󰅖"; font.pixelSize: Style.font.caption }
                       MouseArea {

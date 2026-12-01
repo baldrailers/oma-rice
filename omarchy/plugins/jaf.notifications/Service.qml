@@ -1113,7 +1113,8 @@ Item {
         y: 0
         width: parent.width - x
         height: popupColumn.y + popupColumn.height + popupWindow.sheetPad
-        color: Color.bar.background
+        // At full strength (island themes make the bar's background see-through).
+        color: Qt.rgba(Color.bar.background.r, Color.bar.background.g, Color.bar.background.b, 1)
         bottomLeftRadius: popupWindow.sheetRound
         onXChanged: sheetSync.restart()
         onHeightChanged: sheetSync.restart()

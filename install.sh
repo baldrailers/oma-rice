@@ -215,6 +215,14 @@ fi
 echo
 echo "Done. Pick a theme with: omarchy theme set <name>   (ls ~/.config/omarchy/themes)"
 
+# The settings window (SUPER + ALT + R, "Rice settings" in the palette) is
+# its own repo and needs Rust to build.
+if ! command -v jaf-rice >/dev/null 2>&1; then
+  echo
+  echo "Rice settings (SUPER + ALT + R) is a separate app: https://github.com/baldrailers/jaf-rice"
+  echo "  git clone https://github.com/baldrailers/jaf-rice && cd jaf-rice && ./install.sh"
+fi
+
 # Plugins Omarchy won't load because shell.json doesn't name them: installed
 # but off. The README's "Optional plugins" table says how to turn each on.
 if ((DO_PLUGINS)) && [[ -f $CONFIG/omarchy/shell.json ]]; then

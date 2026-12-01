@@ -165,15 +165,18 @@ Item {
   property var notchRects: ({})   // screen name -> {x, y, w, h} of jaf.bar's zen notch
   readonly property bool outline: config.outline !== false
   readonly property int outlineWidth: num(config.outlineWidth, 4, 1, 12)
-  // A soft glow round it, in the same accent ("outlineGlow": false for none).
-  readonly property bool outlineGlow: config.outlineGlow !== false
+  // A soft glow round it, in the same accent: off unless "outlineGlow": true
+  // (the extra strokes read as several borders).
+  readonly property bool outlineGlow: config.outlineGlow === true
   readonly property int radius: config.radius === undefined ? Math.max(0, Commons.Style.cornerRadius) : num(config.radius, 10, 0, 60)
   // The bar's own background rule (see jaf.bar): glassy makes the frame as
   // see-through as the bar, and Hyprland blurs behind both (looknfeel.lua's
   // layer rules follow the bar-glassy toggle).
   readonly property string barLook: barConfig.background || (barConfig.transparent === true ? "none" : "opaque")
   readonly property real glassOpacity: { var n = Number(barConfig.glassOpacity); return isFinite(n) && n >= 0.05 && n <= 1 ? n : 0.35 }
-  readonly property color solid: Commons.Color.bar.background
+  // At full strength: themes with floating islands make the bar's own
+  // background see-through, and the frame, its drawers and sheets need a body.
+  readonly property color solid: Qt.rgba(Commons.Color.bar.background.r, Commons.Color.bar.background.g, Commons.Color.bar.background.b, 1)
   readonly property color color: barLook === "glassy"
     ? Qt.rgba(solid.r, solid.g, solid.b, Math.min(solid.a, glassOpacity))
     : solid

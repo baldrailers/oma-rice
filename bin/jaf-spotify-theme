@@ -1,0 +1,34 @@
+#!/bin/bash
+# Spotify in the Omarchy theme's colours (Spicetify): set it up, or say what's
+# missing. Safe to run again; the theme-set hook keeps it in step after.
+#
+#   jaf-spotify-theme          set up / re-apply
+#   jaf-spotify-theme status   what's in place
+
+set -uo pipefail
+hook="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/hooks/theme-set.d/spotify"
+ok() { printf '  ok      %s\n' "$*"; }
+no() { printf '  missing %s\n' "$*"; }
+
+status() {
+  local bad=0
+  command -v spotify >/dev/null && ok "Spotify" || { no "Spotify"; bad=1; }
+  command -v spicetify >/dev/null && ok "spicetify-cli $(spicetify -v 2>/dev/null)" || { no "spicetify-cli (yay -S spicetify-cli)"; bad=1; }
+  [[ -w /opt/spotify && -w /opt/spotify/Apps ]] && ok "/opt/spotify writable" \
+    || { no "write access: sudo chmod a+wr /opt/spotify /opt/spotify/Apps -R"; bad=1; }
+  [[ -f /etc/pacman.d/hooks/spotify-spicetify.hook ]] && ok "pacman hook (keeps access across updates)" \
+    || no "pacman hook: sudo install -Dm644 ~/Work/oma-rice/hardware/pacman/spotify-spicetify.hook /etc/pacman.d/hooks/spotify-spicetify.hook"
+  [[ -d /opt/spotify/Apps/xpui ]] && ok "Spotify patched by Spicetify" || no "Spotify not patched yet (run jaf-spotify-theme)"
+  return $bad
+}
+
+if [[ ${1:-} == status ]]; then status; exit; fi
+
+status || { echo "Fix the missing pieces above, then run jaf-spotify-theme again."; exit 1; }
+[[ -x $hook ]] && "$hook"
+if [[ -d /opt/spotify/Apps/xpui ]]; then
+  spicetify -q apply
+else
+  spicetify -q backup apply
+fi
+echo "Spotify now follows the theme. Restart it if it was open."

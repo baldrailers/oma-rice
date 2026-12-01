@@ -176,7 +176,9 @@ local function rule(name, zen)
     hl.workspace_rule({
       workspace = selector(name),
       gaps_in = 0, gaps_out = 0,
-      no_border = true, no_rounding = true, no_shadow = true,
+      -- The theme's rounding stays: a zen window's corners match the notch
+      -- and the frame's outline, which follow the same radius.
+      no_border = true, no_shadow = true,
     })
   elseif ruled[name] then
     -- A rule can't be removed, only replaced: back to the global look.
@@ -230,9 +232,12 @@ local function apply_existing(before)
   end
 end
 
+local swipe   -- below: the workspace animation follows zen
+
 local function settle()
   maximize(hl.get_active_window())
   hl.exec_scheduled_prop_refresh_immediately()
+  swipe()
 end
 
 -- Recount the workspaces a listed app is on; rule and save only on a change.
@@ -331,6 +336,21 @@ local function give_own_workspace(window)
   end
 end
 
+-- ---------------------------------------------------------------- swipe
+-- Workspaces slide sideways, like swiping between apps on a tablet, while
+-- the workspace you're on is zen; otherwise looknfeel.lua's vertical slide.
+-- Hyprland has one workspace animation, so it's set again on every switch:
+-- the next switch away from a zen workspace swipes.
+local swiping = nil
+function swipe()
+  local ws = hl.get_active_workspace()
+  local horizontal = ws ~= nil and is_zen(ws.name)
+  if horizontal == swiping then return end
+  swiping = horizontal
+  hl.animation({ leaf = "workspaces", enabled = true, speed = 3, bezier = "easeOutQuint",
+    style = horizontal and "slide" or "slidevert" })
+end
+
 -- ---------------------------------------------------------------- commands
 
 function jaf_zen_set(name, zen)
@@ -385,6 +405,9 @@ end
 
 -- ---------------------------------------------------------------- events
 
+hl.on("workspace.active", function() swipe() end)
+hl.on("config.reloaded", function() swiping = nil; swipe() end)
+
 -- A new workspace picks up its look as it appears.
 hl.on("workspace.created", function(ws)
   if ws and ws.name then apply(tostring(ws.name), false) else apply_existing() end
@@ -415,3 +438,4 @@ read_rice()
 apply_existing()
 recount_auto()
 save()
+swipe()
