@@ -19,6 +19,7 @@ GTK_FONT_NOTEBOOK="Patrick Hand 12"
 GTK_FONT_PHOSPHOR="VT323 15"
 GTK_FONT_SERVICE BAY="Saira 11"
 GTK_FONT_UPDRAFT="Rajdhani Semi-Bold 11"
+GTK_FONT_DOTMATRIX="Space Grotesk 11"
 
 case "$1" in
   lightgrid | lightgrid-red) font="$GTK_FONT_LIGHTGRID" ;;
@@ -29,6 +30,7 @@ case "$1" in
   phosphor) font="$GTK_FONT_PHOSPHOR" ;;
   service-bay | service-bay-day) font="$GTK_FONT_SERVICE BAY" ;;
   updraft | updraft-day) font="$GTK_FONT_UPDRAFT" ;;
+  dotmatrix | dotmatrix-day) font="$GTK_FONT_DOTMATRIX" ;;
   *) font="$GTK_FONT_DEFAULT" ;;
 esac
 

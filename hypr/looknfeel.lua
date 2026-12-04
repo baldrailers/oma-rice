@@ -69,16 +69,28 @@ local state_home = os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local
 local translucent_flag = io.open(state_home .. "/oma-rice/inactive-translucent", "r")
 if translucent_flag then translucent_flag:close() end
 
--- This file loads after the theme's hyprland.lua, so theme-specific corner
--- sizes are applied here. The docs generator also reads the square themes.
-local square_themes = {
-  ["cyberpunk-ember"] = true,
-  ["cyberpunk-ember-day"] = true,
-  ["service-bay"] = true,
-  ["service-bay-day"] = true,
-  ["fieldkit"] = true,
+-- Window shape (bin/jaf-window-shape): corners, border and shadow style,
+-- from the theme's window-shape.json with rice.json's "windowShape".<theme>
+-- over it. Corner size, border width and the hard shadow are set here; the
+-- two-corner cut, border patterns and halftone shadow are baked into the
+-- shaders, which --load reloads in the background when they change.
+local shape = {
+  corners = "round", size = 10, border = "solid", borderWidth = 0,
+  shadow = "theme", shadowOffset = 8,
 }
-local rounded_themes = { ["teal-stage"] = 6, ["heisei-retro"] = 3, ["heisei-retro-titleless"] = 3 }
+local function read_shape(load)
+  local p = io.popen("jaf-window-shape --print" .. (load and " --load" or "") .. " 2>/dev/null")
+  if not p then return end
+  for line in p:lines() do
+    local k, v = line:match("^([%w_]+)\t(.*)$")
+    if k and shape[k] ~= nil then
+      if type(shape[k]) == "number" then shape[k] = tonumber(v) or shape[k] else shape[k] = v end
+    end
+  end
+  p:close()
+end
+read_shape(false)
+local applied_shadow = shape.shadow
 local theme_file = io.open(state_home .. "/omarchy/current/theme.name", "r")
 local theme_name = theme_file and theme_file:read("l") or ""
 if theme_file then theme_file:close() end
@@ -92,8 +104,10 @@ hl.config({
     -- borders, shadows and blur follow the curve. rounding_power 3 is a
     -- squircle (2 is a plain circular arc). The shell mirrors this value for
     -- notifications, menus and panels.
-    rounding = square_themes[theme_name] and 0 or rounded_themes[theme_name] or 10,
-    rounding_power = 3.0,
+    rounding = shape.corners == "square" and 0 or math.floor(shape.size),
+    -- 1 makes the corner curve a straight 45-degree cut (with the
+    -- window-shape shaders loaded and corners = cut2, only two of them).
+    rounding_power = (shape.corners == "cut2" or shape.corners == "cut4") and 1.0 or 3.0,
   },
 })
 
@@ -251,6 +265,20 @@ end
 -- tweak shows without a full reload.
 function jaf_rice_apply()
   rice = read_rice()
+  -- --load bakes and reloads the shaders in the background if they changed
+  -- (it waits a moment, so hyprctl can answer once this returns).
+  read_shape(true)
+  -- Leaving the hard shadow (or none) has to bring the theme's own shadow
+  -- back, which only a reload does.
+  if (applied_shadow == "hard" or applied_shadow == "none") and shape.shadow ~= applied_shadow then
+    applied_shadow = shape.shadow
+    os.execute("(sleep 0.2; hyprctl reload) >/dev/null 2>&1 &")
+  end
+  applied_shadow = shape.shadow
+  hl.config({ decoration = {
+    rounding = shape.corners == "square" and 0 or math.floor(shape.size),
+    rounding_power = (shape.corners == "cut2" or shape.corners == "cut4") and 1.0 or 3.0,
+  } })
 
   -- Accent glow on the focused window only; inactive windows cast nothing.
   -- On light themes a glow washes out, so a soft accent-tinted drop instead.
@@ -271,7 +299,28 @@ function jaf_rice_apply()
     end
   end
 
-  hl.config({ general = { border_size = (grid and rice.gridHideBorder) and 0 or theme_border } })
+  -- Window shape's shadow: none, a hard offset copy in the accent, or (halftone)
+  -- whatever shadow is there, drawn as dots by the shaders; a theme with no
+  -- shadow and no glow gets a soft one for the dots to come from.
+  if shape.shadow == "none" then
+    hl.config({ decoration = { shadow = { enabled = false } } })
+  elseif shape.shadow == "hard" then
+    hl.config({ decoration = { shadow = {
+      enabled = true, sharp = true, range = 1, render_power = 1,
+      offset = { shape.shadowOffset, shape.shadowOffset },
+      color = rgba(palette.accent, "d9") or "rgba(000000aa)",
+      color_inactive = "rgba(00000000)",
+    } } })
+  elseif shape.shadow == "halftone" and not theme_shadow and not rice.glow then
+    hl.config({ decoration = { shadow = {
+      enabled = true, sharp = false, range = 24, render_power = 2, offset = { 0, 6 },
+      color = light and "rgba(00000055)" or (rgba(palette.foreground, "33") or "rgba(ffffff33)"),
+      color_inactive = "rgba(00000000)",
+    } } })
+  end
+
+  local width = shape.borderWidth > 0 and math.floor(shape.borderWidth) or theme_border
+  hl.config({ general = { border_size = (grid and rice.gridHideBorder) and 0 or width } })
 
   -- Hyprland's window groups (Super+G) get a tab strip: rounded tabs (square
   -- on square themes), the active one filled with the accent.

@@ -1,0 +1,41 @@
+# Dotmatrix -- after a dot-matrix phone look: true black, white type, greys, and one
+# red. The red is the accent (the cyan slot carries it, as in every theme
+# here, so the prompt and git branch light up); errors take a brighter red of
+# their own so they still stand apart. The other ANSI hues are greys, read by
+# lightness. Shapes come from the dot matrix: dot workspaces, cut corners on
+# windows and islands, wallpapers drawn on an LED dot grid.
+mode = "dark"
+
+accent = "#d71921"
+selection = "#2b2b2b"
+muted = "#6b6b6b"
+
+background = "#000000"
+dark_background = "#000000"
+darker_background = "#000000"
+lighter_background = "#1c1c1c"
+
+foreground = "#e8e8e8"
+dark_foreground = "#5c5c5c"
+light_foreground = "#b5b5b5"
+bright_foreground = "#ffffff"
+
+red = "#ff453a"
+yellow = "#d4d4d4"
+orange = "#a8a8a8"
+green = "#f2f2f2"
+cyan = "#d71921"
+blue = "#9a9a9a"
+magenta = "#808080"
+brown = "#555555"
+
+bright_red = "#ff6b61"
+bright_yellow = "#e8e8e8"
+bright_green = "#ffffff"
+bright_cyan = "#ff4d4d"
+bright_blue = "#c2c2c2"
+bright_magenta = "#a8a8a8"
+
+# A thin white edge on the focused window; the rest barely there.
+hyprland_active_border = "rgb(ffffff)"
+hyprland_inactive_border = "rgba(ffffff26)"

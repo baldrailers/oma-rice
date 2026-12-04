@@ -1,0 +1,28 @@
+# Controls as a dot-matrix phone UI draws them: hairline grey outlines at rest, a solid
+# white fill when chosen, red only for keyboard focus.
+normal-color        = "#e8e8e8"
+normal-fill-alpha   = 0.0
+normal-border       = "#3a3a3a"
+normal-border-width = 1
+normal-border-alpha = 1.0
+
+hover-cursor-color        = "#ffffff"
+hover-cursor-fill-alpha   = 0.08
+hover-cursor-border       = "#6b6b6b"
+hover-cursor-border-width = 1
+hover-cursor-border-alpha = 1.0
+
+focus-color        = "#ffffff"
+focus-fill-alpha   = 0.08
+focus-border       = "#d71921"
+focus-border-width = 2
+focus-border-alpha = 1.0
+
+selected-color        = "#ffffff"
+selected-fill-alpha   = 0.18
+selected-border       = "#ffffff"
+selected-border-width = 1
+selected-border-alpha = 1.0
+
+pressed-fill-alpha   = 0.24
+selection-fill-alpha = 0.35

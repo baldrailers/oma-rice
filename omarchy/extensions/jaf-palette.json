@@ -15,6 +15,10 @@
   // Size in points of code and text in the preview pane (the font is foot's).
   "previewFontSize": 10,
 
+  // Edge the card like the focused window: Hyprland's active border colours,
+  // gradient angle and width (follows the theme). false uses the menu border.
+  "windowBorder": true,
+
   // Local project folders as shell globs, on top of git repos found under ~.
   "projectRoots": ["~/Projects/*"],
 

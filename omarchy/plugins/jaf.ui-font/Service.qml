@@ -44,18 +44,49 @@ Item {
     "service-bay": "Saira",
     "service-bay-day": "Saira",
     "updraft": "Rajdhani",
-    "updraft-day": "Rajdhani"
+    "updraft-day": "Rajdhani",
+    "dotmatrix": "Space Grotesk",
+    "dotmatrix-day": "Space Grotesk"
   })
+
+  // Shell corner radius while the windows cut their corners
+  // (bin/jaf-window-shape's corners = cut2 or cut4). Style.cornerRadius
+  // mirrors Hyprland's decoration:rounding, which is then the size of the
+  // windows' 45-degree cut (hypr/shaders/window-shape), far too round for
+  // menus, popups and the frame. They go square, like the windows' uncut
+  // corners; the surfaces jaf draws itself add the cut (jaf.bar's PopupCuts,
+  // jaf.notifications, jaf.palette, jaf.osd, jaf.menu). Otherwise the shell
+  // follows the mirror.
+  property bool windowsCut: false
+  FileView {
+    path: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/jaf/window-shape.json"
+    watchChanges: true
+    printErrors: false
+    onFileChanged: reload()
+    onLoaded: {
+      var corners = ""
+      try { corners = JSON.parse(text()).corners || "" } catch (e) {}
+      root.windowsCut = corners === "cut2" || corners === "cut4"
+    }
+    onLoadFailed: root.windowsCut = false
+  }
 
   property string themeName: ""
   readonly property string desiredFamily: themeFonts[themeName] || defaultFamily
+  readonly property int desiredCorner: windowsCut ? 0 : -1
 
   function apply() {
-    // Guarded so the fontFamily change handler below cannot recurse.
+    // Guarded so the change handlers below cannot recurse.
     if (Style.fontFamily !== desiredFamily) Style.fontFamily = desiredFamily
+    if (desiredCorner >= 0 && Style.cornerRadius !== desiredCorner) Style.cornerRadius = desiredCorner
   }
 
   onDesiredFamilyChanged: apply()
+  // Leaving a cut theme: let Style re-read the real rounding.
+  onDesiredCornerChanged: {
+    if (desiredCorner < 0 && typeof Style.refresh === "function") Style.refresh()
+    apply()
+  }
   Component.onCompleted: apply()
 
   // A theme switch pushes a new palette through shell IPC and can reassign
@@ -63,6 +94,8 @@ Item {
   Connections {
     target: Style
     function onFontFamilyChanged() { root.apply() }
+    // Style re-reads decoration:rounding on Hyprland reloads; re-pin.
+    function onCornerRadiusChanged() { root.apply() }
   }
 
   // omarchy-theme-set writes the active slug here on every switch. Watched so

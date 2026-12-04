@@ -108,6 +108,17 @@ var dial = [
   { d: "M7 2.5 V6 M17 2.5 V6", stroke: 1.6 }
 ]
 
+// Dotmatrix: a ring of twelve LED dots round a red one.
+var dotRing = (function() {
+  var parts = []
+  for (var k = 0; k < 12; k++) {
+    var a = k * Math.PI / 6
+    parts.push({ d: circle(+(12 + 8.6 * Math.sin(a)).toFixed(2), +(12 - 8.6 * Math.cos(a)).toFixed(2), 0.75), stroke: 1.5 })
+  }
+  parts.push({ d: circle(12, 12, 2.6), fill: true })
+  return parts
+})()
+
 var byTheme = {
   "lightgrid": disc,
   "lightgrid-red": disc,
@@ -132,7 +143,9 @@ var byTheme = {
   "heisei-retro": setSun,
   "heisei-retro-titleless": setSun,
   "teal-stage": notes,
-  "fieldkit": dial
+  "fieldkit": dial,
+  "dotmatrix": dotRing,
+  "dotmatrix-day": dotRing
 }
 
 function forTheme(name) {

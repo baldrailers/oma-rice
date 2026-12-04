@@ -49,12 +49,14 @@ if ! command -v omarchy >/dev/null 2>&1 && [[ ! -d /usr/share/omarchy ]]; then
   echo "This is a rice for Omarchy (https://omarchy.org/); Omarchy doesn't seem to be installed." >&2
   exit 1
 fi
-# Built against Omarchy 4.5: older releases lack some of the built-in bar
-# widgets the layout uses (they just don't appear), so say so up front.
+# Built against Omarchy 4.6: older releases lack some of the built-in bar
+# widgets the layout uses (they just don't appear), and the window-shape
+# shaders are patched for 4.6's Hyprland 0.57.2 (other versions keep the stock
+# shaders: four cut corners, solid borders), so say so up front.
 omarchy_version=$(omarchy version 2>/dev/null | grep -oE '^[0-9]+(\.[0-9]+)*' | head -1)
-if [[ -n $omarchy_version ]] && [[ $(printf '%s\n' "$omarchy_version" 4.5 | sort -V | head -1) != 4.5 ]]; then
-  echo "Note: Omarchy $omarchy_version is older than 4.5, which oma-rice is built on; some built-in bar"
-  echo "      widgets may be missing until you update (omarchy update)."
+if [[ -n $omarchy_version ]] && [[ $(printf '%s\n' "$omarchy_version" 4.6 | sort -V | head -1) != 4.6 ]]; then
+  echo "Note: Omarchy $omarchy_version is older than 4.6, which oma-rice is built on; some built-in bar"
+  echo "      widgets and the window shapes may be missing until you update (omarchy update)."
 fi
 
 # place <src> <dest>: copy, backing up whatever is there unless it's identical.
@@ -197,6 +199,8 @@ if ((DO_FONTS)); then
   for w in Medium SemiBold Bold; do
     fetch Rajdhani "$gf/rajdhani/Rajdhani-$w.ttf" "Rajdhani-$w.ttf"
   done
+  # Dotmatrix theme's shell + GTK font (clean grotesk with a technical edge).
+  fetch SpaceGrotesk "$gf/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf" "SpaceGrotesk[wght].ttf"
   # Notebook theme's shell + GTK font.
   fetch PatrickHand "$gf/patrickhand/PatrickHand-Regular.ttf" "PatrickHand-Regular.ttf"
   for w in Regular Medium SemiBold Bold ExtraBold Black; do

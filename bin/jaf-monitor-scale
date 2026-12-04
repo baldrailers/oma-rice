@@ -85,7 +85,7 @@ case "${1:-}" in
       | [.name, (if (.description // "") == "" then "-" else .description end), (.width | tostring), (.height | tostring), (.refreshRate | tostring), (.x | tostring), (.y | tostring)] | @tsv') ||
       { echo "No monitor ${2:-focused}" >&2; exit 1; }
     scale=$(clean_scale "$1" "$w" "$h")
-    # Under hyprmoncfg (bob), its generated config loads last and hyprmoncfgd
+    # Under hyprmoncfg (the T14), its generated config loads last and hyprmoncfgd
     # re-applies the active profile when the live layout drifts from it, so a
     # scale set here snaps back. Save it to the profile through hyprmoncfg
     # instead; its scale command only acts on the focused display.

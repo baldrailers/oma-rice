@@ -136,6 +136,11 @@ Settings live in `omarchy/extensions/jaf-palette.json` (web search, visible
 rows, local and per-machine project globs, aliases, your own commands) and
 apply on save.
 
+`"windowBorder": true` edges the card like the focused window: the live
+`general:col.active_border` (colours and gradient angle) and
+`general:border_size` from Hyprland, read on every open and after a theme
+switch. On cut-corner themes the cut card's edge takes the same gradient.
+
 ## Keybindings and scripting
 
 Omarchy bindings are Lua closures that `hyprctl binds` can't run, so

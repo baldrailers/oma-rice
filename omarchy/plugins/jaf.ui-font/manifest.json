@@ -4,7 +4,7 @@
   "name": "UI font",
   "version": "1.0.0",
   "author": "jaf",
-  "description": "Sets the shell-wide UI font family",
+  "description": "Sets the shell-wide UI font family, and the shell corner radius on cut-corner themes",
   "kinds": [
     "service"
   ],

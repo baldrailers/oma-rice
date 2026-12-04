@@ -297,6 +297,20 @@ def stage(c):
     return svg("".join(body))
 
 
+def matrix(c):
+    """Dotmatrix: the name on an LED dot panel, lit cells white, the rest faintly
+    there, and a red dot for a full stop."""
+    from dotmatrix import text, text_width, circle as dot_circle
+    pitch, r = 14, 5
+    w = text_width(WORD, pitch) + 2 * pitch
+    x0, y0 = (LW - w) / 2 + r, (LH - 6 * pitch) / 2
+    body = [
+        text(WORD, x0, y0, pitch, r, c["bright_foreground"], off=c["foreground"], off_op=0.12),
+        dot_circle(x0 + text_width(WORD, pitch) + pitch, y0 + 6 * pitch, r + 1, c["accent"]),
+    ]
+    return svg("".join(body))
+
+
 STYLES = {
     "lightgrid": neon,
     "lightgrid-red": neon,
@@ -322,6 +336,8 @@ STYLES = {
     "heisei-retro-titleless": faded,
     "teal-stage": stage,
     "fieldkit": field,
+    "dotmatrix": matrix,
+    "dotmatrix-day": matrix,
 }
 
 

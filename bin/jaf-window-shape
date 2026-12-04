@@ -1,0 +1,271 @@
+#!/usr/bin/env python3
+"""Window shape: corners, border style and shadow style for Hyprland windows.
+
+Settings come from three layers, later ones winning:
+  1. the defaults below (round corners, solid border, the theme's shadow);
+  2. the theme's own window-shape.json (omarchy/themes/<theme>/);
+  3. your overrides in rice.json: "windowShape": { "<theme>": { ... } }
+     (jaf-rice's Window shape page edits these).
+
+Keys (all optional):
+  corners       round | square | cut2 (top-left and bottom-right) | cut4
+  size          corner radius, or the cut's leg, px
+  border        solid | dots | dashes | brackets
+  borderWidth   px; 0 keeps the theme's
+  spacing       dot or dash pitch, px
+  bracket       bracket arm, px past the corner
+  shadow        theme | none | hard | halftone
+  shadowOffset  hard shadow offset, px down and right
+  halftone      halftone dot pitch, px
+
+Hyprland's shaders can't read settings, so the border, halftone and
+two-corner cut are baked into patched copies of its shaders
+(hypr/shaders/window-shape) and loaded with `hyprctl reloadshaders`. Corner
+size, border width and the hard shadow are plain Hyprland settings, set by
+hypr/looknfeel.lua from `jaf-window-shape --print`.
+
+  jaf-window-shape            bake and load the shaders, then re-apply looknfeel
+  jaf-window-shape --load     bake and load the shaders only if they changed
+                              (looknfeel runs this in the background on reload)
+  jaf-window-shape --print    the settings as key<TAB>value lines
+  jaf-window-shape --json     the settings, and where each came from, as JSON
+  jaf-window-shape off        Hyprland's stock shaders
+
+The shaders are patched from one Hyprland version's own. On any other
+version they stay unloaded (stock rendering) and a notice says so.
+"""
+
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+
+HOME = os.path.expanduser("~")
+CONFIG = os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config")
+STATE = os.environ.get("XDG_STATE_HOME") or os.path.join(HOME, ".local/state")
+TEMPLATES = os.path.join(CONFIG, "hypr/shaders/window-shape")
+RICE = os.path.join(CONFIG, "omarchy/rice.json")
+OUT = os.path.join(STATE, "jaf/window-shape")
+EFFECTIVE = os.path.join(STATE, "jaf/window-shape.json")
+
+DEFAULTS = {
+    "corners": "round",
+    "size": 10,
+    "border": "solid",
+    "borderWidth": 0,
+    "spacing": 10,
+    "bracket": 40,
+    "shadow": "theme",
+    "shadowOffset": 8,
+    "halftone": 6,
+}
+CHOICES = {
+    "corners": ["round", "square", "cut2", "cut4"],
+    "border": ["solid", "dots", "dashes", "brackets"],
+    "shadow": ["theme", "none", "hard", "halftone"],
+}
+RANGES = {
+    "size": (0, 80),
+    "borderWidth": (0, 16),
+    "spacing": (3, 60),
+    "bracket": (4, 400),
+    "shadowOffset": (1, 40),
+    "halftone": (3, 30),
+}
+
+
+def theme_name():
+    try:
+        with open(os.path.join(STATE, "omarchy/current/theme.name")) as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
+def load_json(path):
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def theme_defaults(theme):
+    for base in (os.path.join(CONFIG, "omarchy/themes", theme),
+                 os.path.join(STATE, "omarchy/current/theme")):
+        path = os.path.join(base, "window-shape.json")
+        if os.path.isfile(path):
+            return load_json(path)
+    return {}
+
+
+def clean(key, value):
+    """A valid value for key, or None."""
+    if key in CHOICES:
+        return value if value in CHOICES[key] else None
+    if key in RANGES:
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return None
+        lo, hi = RANGES[key]
+        return max(lo, min(hi, value))
+    return None
+
+
+def settings(theme=None, base_only=False):
+    """(theme, values, source per key) for the theme (default: the current
+    one); base_only leaves out your rice.json overrides."""
+    theme = theme or theme_name()
+    values, source = dict(DEFAULTS), {k: "default" for k in DEFAULTS}
+    user = load_json(RICE).get("windowShape", {}).get(theme, {})
+    layers = ((theme_defaults(theme), "theme"),) if base_only else ((theme_defaults(theme), "theme"), (user, "user"))
+    for layer, name in layers:
+        for key, value in layer.items():
+            v = clean(key, value)
+            if v is not None:
+                values[key], source[key] = v, name
+    return theme, values, source
+
+
+def hyprctl(*args):
+    try:
+        return subprocess.run(["hyprctl", *args], capture_output=True, text=True, timeout=5).stdout
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def scale():
+    """The largest monitor scale: the shaders work in physical pixels."""
+    try:
+        return max([m.get("scale", 1) for m in json.loads(hyprctl("monitors", "-j"))] or [1])
+    except ValueError:
+        return 1
+
+
+def bake(values):
+    """{filename: source} with the settings written into each shader."""
+    sc = scale()
+    border = CHOICES["border"].index(values["border"])
+    defines = {
+        "JAF_CUT_TWO": "1" if values["corners"] == "cut2" else "0",
+        "JAF_BORDER": str(border),
+        "JAF_PITCH": "%.2f" % (values["spacing"] * sc),
+        "JAF_BRACKET": "%.2f" % (values["bracket"] * sc),
+        "JAF_HALFTONE_ON": "1" if values["shadow"] == "halftone" else "0",
+        "JAF_HALFTONE": "%.2f" % (values["halftone"] * sc),
+        # Light shadows (a white halo on black) would vanish as dots.
+        "JAF_HT_GAIN": "2.5",
+    }
+    block = "".join("#define %s %s\n" % kv for kv in defines.items())
+    out = {}
+    for name in ("rounding.glsl", "border.glsl", "shadow.glsl"):
+        with open(os.path.join(TEMPLATES, name)) as f:
+            src = f.read()
+        out[name] = src.replace("// @JAF_SETTINGS@", block + "// @JAF_SETTINGS@", 1)
+    return out
+
+
+def notify(msg):
+    subprocess.run(["omarchy-notification-send", msg], capture_output=True)
+
+
+def load(force):
+    theme, values, _ = settings()
+    os.makedirs(OUT, exist_ok=True)
+    # Written in place (not renamed over) so the shell's file watches keep
+    # firing; it's tiny, and only rewritten when it changes.
+    text = json.dumps(dict(values, theme=theme), indent=2) + "\n"
+    try:
+        with open(EFFECTIVE) as f:
+            same = f.read() == text
+    except OSError:
+        same = False
+    if not same:
+        with open(EFFECTIVE, "w") as f:
+            f.write(text)
+
+    try:
+        with open(os.path.join(TEMPLATES, "HYPRLAND_VERSION")) as f:
+            want = f.read().strip()
+    except OSError:
+        print("window shape: %s is not installed" % TEMPLATES, file=sys.stderr)
+        return 1
+    try:
+        have = json.loads(hyprctl("version", "-j")).get("version", "")
+    except ValueError:
+        have = ""
+    if have != want:
+        msg = ("Window shapes paused: the shaders are for Hyprland %s, this is %s "
+               "(hypr/shaders/window-shape/README.md)" % (want, have or "unknown"))
+        print(msg, file=sys.stderr)
+        if values["corners"] == "cut2" or values["border"] != "solid" or values["shadow"] == "halftone":
+            notify(msg)
+        return 0
+
+    files = bake(values)
+    digest = hashlib.sha1("".join(files[k] for k in sorted(files)).encode()).hexdigest()
+    stamp = os.path.join(OUT, "loaded")
+    key = "%s %s" % (digest, os.environ.get("HYPRLAND_INSTANCE_SIGNATURE", ""))
+    try:
+        with open(stamp) as f:
+            if not force and f.read().strip() == key:
+                return 0
+    except OSError:
+        pass
+    shaders = os.path.join(OUT, "shaders")
+    os.makedirs(shaders, exist_ok=True)
+    for name, src in files.items():
+        with open(os.path.join(shaders, name), "w") as f:
+            f.write(src)
+    said = hyprctl("reloadshaders", shaders).strip()
+    if said != "ok":
+        print("window shape: reloadshaders said: %s" % said, file=sys.stderr)
+        hyprctl("reloadshaders")
+        return 1
+    with open(stamp, "w") as f:
+        f.write(key)
+    return 0
+
+
+def main(argv):
+    arg = argv[1] if len(argv) > 1 else ""
+    if arg == "off":
+        hyprctl("reloadshaders")
+        try:
+            os.remove(os.path.join(OUT, "loaded"))
+        except OSError:
+            pass
+        print("window shape: stock shaders")
+        return 0
+    if arg == "--print":
+        _, values, _ = settings()
+        for k, v in values.items():
+            print("%s\t%s" % (k, v))
+        # Hyprland is mid-reload when looknfeel asks; load the shaders a
+        # moment later, detached, so hyprctl can answer.
+        if "--load" in argv:
+            subprocess.Popen([argv[0], "--load", "--wait"], stdin=subprocess.DEVNULL,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        return 0
+    if arg == "--json":
+        theme, values, source = settings(argv[2] if len(argv) > 2 else None)
+        _, base, _ = settings(theme, base_only=True)
+        print(json.dumps({"theme": theme, "values": values, "source": source, "base": base,
+                          "defaults": DEFAULTS, "choices": CHOICES, "ranges": RANGES}, indent=2))
+        return 0
+    if arg == "--load":
+        if "--wait" in argv:
+            time.sleep(0.4)
+        return load(force=False)
+    if arg in ("", "--apply"):
+        rc = load(force=True)
+        hyprctl("eval", "jaf_rice_apply()")
+        return rc
+    print(__doc__.strip(), file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

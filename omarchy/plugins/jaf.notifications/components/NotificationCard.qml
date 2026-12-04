@@ -30,10 +30,13 @@ BorderSurface {
   // Cut-corner card (top-left and bottom-right at 45 degrees), drawn as a
   // polygon behind the content instead of the rounded BorderSurface fill.
   property bool chamfer: false
+  // ... all four corners cut, not just top-left and bottom-right.
+  property bool chamferAll: false
   // On zen's attached toast sheet (Service.qml): no border of its own and a
   // light wash on the sheet's colour, like the dashboard's inner cards.
   property bool inSheet: false
-  readonly property real chamferCut: Style.space(12)
+  // The same leg as the bar popups' cut (jaf.bar's PopupCuts).
+  readonly property real chamferCut: Style.space(16)
   readonly property real chamferStroke: Math.max(1, Style.space(2))
 
   // System monospace font injected by the container.
@@ -102,7 +105,10 @@ BorderSurface {
       joinStyle: ShapePath.MiterJoin
       PathPolyline {
         path: {
-          var w = root.width, h = root.height, i = root.chamferStroke / 2, c = root.chamferCut
+          var w = root.width, h = root.height, i = root.chamferStroke / 2, c = Math.min(root.chamferCut, h / 3, w / 3)
+          if (root.chamferAll)
+            return [Qt.point(c + i, i), Qt.point(w - c - i, i), Qt.point(w - i, c + i), Qt.point(w - i, h - c - i),
+                    Qt.point(w - c - i, h - i), Qt.point(c + i, h - i), Qt.point(i, h - c - i), Qt.point(i, c + i), Qt.point(c + i, i)]
           return [Qt.point(c + i, i), Qt.point(w - i, i), Qt.point(w - i, h - c - i),
                   Qt.point(w - c - i, h - i), Qt.point(i, h - i), Qt.point(i, c + i), Qt.point(c + i, i)]
         }

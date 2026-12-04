@@ -1,0 +1,9 @@
+{
+  "corners": "cut2",
+  "size": 36,
+  "border": "dots",
+  "borderWidth": 4,
+  "spacing": 11,
+  "shadow": "halftone",
+  "halftone": 6
+}

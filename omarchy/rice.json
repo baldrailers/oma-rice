@@ -16,5 +16,29 @@
   },
   "zen": {
     "all": true
+  },
+  "windowShape": {
+    "cyberpunk-matrix": {
+      "size": 18
+    },
+    "cyberpunk-noir-day": {
+      "border": "brackets",
+      "bracket": 24,
+      "corners": "cut2",
+      "size": 18
+    },
+    "dotmatrix": {
+      "border": "brackets",
+      "borderWidth": 3,
+      "shadow": "none",
+      "size": 15
+    },
+    "dotmatrix-day": {
+      "border": "brackets",
+      "borderWidth": 4,
+      "bracket": 26,
+      "shadow": "theme",
+      "size": 36
+    }
   }
 }

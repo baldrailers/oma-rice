@@ -1,0 +1,40 @@
+# Dotmatrix Day -- a dot-matrix phone look, light: black type on paper white, greys
+# for everything else, and the same one red. The red is the accent (the cyan
+# slot carries it, as in every theme here); errors take a deeper red of their
+# own. ANSI hues are greys, read by lightness. Dot workspaces, cut corners on
+# windows and islands, wallpapers drawn on a dot grid in black ink.
+mode = "light"
+
+accent = "#d71921"
+selection = "#d4d4d4"
+muted = "#8a8a8a"
+
+background = "#f2f2f2"
+dark_background = "#e8e8e8"
+darker_background = "#dedede"
+lighter_background = "#ffffff"
+
+foreground = "#1a1a1a"
+dark_foreground = "#9a9a9a"
+light_foreground = "#4a4a4a"
+bright_foreground = "#000000"
+
+red = "#a3121a"
+yellow = "#3d3d3d"
+orange = "#5a5a5a"
+green = "#1f1f1f"
+cyan = "#d71921"
+blue = "#6b6b6b"
+magenta = "#7d7d7d"
+brown = "#9a9a9a"
+
+bright_red = "#d4363d"
+bright_yellow = "#4d4d4d"
+bright_green = "#000000"
+bright_cyan = "#e63a40"
+bright_blue = "#555555"
+bright_magenta = "#6b6b6b"
+
+# A thin black edge on the focused window; the rest barely there.
+hyprland_active_border = "rgb(000000)"
+hyprland_inactive_border = "rgba(00000026)"

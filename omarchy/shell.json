@@ -129,13 +129,17 @@
   },
   "cloneSourceRestores": [
     "jaf.notifications",
-    "jaf.clipboard"
+    "jaf.clipboard",
+    "jaf.osd",
+    "jaf.menu"
   ],
   "disabledPlugins": [
     "omarchy.notifications",
     "omarchy.clipboard",
     "omarchy.dock",
-    "omarchy.emojis"
+    "omarchy.emojis",
+    "omarchy.osd",
+    "omarchy.menu"
   ],
   "idle": {
     "lock": 300,
@@ -144,6 +148,12 @@
   "plugins": [
     {
       "id": "jaf.ui-font"
+    },
+    {
+      "id": "jaf.osd"
+    },
+    {
+      "id": "jaf.menu"
     },
     {
       "id": "jaf.notifications"

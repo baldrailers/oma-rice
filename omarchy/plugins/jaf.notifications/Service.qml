@@ -41,9 +41,24 @@ Item {
   // Corner radius is shared with the menu and shell panels.
   // It mirrors Hyprland's current decoration:rounding value.
   readonly property int cornerRadius: Style.cornerRadius
-  // Cards share the bar islands' shape: under a theme whose islands.style is
-  // "chamfer" they become cut-corner cyberdeck tabs instead of rounded cards.
+  // Cards take the windows' shape (bin/jaf-window-shape): while the windows
+  // cut their corners (top-left and bottom-right, or all four) so do the
+  // cards, instead of rounding them.
   property bool cardChamfer: false
+  property bool cardCutAll: false
+  FileView {
+    path: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/jaf/window-shape.json"
+    watchChanges: true
+    printErrors: false
+    onFileChanged: reload()
+    onLoaded: {
+      var corners = ""
+      try { corners = JSON.parse(text()).corners || "" } catch (e) {}
+      service.cardChamfer = corners === "cut2" || corners === "cut4"
+      service.cardCutAll = corners === "cut4"
+    }
+    onLoadFailed: { service.cardChamfer = false; service.cardCutAll = false }
+  }
   // The theme's islands.style, which also decides how far jaf.bar's islands
   // reach below the bar (see islandSpace).
   property string islandStyle: "soft"
@@ -59,9 +74,8 @@ Item {
     printErrors: false
     onLoaded: {
       service.islandStyle = text().replace(/^\s+|\s+$/g, "") || "soft"
-      service.cardChamfer = service.islandStyle === "chamfer"
     }
-    onLoadFailed: { service.islandStyle = "soft"; service.cardChamfer = false }
+    onLoadFailed: service.islandStyle = "soft"
   }
   // Toasts sit where the settings' "position" says (top-right by default).
   // Only the edge the bar is on is cleared by the bar's size; the other edges
@@ -1207,6 +1221,7 @@ Item {
               timestamp: cardSlot.timestamp
               cornerRadius: service.cornerRadius
               chamfer: service.cardChamfer
+              chamferAll: service.cardCutAll
               inSheet: popupWindow.attached
               fontFamily: service.shell && service.shell.bar ? service.shell.bar.fontFamily : ""
               glyph: cardSlot.glyph

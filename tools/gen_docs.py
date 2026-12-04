@@ -204,8 +204,11 @@ def logos():
 
 def collect_themes(out, rows):
     fonts = dict(re.findall(r'"([\w-]+)":\s*"([^"]+)"', read(FONTS)))
-    m = re.search(r"square_themes\s*=\s*\{(.*?)\}", read(LOOK))
-    square = set(re.findall(r'\["([^"]+)"\]', m.group(1))) if m else set()
+    square = set()
+    for slug in os.listdir(THEMES):
+        shape = os.path.join(THEMES, slug, "window-shape.json")
+        if os.path.isfile(shape) and '"square"' in read(shape):
+            square.add(slug)
     logo_map = logos()
     row_for = {r["paths"][0].split("/")[2]: r["md"] for r in rows if r["paths"][0].startswith("omarchy/themes/")}
     os.makedirs(os.path.join(out, "img"), exist_ok=True)

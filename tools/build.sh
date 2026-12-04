@@ -21,6 +21,7 @@ python3 gen_service_bay.py
 python3 gen_updraft.py
 python3 gen_fieldkit.py
 python3 gen_heisei_retro.py
+python3 gen_dotmatrix.py
 rsvg-convert teal-stage.svg | magick png:- -quality 88 ../omarchy/themes/teal-stage/backgrounds/1-stage.webp
 python3 gen_palette_wallpapers.py   # needs chromium
 python3 gen_unlock.py

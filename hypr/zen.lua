@@ -264,7 +264,7 @@ end
 -- ---------------------------------------------------------------- one app per workspace
 
 -- The workspaces this monitor uses, in order: hyprmoncfg's plan when its
--- generated file binds numbered workspaces to monitors (bob's interleave),
+-- generated file binds numbered workspaces to monitors (the T14's interleave),
 -- otherwise Omarchy's block of ten around the current one.
 local function monitor_ids(monitor, current)
   local ids = {}

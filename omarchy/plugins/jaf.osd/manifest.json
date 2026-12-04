@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "jaf.osd",
+  "name": "My On-screen display",
+  "version": "1.0.0",
+  "author": "Omarchy",
+  "description": "Quickshell volume, brightness, and status overlays; cut-corner card on the cut-corner themes",
+  "kinds": [
+    "panel"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "panel": "Osd.qml"
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.osd"
+  }
+}

@@ -131,6 +131,10 @@ Item {
   readonly property int islandPad: Style.space(8)
   // Per-theme pill look, from the theme's `islands.style` file:
   //   soft  rounded pill, faint outline (default)
+  //   card  soft's faint outline, corners at the window rounding
+  //   cut   chamfer's shape in card's line: top-left and bottom-right corners
+  //         cut at the window rounding, a faint outline, no shadow; matches
+  //         the cut-corner windows (Dotmatrix; hypr/shaders/window-shape)
   //   ink   comic panel: heavy ink outline, small corners, hard offset shadow
   //   neon  rounded pill with a lit edge and a soft halo in the text colour
   //   hard  terminal box: square-ish corners, thin solid outline
@@ -143,7 +147,29 @@ Item {
   //            (FocusTab) in place of a border (hypr/looknfeel.lua drops it)
   //   heisei  slate-blue panels with a muted yellow title-island stripe
   //            (heisei-titleless: the same, the window stripe without a titlebar)
-  property string islandStyle: "soft"
+  // The window shape (bin/jaf-window-shape) has the last word on corners:
+  // while the windows cut theirs, islands are `cut` (or the theme's own
+  // `chamfer`); when they don't, a theme's cut styles fall back to `card`.
+  // Without the shape file the theme's style stands.
+  property string themeIslandStyle: "soft"
+  property string windowCorners: ""
+  readonly property bool windowsCut: windowCorners === "cut2" || windowCorners === "cut4"
+  readonly property bool windowsCutAll: windowCorners === "cut4"
+  readonly property string islandStyle: windowCorners === "" ? themeIslandStyle
+    : windowsCut ? (themeIslandStyle === "chamfer" ? "chamfer" : "cut")
+    : (themeIslandStyle === "cut" || themeIslandStyle === "chamfer") ? "card" : themeIslandStyle
+  FileView {
+    path: root.stateHome + "/jaf/window-shape.json"
+    watchChanges: true
+    printErrors: false
+    onFileChanged: reload()
+    onLoaded: {
+      var corners = ""
+      try { corners = JSON.parse(text()).corners || "" } catch (e) {}
+      root.windowCorners = corners
+    }
+    onLoadFailed: root.windowCorners = ""
+  }
   readonly property bool heiseiStyle: islandStyle === "heisei" || islandStyle === "heisei-titleless"
   readonly property bool focusTabStyle: islandStyle === "underline" || islandStyle === "instrument" || islandStyle === "hud" || heiseiStyle
   // Shadow and halo draw outside the pill, so the panel grows to fit them.
@@ -339,8 +365,13 @@ Item {
     api.barSize = Qt.binding(function() { return root.barSize })
     api.transparent = Qt.binding(function() { return root.transparent })
     api.foregroundAnimationEnabled = Qt.binding(function() { return root.foregroundAnimationEnabled })
-    api.centerSectionRevealHeld = Qt.binding(function() { return root.centerSectionRevealHeld })
-    api._centerHoverRevealSuppressed = Qt.binding(function() { return root.centerHoverRevealSuppressed })
+    if ("barHidden" in api)
+      api.barHidden = Qt.binding(function() { return root.barHidden })
+    // Omarchy 4.6 dropped these from PluginBarApi; bind only where present.
+    if ("centerSectionRevealHeld" in api)
+      api.centerSectionRevealHeld = Qt.binding(function() { return root.centerSectionRevealHeld })
+    if ("_centerHoverRevealSuppressed" in api)
+      api._centerHoverRevealSuppressed = Qt.binding(function() { return root.centerHoverRevealSuppressed })
     root.syncPluginBarApiObjects(api)
   }
 
@@ -1441,9 +1472,9 @@ Item {
     printErrors: false
     onLoaded: {
       var v = text().replace(/^\s+|\s+$/g, "")
-      root.islandStyle = ["soft", "ink", "neon", "hard", "chamfer", "underline", "instrument", "hud", "heisei", "heisei-titleless"].indexOf(v) !== -1 ? v : "soft"
+      root.themeIslandStyle = ["soft", "card", "cut", "ink", "neon", "hard", "chamfer", "underline", "instrument", "hud", "heisei", "heisei-titleless"].indexOf(v) !== -1 ? v : "soft"
     }
-    onLoadFailed: root.islandStyle = "soft"
+    onLoadFailed: root.themeIslandStyle = "soft"
   }
 
   // Zen mode (hypr/zen.lua): on a zen workspace that has an app, this screen's
@@ -2115,6 +2146,13 @@ Item {
 
   Component { id: emptyModuleComponent; Item { implicitWidth: 0; implicitHeight: 0; visible: false } }
 
+  // Cut-corner popup cards while the windows cut theirs (see PopupCuts.qml).
+  PopupCuts {
+    target: root
+    active: root.islandStyle === "cut" || root.islandStyle === "chamfer"
+    all: root.windowsCutAll
+  }
+
   component DragGhostPanel: PanelWindow {
     id: ghostWindow
 
@@ -2382,7 +2420,20 @@ Item {
 
     readonly property string kind: root.islandStyle
     readonly property color ink: root.themeForeground
-    readonly property real corner: kind === "ink" ? 4 : kind === "hard" ? 3 : (kind === "underline" || kind === "instrument") ? 6 : height / 2
+    readonly property real corner: kind === "ink" ? 4 : kind === "hard" ? 3 : (kind === "underline" || kind === "instrument") ? 6
+      : kind === "card" ? Math.min(Math.max(0, Style.cornerRadius), height / 2) : height / 2
+    // cut: the corner's leg. Fixed rather than the window's cut, which is far
+    // larger than an island, and kept small enough that a short island still
+    // has a flat edge.
+    readonly property real bevel: Math.min(10, height * 0.3)
+    function cutPoints(w, h, inset) {
+      var c = island.bevel, i = inset
+      if (root.windowsCutAll)
+        return [Qt.point(c + i, i), Qt.point(w - c - i, i), Qt.point(w - i, c + i), Qt.point(w - i, h - c - i),
+                Qt.point(w - c - i, h - i), Qt.point(c + i, h - i), Qt.point(i, h - c - i), Qt.point(i, c + i), Qt.point(c + i, i)]
+      return [Qt.point(c + i, i), Qt.point(w - i, i), Qt.point(w - i, h - c - i),
+              Qt.point(w - c - i, h - i), Qt.point(i, h - i), Qt.point(i, c + i), Qt.point(c + i, i)]
+    }
 
     visible: root.islandMode && spanWidth > 0
     x: spanX - root.islandPad
@@ -2396,6 +2447,9 @@ Item {
     readonly property real cut: Math.min(height * 0.42, 10)
     function chamferPoints(w, h, inset) {
       var c = island.cut, i = inset
+      if (root.windowsCutAll)
+        return [Qt.point(c + i, i), Qt.point(w - c - i, i), Qt.point(w - i, c + i), Qt.point(w - i, h - c - i),
+                Qt.point(w - c - i, h - i), Qt.point(c + i, h - i), Qt.point(i, h - c - i), Qt.point(i, c + i), Qt.point(c + i, i)]
       return [Qt.point(c + i, i), Qt.point(w - i, i), Qt.point(w - i, h - c - i),
               Qt.point(w - c - i, h - i), Qt.point(i, h - i), Qt.point(i, c + i), Qt.point(c + i, i)]
     }
@@ -2423,6 +2477,19 @@ Item {
         fillColor: root.fill
         joinStyle: ShapePath.MiterJoin
         PathPolyline { path: island.chamferPoints(island.width, island.height, 1) }
+      }
+    }
+
+    Shape {
+      visible: island.kind === "cut"
+      anchors.fill: parent
+      preferredRendererType: Shape.CurveRenderer
+      ShapePath {
+        strokeWidth: 1
+        strokeColor: Qt.alpha(island.ink, 0.12)
+        fillColor: root.fill
+        joinStyle: ShapePath.MiterJoin
+        PathPolyline { path: island.cutPoints(island.width, island.height, 0.5) }
       }
     }
 
@@ -2455,12 +2522,12 @@ Item {
     }
 
     Rectangle {
-      visible: island.kind !== "chamfer" && island.kind !== "instrument" && island.kind !== "hud" && !root.heiseiStyle
+      visible: island.kind !== "chamfer" && island.kind !== "cut" && island.kind !== "instrument" && island.kind !== "hud" && !root.heiseiStyle
       anchors.fill: parent
       radius: island.corner
       color: root.fill
       border.width: island.kind === "ink" ? 2 : 1
-      border.color: island.kind === "soft" ? Qt.alpha(island.ink, 0.12)
+      border.color: island.kind === "soft" || island.kind === "card" ? Qt.alpha(island.ink, 0.12)
                   : island.kind === "hard" ? Qt.alpha(island.ink, 0.55)
                   : island.kind === "neon" ? Qt.alpha(island.ink, 0.85)
                   : island.kind === "underline" ? Qt.alpha(island.ink, 0.26)

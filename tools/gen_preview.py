@@ -4,7 +4,7 @@
 Composites a mock terminal window, lit in the theme's accent, over the theme's
 first wallpaper. `omarchy-theme-switcher` shows preview.png in the theme picker.
 
-    ./gen_preview.py [lightgrid|lightgrid-red|hexmesh|hexmesh-day|manga|manga-night|cyberpunk|cyberpunk-day|cyberpunk-matrix|cyberpunk-matrix-day|cyberpunk-noir|cyberpunk-noir-day|cyberpunk-ember|cyberpunk-ember-day|notebook|phosphor|service-bay|service-bay-day|updraft|updraft-day|all]
+    ./gen_preview.py [lightgrid|lightgrid-red|hexmesh|hexmesh-day|manga|manga-night|cyberpunk|cyberpunk-day|cyberpunk-matrix|cyberpunk-matrix-day|cyberpunk-noir|cyberpunk-noir-day|cyberpunk-ember|cyberpunk-ember-day|notebook|phosphor|service-bay|service-bay-day|updraft|updraft-day|nothing|dotmatrix-day|all]
 """
 
 import os
@@ -17,6 +17,70 @@ PW, PH = 1800, 1012
 MONO = "JetBrains Mono, CaskaydiaMono Nerd Font, DejaVu Sans Mono, monospace"
 
 THEMES = {
+    "dotmatrix-day": {
+        "label": "",
+        "wallpaper": "1-ring.png",
+        "style": "dotmatrix",
+        # Paper white, hairline grey edge, the same red recording dot.
+        "edge": "#d4d4d4",
+        "accent": "#d71921",
+        "pale": "#000000",
+        "bg": "#f2f2f2",
+        "darkbg": "#f2f2f2",
+        "fg": "#1a1a1a",
+        "dim": "#8a8a8a",
+        "red": "#a3121a",
+        "orange": "#5a5a5a",
+        "yellow": "#3d3d3d",
+        "green": "#1f1f1f",
+        "blue": "#6b6b6b",
+        "magenta": "#7d7d7d",
+        "rows": [
+            [("dim", "~/"), ("accent", " ● "), ("fg", "omarchy theme set dotmatrix-day")],
+            [("fg", "  as little design as possible.")],
+            [],
+            [("dim", "~/"), ("accent", " ● "), ("fg", "ls glyphs/")],
+            [("blue", "  matrix/"), ("dim", "  "), ("fg", "ring.svg"), ("dim", "  "), ("orange", "dots.toml")],
+            [("blue", "  sounds/"), ("dim", "  "), ("green", "tick.wav"), ("dim", "  "), ("yellow", "beep.wav")],
+            [],
+            [("dim", "~/"), ("accent", " ● "), ("fg", "record --mono")],
+            [("green", "  ok "), ("dim", "00:42 captured"), ("red", "  ● rec")],
+            [],
+            [("dim", "~/"), ("accent", " ● "), ("pale", "█")],
+        ],
+    },
+    "dotmatrix": {
+        "label": "",
+        "wallpaper": "1-ring.png",
+        "style": "dotmatrix",
+        # True black, hairline grey edge, one red recording dot.
+        "edge": "#2b2b2b",
+        "accent": "#d71921",
+        "pale": "#ffffff",
+        "bg": "#000000",
+        "darkbg": "#000000",
+        "fg": "#e8e8e8",
+        "dim": "#6b6b6b",
+        "red": "#ff453a",
+        "orange": "#a8a8a8",
+        "yellow": "#d4d4d4",
+        "green": "#f2f2f2",
+        "blue": "#9a9a9a",
+        "magenta": "#808080",
+        "rows": [
+            [("dim", "~/"), ("accent", " ● "), ("fg", "omarchy theme set nothing")],
+            [("fg", "  less, but better.")],
+            [],
+            [("dim", "~/"), ("accent", " ● "), ("fg", "ls glyphs/")],
+            [("blue", "  matrix/"), ("dim", "  "), ("fg", "ring.svg"), ("dim", "  "), ("orange", "dots.toml")],
+            [("blue", "  sounds/"), ("dim", "  "), ("green", "tick.wav"), ("dim", "  "), ("yellow", "beep.wav")],
+            [],
+            [("dim", "~/"), ("accent", " ● "), ("fg", "record --mono")],
+            [("green", "  ok "), ("dim", "00:42 captured"), ("red", "  ● rec")],
+            [],
+            [("dim", "~/"), ("accent", " ● "), ("pale", "█")],
+        ],
+    },
     "heisei-retro": {
         "label": "Terminal / evening session",
         "wallpaper": "1-faded-sun.png",
@@ -734,6 +798,15 @@ def overlay_svg(t):
                  f'fill="{t.get("shadow", t["pale"])}"/>')
         s.append(f'<rect x="{WX}" y="{WY}" width="{WW}" height="{WH}" fill="{t["bg"]}" '
                  f'stroke="{t["pale"]}" stroke-width="6"/>')
+    elif t.get("style") == "dotmatrix":
+        # Top-left and bottom-right cut, as hypr/shaders/window-shape draws them.
+        c, x2, y2 = 50, WX + WW, WY + WH
+        s.append(f'<path d="M{WX + c} {WY}H{x2}V{y2 - c}L{x2 - c} {y2}H{WX}V{WY + c}Z" '
+                 f'fill="{t["bg"]}" fill-opacity="0.86" stroke="{t["edge"]}" stroke-width="2" stroke-linejoin="miter"/>')
+        # The window's title as an LED dot panel, and a red recording dot.
+        from dotmatrix import text as dot_text
+        s.append(dot_text("OMARCHY", WX + 40, WY + 34, 6, 2.2, t["fg"], off=t["fg"], off_op=0.12))
+        s.append(f'<circle cx="{WX + WW - 46}" cy="{WY + 52}" r="9" fill="{t["accent"]}"/>')
     elif t.get("style") == "heisei":
         s.append(f'<rect x="{WX + 5}" y="{WY + 7}" width="{WW}" height="{WH}" rx="3" fill="#213346"/>')
         s.append(f'<rect x="{WX}" y="{WY}" width="{WW}" height="{WH}" rx="3" fill="{t["bg"]}" stroke="#526d85"/>')

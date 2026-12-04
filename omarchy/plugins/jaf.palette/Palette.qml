@@ -3,6 +3,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 import QtQuick.Effects
+import QtQuick.Shapes
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
@@ -122,7 +123,16 @@ Item {
   property color background: Commons.Color.menu.background
   property color foreground: Commons.Color.menu.text
   property color border: Commons.Color.menu.border
-  property var borderSpec: Border.surfaceSpec("menu", "border", border, Math.max(1, Style.space(2)))
+  property var menuBorderSpec: Border.surfaceSpec("menu", "border", border, Math.max(1, Style.space(2)))
+  // "windowBorder": true in the settings draws the card's edge like the
+  // focused window's: Hyprland's live col.active_border (colours and angle)
+  // and border_size, read on every open. Otherwise it's the [menu] border.
+  readonly property bool windowBorder: root.config.windowBorder === true
+  property var windowBorderSpec: null
+  property var borderSpec: windowBorder && windowBorderSpec ? windowBorderSpec : menuBorderSpec
+  // Stroke colours for the cut card's edge: two or more for a gradient.
+  readonly property var borderColors: borderSpec.gradient && borderSpec.gradient.enabled
+    ? borderSpec.gradient.colors : [Border.color(borderSpec), Border.color(borderSpec)]
   property color scrim: Commons.Color.menu.scrim
   property color selectedBackground: Commons.Color.menu.selectedBackground
   property color selectedText: Commons.Color.menu.selectedText
@@ -130,6 +140,10 @@ Item {
   property color accent: Commons.Color.accent
   property var selectedBorderSpec: Border.surfaceSpec("menu", "selected-border", selectedBorder, 0)
   readonly property int cornerRadius: Style.cornerRadius
+  // While the windows cut their corners (bin/jaf-window-shape), the card
+  // takes the same shape.
+  property bool cutCard: false
+  readonly property real cardCut: Style.space(20)
   property string fontFamily: Style.font.menuFamily
   property int contentMargin: Style.spacing.panelPadding
   property int headerHeight: Math.max(Style.space(38), Style.font.title + Style.spacing.controlPaddingY * 2)
@@ -156,6 +170,7 @@ Item {
     root.pointerOrigin = null
     root.opened = true
     themeColorsFile.reload()
+    if (root.windowBorder) windowBorderProc.running = true
     // Changed or new providers load now; the list refreshes when they land.
     root.scanProviders()
     // Folder listings from an earlier open are shown at once but relisted.
@@ -327,12 +342,37 @@ Item {
     return String(raw || "").replace(/^\s*\/\/[^\n]*(\n|$)/gm, "").replace(/,(\s*[}\]])/g, "$1")
   }
 
+  // hyprctl's two answers, one JSON object per line: the active border
+  // ("ff000000 ffd71921 45deg", or one colour) and border_size.
+  function applyWindowBorder(raw) {
+    var lines = String(raw || "").split("\n").filter(function(l) { return l.trim().length > 0 })
+    var grad = "", width = 0
+    for (var i = 0; i < lines.length; i++) {
+      var o = null
+      try { o = JSON.parse(lines[i]) } catch (e) { continue }
+      if (o.option === "general:col.active_border") grad = String(o.gradient || o.str || "")
+      else if (o.option === "general:border_size") width = Number(o.int) || 0
+    }
+    var colors = [], angle = 0
+    var parts = grad.trim().split(/\s+/)
+    for (var j = 0; j < parts.length; j++) {
+      var m = parts[j].match(/^(?:0x)?([0-9a-fA-F]{8})$/)
+      if (m) colors.push(Qt.color("#" + m[1]))
+      else if (/^-?\d+(\.\d+)?deg$/.test(parts[j])) angle = Number(parts[j].replace(/deg$/, ""))
+    }
+    if (colors.length === 0 || width <= 0) { root.windowBorderSpec = null; return }
+    var spec = Border.flat(colors[0], width)
+    spec.gradient = { colors: colors, angle: angle, enabled: colors.length > 1 }
+    root.windowBorderSpec = spec
+  }
+
   function applyConfig(raw) {
     var next = ({})
     try { next = JSON.parse(root.stripJsonc(raw)) || ({}) }
     catch (e) { console.warn("jaf.palette: can't read " + root.configPath + ": " + e) }
     root.config = next
     root.maxVisibleRows = next.maxVisibleRows > 0 ? Math.round(next.maxVisibleRows) : 8
+    if (next.windowBorder === true) windowBorderProc.running = true
     root.eachProvider(function(p) { p.obj.settings = root.providerSettings(p.id) })
     // Turning a provider on or off takes a rescan.
     root.scanProviders()
@@ -1194,6 +1234,15 @@ Item {
   }
 
   Process {
+    id: windowBorderProc
+    command: ["bash", "-c", "hyprctl getoption -j general:col.active_border | tr -d '\\n'; echo; hyprctl getoption -j general:border_size | tr -d '\\n'; echo"]
+    stdout: StdioCollector {
+      waitForEnd: true
+      onStreamFinished: root.applyWindowBorder(text)
+    }
+  }
+
+  Process {
     id: listProc
     property string dir: ""
     command: ["bash", "-c", "cd -- \"$1\" 2>/dev/null || exit 0; echo OK; ls -1Apt --group-directories-first", "bash", listProc.dir]
@@ -1202,6 +1251,44 @@ Item {
       onStreamFinished: root.loadListing(text, listProc.dir)
     }
   }
+
+  FileView {
+    path: (Quickshell.env("XDG_STATE_HOME") || (root.home + "/.local/state")) + "/omarchy/current/theme.name"
+    watchChanges: true
+    printErrors: false
+    onFileChanged: { reload(); if (root.windowBorder) windowBorderTimer.restart() }
+  }
+  // Hyprland reloads its config a moment after the theme switches.
+  Timer {
+    id: windowBorderTimer
+    interval: 1500
+    onTriggered: windowBorderProc.running = true
+  }
+  // The windows' shape (bin/jaf-window-shape): cut windows get a cut card.
+  property bool jafCutAll: false
+  FileView {
+    path: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/jaf/window-shape.json"
+    watchChanges: true
+    printErrors: false
+    onFileChanged: reload()
+    onLoaded: {
+      var corners = ""
+      try { corners = JSON.parse(text()).corners || "" } catch (e) {}
+      root.cutCard = corners === "cut2" || corners === "cut4"
+      root.jafCutAll = corners === "cut4"
+    }
+    onLoadFailed: { root.cutCard = false; root.jafCutAll = false }
+  }
+  // Cut-corner polygon, inset by i: top-left and bottom-right cut by c, or
+  // all four when the windows cut all four.
+  function jafCutPoints(w, h, i, c) {
+    if (jafCutAll)
+      return [Qt.point(c + i, i), Qt.point(w - c - i, i), Qt.point(w - i, c + i), Qt.point(w - i, h - c - i),
+              Qt.point(w - c - i, h - i), Qt.point(c + i, h - i), Qt.point(i, h - c - i), Qt.point(i, c + i), Qt.point(c + i, i)]
+    return [Qt.point(c + i, i), Qt.point(w - i, i), Qt.point(w - i, h - c - i),
+            Qt.point(w - c - i, h - i), Qt.point(i, h - i), Qt.point(i, c + i), Qt.point(c + i, i)]
+  }
+
 
   FileView {
     id: historyFile
@@ -1316,14 +1403,66 @@ Item {
       width: root.cardWidth + previewSpace
       height: Math.min(contentTopInset + contentBottomInset + root.headerHeight + root.contentSpacing * 2 + listHeight + root.footerHeight,
                        panel.height - y - Style.gapsOut)
-      radius: root.cornerRadius
+      radius: root.cutCard ? 0 : root.cornerRadius
       anchors.horizontalCenter: parent.horizontalCenter
       // Fixed top edge: the card grows downward as results change instead of
       // re-centering on every keystroke.
       y: Math.round(panel.height * 0.18)
-      color: root.background
-      borderSpec: root.borderSpec
+      color: root.cutCard ? "transparent" : root.background
+      borderSpec: root.cutCard ? Border.none() : root.borderSpec
       padding: root.contentMargin
+
+      // The cut card, drawn behind the content in the card's own colours.
+      Shape {
+        visible: root.cutCard
+        anchors.fill: parent
+        z: -1
+        preferredRendererType: Shape.CurveRenderer
+        ShapePath {
+          strokeWidth: -1
+          fillColor: root.background
+          PathPolyline {
+            path: {
+              var w = card.width, h = card.height, c = Math.min(root.cardCut, h / 3, w / 3)
+              return root.jafCutPoints(w, h, 0, c)
+            }
+          }
+        }
+        // The edge as a filled ring (outer outline minus the inset one), so a
+        // gradient border can colour it.
+        ShapePath {
+          id: cutPath
+          readonly property real w: Math.max(1, Border.top(root.borderSpec))
+          readonly property var ends: {
+            var a = (root.borderSpec.gradient && root.borderSpec.gradient.enabled ? root.borderSpec.gradient.angle : 0) * Math.PI / 180
+            var dx = Math.cos(a), dy = Math.sin(a)
+            var len = (Math.abs(card.width * dx) + Math.abs(card.height * dy)) / 2
+            return { x1: card.width / 2 - dx * len, y1: card.height / 2 - dy * len,
+                     x2: card.width / 2 + dx * len, y2: card.height / 2 + dy * len }
+          }
+          strokeWidth: -1
+          fillRule: ShapePath.OddEvenFill
+          fillGradient: LinearGradient {
+            x1: cutPath.ends.x1; y1: cutPath.ends.y1
+            x2: cutPath.ends.x2; y2: cutPath.ends.y2
+            GradientStop { position: 0; color: root.borderColors[0] }
+            GradientStop { position: root.borderColors.length > 2 ? 0.5 : 1; color: root.borderColors[root.borderColors.length > 2 ? 1 : root.borderColors.length - 1] }
+            GradientStop { position: 1; color: root.borderColors[root.borderColors.length - 1] }
+          }
+          PathSvg {
+            path: {
+              var w = card.width, h = card.height, b = cutPath.w, c = Math.min(root.cardCut, h / 3, w / 3)
+              // The inner outline is the outer one moved in by b; its cuts are
+              // shorter by b(2 - sqrt 2), so the diagonal is as thick as the rest.
+              function poly(pts) {
+                return "M " + pts.map(function(p) { return p.x + " " + p.y }).join(" L ") + " Z "
+              }
+              var ci = c - b * (2 - Math.SQRT2)
+              return poly(root.jafCutPoints(w, h, 0, c)) + poly(root.jafCutPoints(w, h, b, Math.max(0, ci)))
+            }
+          }
+        }
+      }
 
       MouseArea { anchors.fill: parent; onClicked: {} }
 

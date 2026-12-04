@@ -27,7 +27,7 @@ import qs.Commons as Commons
 // Key-opened ones ("pinned") take the keyboard and close on Esc or a click
 // outside. Each drawer window is placed by the compositor inside the bar's
 // and strips' exclusive zones, so it hangs off whichever of them holds that
-// edge -- under a top bar on Nitro, under the top strip on bob.
+// edge -- under a top bar on Nitro, under the top strip on the T14.
 Scope {
   id: drawers
 
