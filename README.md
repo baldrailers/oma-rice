@@ -186,7 +186,9 @@ changes as you go.
   through `jq`: `windows` (glow on/off, `glowRange`, `glowStrength`, `spin`,
   `spinSeconds`, `spinOnBattery`, `dim`, `tabHeight`, `gridHideBorder`, and
   the tiling gaps `gapsIn` / `gapsOut`, 3 / 6 px against Omarchy's 5 / 10, left
-  at 0 while Omarchy's no-gaps toggle is on) and
+  at 0 while Omarchy's no-gaps toggle is on, and `columnWidth`, the scrolling
+  layout's column as a share of the screen: 0.5, so two columns meet both edges;
+  Omarchy's 0.49 left its 2% as wide margins at the sides) and
   `bar.position`. `machines.<hostname>` holds overrides for one machine, merged
   over the rest, so one synced file serves both (the T14: `zen.all`).
   After a change, `hyprctl eval 'jaf_rice_apply()'` re-applies it without a

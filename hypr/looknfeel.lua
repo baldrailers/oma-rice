@@ -207,6 +207,8 @@ local rice_defaults = {
   gridHideBorder = true,  -- grid themes drop the border for corner brackets
   gapsIn = 3,             -- gap between tiled windows, px (Omarchy: 5)
   gapsOut = 6,            -- gap between tiled windows and the screen edge, px (Omarchy: 10)
+  columnWidth = 0.5,      -- scrolling layout's column, share of the screen (Omarchy: 0.49,
+                          -- whose leftover 2% shows as wide margins at the screen edges)
 }
 local function read_rice()
   local cfg = (os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")) .. "/omarchy/rice.json"
@@ -334,6 +336,7 @@ function jaf_rice_apply()
       gaps_out = clamp(math.floor(rice.gapsOut), 0, 80),
     } })
   end
+  hl.config({ scrolling = { column_width = clamp(rice.columnWidth, 0.1, 1.0) } })
 
   -- Hyprland's window groups (Super+G) get a tab strip: rounded tabs (square
   -- on square themes), the active one filled with the accent.

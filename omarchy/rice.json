@@ -11,7 +11,8 @@
     "tabHeight": 16,
     "gridHideBorder": true,
     "gapsIn": 3,
-    "gapsOut": 6
+    "gapsOut": 6,
+    "columnWidth": 0.5
   },
   "bar": {
     "position": "top"
