@@ -205,6 +205,8 @@ local rice_defaults = {
   dim = 0.12,             -- dim on unfocused windows, 0-1
   tabHeight = 16,         -- window-group tab height, px
   gridHideBorder = true,  -- grid themes drop the border for corner brackets
+  gapsIn = 3,             -- gap between tiled windows, px (Omarchy: 5)
+  gapsOut = 6,            -- gap between tiled windows and the screen edge, px (Omarchy: 10)
 }
 local function read_rice()
   local cfg = (os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")) .. "/omarchy/rice.json"
@@ -321,6 +323,17 @@ function jaf_rice_apply()
 
   local width = shape.borderWidth > 0 and math.floor(shape.borderWidth) or theme_border
   hl.config({ general = { border_size = (grid and rice.gridHideBorder) and 0 or width } })
+
+  -- Tiling gaps, unless Omarchy's no-gaps toggle (omarchy hyprland window
+  -- gaps toggle, or the fullscreen desktop) has them at 0.
+  local home = os.getenv("HOME") or ""
+  local nogaps = io.open(home .. "/.local/state/omarchy/toggles/hypr/window-no-gaps.lua", "r")
+  if nogaps then nogaps:close() else
+    hl.config({ general = {
+      gaps_in = clamp(math.floor(rice.gapsIn), 0, 40),
+      gaps_out = clamp(math.floor(rice.gapsOut), 0, 80),
+    } })
+  end
 
   -- Hyprland's window groups (Super+G) get a tab strip: rounded tabs (square
   -- on square themes), the active one filled with the accent.

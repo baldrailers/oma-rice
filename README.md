@@ -184,7 +184,9 @@ changes as you go.
 
 - `omarchy/rice.json` -- the Hyprland side, read by `hypr/looknfeel.lua`
   through `jq`: `windows` (glow on/off, `glowRange`, `glowStrength`, `spin`,
-  `spinSeconds`, `spinOnBattery`, `dim`, `tabHeight`, `gridHideBorder`) and
+  `spinSeconds`, `spinOnBattery`, `dim`, `tabHeight`, `gridHideBorder`, and
+  the tiling gaps `gapsIn` / `gapsOut`, 3 / 6 px against Omarchy's 5 / 10, left
+  at 0 while Omarchy's no-gaps toggle is on) and
   `bar.position`. `machines.<hostname>` holds overrides for one machine, merged
   over the rest, so one synced file serves both (the T14: `zen.all`).
   After a change, `hyprctl eval 'jaf_rice_apply()'` re-applies it without a

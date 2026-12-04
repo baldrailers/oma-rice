@@ -9,7 +9,9 @@
     "spinOnBattery": true,
     "dim": 0.12,
     "tabHeight": 16,
-    "gridHideBorder": true
+    "gridHideBorder": true,
+    "gapsIn": 3,
+    "gapsOut": 6
   },
   "bar": {
     "position": "top"
