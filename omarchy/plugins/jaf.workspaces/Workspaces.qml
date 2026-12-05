@@ -262,7 +262,12 @@ BarWidget {
   Timer {
     id: numbersFailsafe
     interval: 5000
-    onTriggered: root.setSuperHeld(false)
+    onTriggered: {
+      // Logged so a lost release shows up: journalctl --user | grep "jaf.workspaces: SUPER"
+      console.log("jaf.workspaces: SUPER release missed, numbers hidden by the failsafe (focused " +
+                  (Hyprland.activeToplevel ? Hyprland.activeToplevel.title : "none") + ")")
+      root.setSuperHeld(false)
+    }
   }
 
   function setSuperHeld(held) {

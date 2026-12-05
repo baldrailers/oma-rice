@@ -114,12 +114,17 @@ o.bind("SUPER + D", "Snap window to a grid", "omarchy-shell shell toggle jaf.div
 -- event socket ("custom>>jaf-super>>1|0"), so nothing is spawned per keypress.
 -- Bound without the SUPER modifier: at keydown Hyprland has not yet added
 -- SUPER to the active mods, so "SUPER + Super_L" would never match the press.
--- Non-consuming, so every SUPER chord still works as before.
+-- Non-consuming, so every SUPER chord still works as before. Hyprland 0.57
+-- refuses a bind's release while the session is locked, while a window
+-- inhibits shortcuts or during input capture, and a SUPER chord can land in
+-- any of those (lock, or a workspace whose window grabs the keyboard), which
+-- left the numbers up after SUPER was let go. The flags let the release
+-- through; the key still reaches the app.
 for _, key in ipairs({ "Super_L", "Super_R" }) do
   o.bind_hold(key,
     "Show workspace numbers", function() hl.dispatch(hl.dsp.event("jaf-super>>1")) end,
     "Hide workspace numbers", function() hl.dispatch(hl.dsp.event("jaf-super>>0")) end,
-    { non_consuming = true })
+    { non_consuming = true, locked = true, dont_inhibit = true, allow_input_capture = true })
 end
 
 -- SUPER + grave: a Quake terminal. foot drops down from the top in
