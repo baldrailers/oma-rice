@@ -270,13 +270,26 @@ BarWidget {
     }
   }
 
+  // Hyprland 0.57 drops the release after a SUPER chord that switches
+  // workspace when SUPER registered as press-release-press just before it
+  // (seen with SUPER + TAB, recorded 2026-12-05). People let go of SUPER right
+  // after such a switch, so a switch while the numbers are up hides them a
+  // moment later; another SUPER press or switch in that moment keeps them.
+  Timer {
+    id: numbersAfterSwitch
+    interval: 700
+    onTriggered: root.setSuperHeld(false)
+  }
+
   function setSuperHeld(held) {
     if (held) {
       numbersDelay.restart()
       numbersFailsafe.restart()
+      numbersAfterSwitch.stop()
     } else {
       numbersDelay.stop()
       numbersFailsafe.stop()
+      numbersAfterSwitch.stop()
       root.showNumbers = false
     }
   }
@@ -325,6 +338,8 @@ BarWidget {
         return
       }
       root.resolveMonitor()
+      if (event.name === "workspacev2" && (root.showNumbers || numbersDelay.running))
+        numbersAfterSwitch.restart()
       if (event.name === "urgent") {
         root.markUrgent(event.data)
       } else if (event.name === "workspace" || event.name === "workspacev2") {
