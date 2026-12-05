@@ -254,11 +254,24 @@ BarWidget {
     onTriggered: root.showNumbers = true
   }
 
+  // The release can go missing (seen 2026-12-05 on Omarchy 4.6; probably a
+  // SUPER chord that hands the keyboard to a shell surface), which left the
+  // bar showing numbers instead of pips for good. Hyprland exposes no
+  // live modifier state to check against, so numbers stay up at most this long
+  // per press.
+  Timer {
+    id: numbersFailsafe
+    interval: 5000
+    onTriggered: root.setSuperHeld(false)
+  }
+
   function setSuperHeld(held) {
     if (held) {
       numbersDelay.restart()
+      numbersFailsafe.restart()
     } else {
       numbersDelay.stop()
+      numbersFailsafe.stop()
       root.showNumbers = false
     }
   }
